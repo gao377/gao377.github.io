@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="沿一项真实具身任务剖析必须跨越的认知、网络、实时与物理四道系统边界，定义四大正交架构平面及其跨平面形式化接口契约，并完整推演任务下发与物理反馈的闭环交接轨迹。" />
+  <title>1.3
+总体架构与关键接口 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html" aria-current="page">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 1 部分 · 系统概览与总体架构</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part1-overview/01-system-positioning.html">1.1 系统定位：AI 如何进入物理世界</a></li>
+        <li><a href="../part1-overview/02-roles-and-boundaries.html">1.2 系统角色与职责边界</a></li>
+        <li><a href="../part1-overview/03-architecture-and-interfaces.html" aria-current="page">1.3 总体架构与关键接口</a></li>
+        <li><a href="../part1-overview/04-tech-choices-and-tradeoffs.html">1.4 架构级技术选型与取舍</a></li>
+        <li><a href="../part1-overview/05-mechanisms-and-timescales.html">1.5 系统运行机制与时间尺度</a></li>
+        <li><a href="../part1-overview/06-heterogeneous-and-sim2real.html">1.6 异构接入与虚实运行</a></li>
+        <li><a href="../part1-overview/07-vmodel-verification.html">1.7 V 模型研发规范与验证体系</a></li>
+        <li><a href="../part1-overview/08-preview-boundaries.html">1.8 v4.0.0 Preview 的实现与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+    <li><a href="../part1-overview/03-architecture-and-interfaces.html" aria-current="page">1.3 总体架构与关键接口</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 1 部分 · 系统概览与总体架构</div>
+        <h1 class="title">1.3 总体架构与关键接口</h1>
+        <p class="subtitle">四个正交系统平面的速率与故障解耦、单向分层依赖原则及端到端任务状态变换模型</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s1-3-1">1.3.1 一项具身任务跨越哪些系统边界</h2>
+<p>将一句「把上料台准备好的航空工装依次送往闭门加工、超分质检并归档装箱」的高层目标，转化为四台
+<code>31</code>
+自由度双足机器人在物理空间内的协同运动，信息与能量流需要依次穿过四道时间尺度与故障特征不同的系统边界：</p>
+<ol type="1">
+<li><strong>交互表现与概率认知边界（开放自然语言输入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>
+有界配额形式化意图）</strong>：上游输入既有带车间背景噪声的流式语音，也有多终端并发的三维态势刷新请求。若不在此设立有界并发信号量沙箱与单向只读背压隔离，一次耗时数秒的多模态大图推理或多个慢速浏览器标签页的积压，便可能占满工作线程并拖慢任务调度核心。</li>
+<li><strong>集中协同与分布式自治边界（车间全局离散拓扑
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>
+单机受限连续运动）</strong>：全局编排关注工序偏序、持物归属与共享窄走廊的占用区间，更新周期在
+<code>100 ms – 1 s</code>
+量级；移动机器人所处的无线网络则伴随百毫秒级抖动乃至漫游闪断。跨网接口因此只传递携带代数令牌与到期时限的能力契约，不把跨网回路串入毫秒级关节伺服环。</li>
+<li><strong>机载非确定性规划与硬实时平衡边界（迭代搜索波动
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>
+<code>5.00 ms</code>
+周期确定性）</strong>：即使在同一台机器人的机载计算节点上，三维点云配准、<code>49</code>
+候选冗余逆运动学搜索与局部滚动采样避障的单次耗时也会随障碍物密度成倍变化；而欠驱动双足的全身姿态平衡与关节力矩保护需要在
+<code>200 Hz</code>（<code>5.00 ms</code>）周期内无阻塞运行，锁竞争或垃圾回收停顿都会转化为踝关节抖振甚至机身失稳。</li>
+<li><strong>数字控制语义与异构物理介质边界（统一阻抗契约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>
+多体接触仿真、实机总线与工业机床）</strong>：同一套控制与核验程序既要驱动连续物理引擎中的刚柔接触指垫，也要对接硬件电机总线，并与物理隔离的车间夹具、登机桥等工业设备握手，底层协议差异不能反向侵入上层规划模型。</li>
+</ol>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+1.3（跨边界降频解耦与故障不穿透公理）</strong>：跨越任一系统边界时，高频环向低频环仅输出无锁异步快照（慢消费者可丢弃旧展示帧，不阻塞快生产者）；低频环向高频环仅下发带单调纪元与有界有效期的目标契约（上游断流或超时，高频环自动退化至本机安全保持态）。</p>
+  
+</aside>
+<h2 id="s1-3-2">1.3.2 四个架构平面及其接口契约</h2>
+<p>围绕这四道边界，风行·天枢将系统划分为<strong>四个正交架构平面（Four
+Orthogonal Architectural
+Planes）</strong>。这里的「正交」对应三项工程约束：<strong>时钟节拍独立</strong>（各平面按自身时间常数运行，无全局同步步进锁）、<strong>内存与配额隔离</strong>（独立进程地址空间与有界信号量池）以及<strong>故障退化闭合</strong>（上层平面重启或超时，下层平面仍具备本地安全稳态）。</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="arch-system-four-planes" data-fig-uid="arch-system-four-planes-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/arch-system-four-planes.svg" alt="系统架构全景: 四平面垂直职责边界与降频隔离骨架" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">系统架构全景: 四平面垂直职责边界与降频隔离骨架</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="arch-system-four-planes-f0-drawer-p1_ui" class="diagram-drawer-panel" data-node-drawer="p1_ui" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">多模态交互与只读视口</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 01 · 交互与可视化 · 浏览器渲染帧率</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「多模态交互与只读视口」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供三维态势、规划追踪与语音入口，不参与实时物理回路。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只读视口 + SSE LiveHub</dd></div>
+      <div><dt>边界约束</dt><dd>P01–P17 只读呈现；Option W2 / WebGL iframe 强制 preview_only</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-system-four-planes-f0-drawer-p1_model" class="diagram-drawer-panel" data-node-drawer="p1_model" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">推理并发配额沙箱</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 01 · 推理配额门禁 · 文本 2 / RSI 1 / 视 1</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「推理并发配额沙箱」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">统一收口多模态大模型推理流量，保护后端调度不被长尾推理阻塞。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 信号量代理 + SHA-256 检验</dd></div>
+      <div><dt>边界约束</dt><dd>Bearer 鉴权；media:// O_NOFOLLOW 防逃逸；异步隔离推理耗时</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-system-four-planes-f0-drawer-p2_planner" class="diagram-drawer-panel" data-node-drawer="p2_planner" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">TeamPlanner &amp; Gateway</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 02 · 系统编排 · 20 ms drain · 0.2ms GIL</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「TeamPlanner &amp; Gateway」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">将人机指令编译为带互斥区间的受控技能或复合 DAG。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-I 六层整洁架构 + 有界适配器</dd></div>
+      <div><dt>边界约束</dt><dd>InteractionGateway :8090 排空 -&gt; DynamicCapabilityPlanner 编译与持股守恒</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-system-four-planes-f0-drawer-p2_runtime" class="diagram-drawer-panel" data-node-drawer="p2_runtime" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">TeamRuntime &amp; Verifier</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 02 · 调度与离线 RSI · 事件驱动 + 离线沙箱</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「TeamRuntime &amp; Verifier」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">推进多机与工装节点并执行无副作用结果核验，确保失败真实留痕。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>幂等派发 + 纯谓词断言</dd></div>
+      <div><dt>边界约束</dt><dd>TeamRuntime :18641 互斥；GoalPredicate 同源核验；Reflection/Evolution 离线运行</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-system-four-planes-f0-drawer-p3_sup" class="diagram-drawer-panel" data-node-drawer="p3_sup" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">robot_supervisor (+1)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 03 · 端侧监护 · 25 ms 心跳监管</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「robot_supervisor (+1)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">启动期完成核组探测与共享内存创建，持续监护四个工作子进程健康。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>硬件拓扑探测 + 比例分配</dd></div>
+      <div><dt>边界约束</dt><dd>独立 POSIX 进程组监护；执行 L1 ∧ HAL ∧ L2 能力合成；body-rt 禁静默重启</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-system-four-planes-f0-drawer-p3_workers" class="diagram-drawer-panel" data-node-drawer="p3_workers" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">P0–P3 实时子进程</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 03 · 端侧计算 · 200 / 50 / 20 / 10 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「P0–P3 实时子进程」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">通过无锁 SeqSlot 与 SPSC Ring 交换状态，将感知与规划波动隔离于 P0 控制环之外。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II Rust 多进程 进程墙 + P-IV 双栈模块</dd></div>
+      <div><dt>边界约束</dt><dd>P0(mlockall) / P1(10Hz 定位感知) / P2(50/20Hz 规划) / P3(10Hz 任务桥)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="arch-clock-isolation">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-system-four-planes-f0-drawer-p4_hal" class="diagram-drawer-panel" data-node-drawer="p4_hal" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">本体对称硬件仿真抽象</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 04 · 对称硬件总线 · 200 Hz 定长线协议</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「本体对称硬件仿真抽象」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">向仿真引擎与实物总线提供完全同构的二进制执行与保护接口。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III C ABI 插件 + 32B OOB UDP</dd></div>
+      <div><dt>边界约束</dt><dd>libsal_shm + 5 REAL .so；state_cmd 8K / lidar 128K + SafetyFrame :18749</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-system-four-planes-f0-drawer-p4_fac" class="diagram-drawer-panel" data-node-drawer="p4_fac" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">独立工业设施事务网关</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 04 · 外部设施 · WAL 持久化异步 HTTP</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「独立工业设施事务网关」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">隔离离散工业工装与机场地勤设备控制流，保证断电重启可追溯。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 三驱策略 + WAL</dd></div>
+      <div><dt>边界约束</dt><dd>托管 MuJoCo / Modbus / Mockup 驱动；崩溃未决状态强制置为 UNKNOWN</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-system-four-planes", "title": "系统架构全景: 四平面垂直职责边界与降频隔离骨架", "kicker": "ARCH 01 · FOUR ORTHOGONAL PLANES", "meta": "每层独立节拍 · 异常不跨平面传染", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "PLANE 01 · INTERACTION & QUOTA", "title": "交互与表现平面（帧率驱动 / 推理配额限流）", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "PLANE 02 · SYSTEM ORCHESTRATION & RSI", "title": "系统智能体编排与受约束离线演化平面", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "PLANE 03 · EDGE MULTIPROCESS RT", "title": "单机多进程隔离与 200 Hz 实时控制平面", "tone": "forest", "dashed": false, "note": ""}, {"id": "zone_04", "kicker": "PLANE 04 · HARDWARE & FACILITY EXECUTION", "title": "对称硬件仿真抽象与独立设施执行平面", "tone": "ochre", "dashed": false, "note": ""}], "nodes": [{"id": "p1_ui", "title": "多模态交互与只读视口", "role_pill": "状态展示零控制副作用", "layer": "Plane 01 · 交互与可视化", "freq": "浏览器渲染帧率", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "northbound"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "p1_model", "title": "推理并发配额沙箱", "role_pill": "慢速推理与控制环隔离", "layer": "Plane 01 · 推理配额门禁", "freq": "文本 2 / RSI 1 / 视 1", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "northbound"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "p2_planner", "title": "TeamPlanner & Gateway", "role_pill": "Queue(32) · 5D DAG", "layer": "Plane 02 · 系统编排", "freq": "20 ms drain · 0.2ms GIL", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "northbound"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "p2_runtime", "title": "TeamRuntime & Verifier", "role_pill": "TeamRuntime · 核验", "layer": "Plane 02 · 调度与离线 RSI", "freq": "事件驱动 + 离线沙箱", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "hal", "northbound", "realtime"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "p3_sup", "title": "robot_supervisor (+1)", "role_pill": "TopologyProbe · 25ms", "layer": "Plane 03 · 端侧监护", "freq": "25 ms 心跳监管", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "realtime"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "p3_workers", "title": "P0–P3 实时子进程", "role_pill": "200 Hz FIFO · 无锁 SHM", "layer": "Plane 03 · 端侧计算", "freq": "200 / 50 / 20 / 10 Hz", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "hal", "realtime"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "p4_hal", "title": "本体对称硬件仿真抽象", "role_pill": "200 Hz 定长状态与指令", "layer": "Plane 04 · 对称硬件总线", "freq": "200 Hz 定长线协议", "status": "I", "tone": "card", "dashed": false, "zone": "zone_04", "flows": ["all", "hal"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": false}, {"id": "p4_fac", "title": "独立工业设施事务网关", "role_pill": "预写日志与未决保护", "layer": "Plane 04 · 外部设施", "freq": "WAL 持久化异步 HTTP", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_04", "flows": ["all", "hal"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}], "edges": [{"source": "p1_ui", "target": "p2_planner", "label": "Queue(32)", "flow": "northbound", "tone": "slate", "dashed": false, "both": false}, {"source": "p2_planner", "target": "p1_model", "label": "配额", "flow": "northbound", "tone": "slate", "dashed": true, "both": false}, {"source": "p2_planner", "target": "p2_runtime", "label": "DAG", "flow": "northbound", "tone": "ink", "dashed": false, "both": false}, {"source": "p2_runtime", "target": "p3_sup", "label": "Zenoh", "flow": "realtime", "tone": "ink", "dashed": false, "both": false}, {"source": "p2_runtime", "target": "p4_fac", "label": "HTTP/WAL", "flow": "hal", "tone": "ochre", "dashed": false, "both": false}, {"source": "p3_sup", "target": "p3_workers", "label": "进程组+SHM", "flow": "realtime", "tone": "forest", "dashed": false, "both": false}, {"source": "p3_workers", "target": "p4_hal", "label": "iceoryx2", "flow": "hal", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
+<p>下表列出四个架构平面的运行周期预算、隔离机制、跨平面契约载荷以及对端异常时的退化策略：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>架构平面</th>
+<th>运行节拍与延迟预算</th>
+<th>资源配额与隔离机制</th>
+<th>跨平面下行契约（控制与编排流）</th>
+<th>跨平面上行契约（观测与举证流）</th>
+<th>对端失联或过载时的确定性退化行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>平面一：交互表现与推理沙箱面</strong></td>
+<td>界面渲染 <code>30–60 Hz</code>；大模型推理
+<code>0.3–3.0 s</code></td>
+<td>推理网关多泳道信号量限流（主文本、反思、视觉/语音分池配额，总队列有界）</td>
+<td>投递带会话标识的自然语言请求；仅开放显式授权的管理命令接口</td>
+<td>经单向推流与桥接通道只读消费三维态势、任务图进度与录制包流</td>
+<td>队列满时返回有界繁忙状态码；浏览器断开对后台物理运行保持零扰动</td>
+</tr>
+<tr>
+<td><strong>平面二：系统智能体与全局编排面</strong></td>
+<td>离散事件驱动（典型编排节拍 <code>50 ms – 1 s</code>）</td>
+<td>独立宿主调度核，维护空间互斥锁注册表与版本隔离记忆库</td>
+<td>发布携带任务唯一键、单调纪元
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+、前后置谓词与到期时限的能力派发契约</td>
+<td>汇聚端侧幂等动作回执、工装事务确认与台面接触支撑事件，签发独立核验结论</td>
+<td>单机失联仅将该机置为离线并冻结其后继子图，不向健康友机广播全局停机</td>
+</tr>
+<tr>
+<td><strong>平面三：端侧多进程协调与硬实时面</strong></td>
+<td>规划 <code>10–20 Hz</code> · 步态策略 <code>50 Hz</code> ·
+全身控制保护 <code>200 Hz</code></td>
+<td>机载进程组监护隔离加用户态定长槽位零拷贝共享内存</td>
+<td>将能力契约经五道门禁转化为受非对称斜率与碰撞胶囊约束的定频关节阻抗样本</td>
+<td>以 <code>200 Hz</code> 零拷贝发布本体状态，以 <code>10 Hz</code>
+发布对齐后局部空间态势，终态上报回执</td>
+<td>上游心跳断流超 <code>250 ms</code> ，<code>200 Hz</code>
+保护环当即接管并维持平衡站姿与夹持力矩</td>
+</tr>
+<tr>
+<td><strong>平面四：对称本体抽象与独立设施面</strong></td>
+<td>本体侧
+<code>200 Hz</code>（<code>5 ms</code>）定长交换；设施侧秒级持久化事务</td>
+<td>本体抽象层核对轴序与校验码；设施网关采用独立进程与预写事务账本</td>
+<td>本体侧映射位置、速度、刚度阻尼与前馈力矩；设施侧执行双阶使能与预写登记动作</td>
+<td>在硬件曝光或物理步完成时刻写入源采样时间戳
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+，回传编码器、接触力与工装位移数据</td>
+<td>校验码失配或轴序签名不符时拒止驱动使能；工装网关崩溃重启后将未闭合项标为
+<code>UNKNOWN</code> 待查证</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="软件模块五层单向无环依赖拓扑l0-to-l4">软件模块五层单向无环依赖拓扑（<code>L0</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>L4</code>）</h3>
+<p>与运行时四平面对应，静态软件模块遵守<strong>五层有向无环依赖约束（<code>L0</code>
+至 <code>L4</code> Strict Acyclic Layering）</strong>。设模块
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+所在层级为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Layer</mtext><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\text{Layer}(A) \in \{0, 1, 2, 3, 4\}</annotation></semantics></math>
+，任意运行期依赖边
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A \to B</annotation></semantics></math>
+满足非上行不等式：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>→</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">dep</mtext></msub><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">Layer</mtext><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mtext mathvariant="normal">Layer</mtext><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\forall (A \to B) \in \mathcal{E}_{\text{dep}}, \qquad \text{Layer}(B) \le \text{Layer}(A)</annotation></semantics></math></p>
+<ul>
+<li><strong><code>L0</code>
+纯契约与本体数学规约层</strong>：定义跨层共享的定长内存结构、时空双时钟头、原子能力契约签名与单位制常量，不依赖任何通信中间件或硬件驱动；</li>
+<li><strong><code>L1</code>
+零拷贝总线、协同网格与统一录包底座层</strong>：基于 <code>L0</code>
+类型提供机内共享内存发布订阅、跨机分布式消息网格与多通道时间轴自描述容器读写接口；</li>
+<li><strong><code>L2</code>
+对称硬件/仿真驱动、设施事务与推理沙箱网关层</strong>：封装实机总线协议、物理仿真桥接、工装预写账本驱动与模型并发配额池，将外部异构协议隔离在本层之内；</li>
+<li><strong><code>L3</code>
+端侧实时控制/感知/规划与系统智能体核心层</strong>：实现
+<code>200 Hz</code> 平衡保护、动态外参空间感知、<code>17</code>
+轴操作规划、单机任务代理、系统智能体编排核与只读协作门户；</li>
+<li><strong><code>L4</code>
+统一命令行入口、总线无侵入探针与对称验证工具层</strong>：提供生命周期编排、共享内存频率内省、交叉签名打包与
+<code>T0–T4</code> 分层验证驱动。</li>
+</ul>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>为什么禁止 <code>L2</code> 硬件驱动反向依赖
+<code>L3</code>
+规划器</strong>：若底层硬件适配层引用了高层任务规划数据结构，每次调整高层工艺编排都会迫使边缘实时驱动重新编译与重验，且容易在驱动层引入绕过安全门禁的特判分支。<code>L0–L4</code>
+单向不等式由静态架构检查器在每次构建时自动核验（<code>21</code>
+个源码模块路径映射见 <a
+href="../part7-engineering/02-code-walkthrough.html">7.2
+跟着一个任务读源码</a>）。</p>
+  
+</aside>
+<h2 id="s1-3-3">1.3.3 沿一项任务读懂整套架构</h2>
+<p>下图按时间顺序列出一次物理作业从语音输入到异源举证归档的五次跨平面交接（<code>H1</code>–<code>H5</code>）：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="seq" data-viz-id="seq-five-plane-handoffs" data-fig-uid="seq-five-plane-handoffs-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 L1-01：从自然语言意图进入表现平面，到 200 Hz 执行环发力与异源证据核验闭环的五次跨平面交接时序（点击或悬停箭头查看契约不变量）。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "seq", "id": "seq-five-plane-handoffs", "kicker": "L1 SEQUENCE 01 · FIVE CROSS-PLANE DETERMINISTIC HANDOFFS", "title": "一次物理作业生命周期内的五次跨平面契约交接与时间尺度隔离", "timeUnit": "阶", "tMax": 10, "ticks": [0, 2, 4, 6, 8, 10], "lanes": [{"id": "p1", "title": "交互表现与配额平面", "subtitle": "秒级异步 · 只读投影", "tone": "slate"}, {"id": "p2", "title": "系统认知与任务图平面", "subtitle": "100 ms–s · 空间互斥", "tone": "ochre"}, {"id": "p3", "title": "端侧规划与硬实时平面", "subtitle": "20/50/200 Hz · 零拷贝", "tone": "forest"}, {"id": "p4", "title": "对称本体与设施事务平面", "subtitle": "5 ms 伺服 / 预写账本", "tone": "terracotta"}], "bands": [{"t0": 0.2, "t1": 3.4, "label": "语义提议与编译期", "tone": "slate"}, {"t0": 3.6, "t1": 7.6, "label": "单写者租约与 200 Hz 物理发力期", "tone": "forest"}, {"t0": 7.8, "t1": 9.8, "label": "异源核验与归档期", "tone": "ochre"}], "messages": [{"from": "p1", "to": "p2", "t0": 0.5, "t1": 1.7, "label": "H1 有界队列受理解析", "tone": "slate", "detail": "语音或文本指令经配额并发池限流后进入言语行为分类，零物理副作用"}, {"from": "p2", "to": "p2", "t0": 1.8, "t1": 3.1, "label": "DAG 编译与持物守恒核查", "tone": "ochre", "detail": "静态校验 ΣΔh=0 与跨步空间互斥走廊锁区间"}, {"from": "p2", "to": "p3", "t0": 3.3, "t1": 4.4, "label": "H2 契约派发 (携带 epoch)", "tone": "ochre", "detail": "下发结构化原子能力契约与单调递增代数令牌 e，禁止下发裸关节角"}, {"from": "p3", "to": "p4", "t0": 4.6, "t1": 6.4, "label": "H3 200 Hz 轨迹与导纳力控", "tone": "forest", "detail": "经五道确定性门禁与 49 候选全序列可解门后，以 5 ms 周期驱动关节阻抗"}, {"from": "p2", "to": "p4", "t0": 5.2, "t1": 6.8, "label": "H4 独立工装双阶使能事务", "tone": "terracotta", "dashed": true, "detail": "经独立预写账本网关触发夹具释放或状态机迁移，物理隔离于机器人实时环"}, {"from": "p4", "to": "p2", "t0": 7.0, "t1": 8.7, "label": "H5 源时间戳与异源物理回执", "tone": "forest", "detail": "本体动力学状态与工装位移传感器双源独立回传，满足连续驻留谓词后判定完成"}, {"from": "p2", "to": "p1", "t0": 8.8, "t1": 9.7, "label": "只读态势快照推流", "tone": "slate", "dashed": true, "detail": "单向更新三维态势视口与四元证据索引，视口断开绝不影响控制环"}]}</script>
+</figure>
+<p>沿时序泳道从左向右追踪，数据在五次跨平面交接中逐层收窄语义并绑定物理证据：</p>
+<ol type="1">
+<li><strong>交接 <code>H1</code>（平面一
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面二：异步限流受理与零副作用言语分流）</strong>：操作员的自然语言输入先进入平面一有界队列与并发配额池，再移交平面二意图判别核。若识别为只读状态查询或槽位欠定，系统在平面二直接生成答复或单句追问返回平面一，对平面三、四不发出控制报文，也不申请资源锁。</li>
+<li><strong>交接 <code>H2</code>（平面二
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面三：守恒核验通过后的带纪元契约派发）</strong>：目标槽位完备后，任务图编译器静态核验无环性、线性持物守恒
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum \Delta h = 0</annotation></semantics></math>
+及跨步走廊互斥锁序无死锁，向目标本体派发结构化原子能力契约。报文携带单调递增纪元令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+与到期时限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">T_{\max}</annotation></semantics></math>
+，不包含裸电机角度序列。</li>
+<li><strong>交接 <code>H3</code>（平面三内部
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面四本体侧：单写者租约仲裁与 <code>200 Hz</code>
+连续发力）</strong>：端侧能力代理校验纪元
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+与本机实时收敛能力集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}</annotation></semantics></math>
+后，向单写者仲裁器申请运动写租约：移动期锁紧腰部执行步态跟踪；进站静稳后原子递增租约令牌、锁定操作期惯量快照并解锁腰部，求解
+<code>49</code> 候选全序列无碰撞轨迹，经 <code>200 Hz</code>
+保护环斜率限幅后以 <code>5.00 ms</code> 定频驱动关节阻抗。</li>
+<li><strong>交接 <code>H4</code>（平面二 / 端侧协调
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面四独立设施侧：预写账本双阶使能事务）</strong>：涉及外部加工舱门或工装卡爪动作时，请求不混入机器人
+<code>200 Hz</code>
+共享内存总线，而是经独立设施网关先行写入预写账本、核实机器人已完成退舱净空与近场按钮使能后，再驱动机电机构动作。</li>
+<li><strong>交接 <code>H5</code>（平面四
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面二
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面一：源时间戳异源回执与驻留核验闭环）</strong>：本体接触状态与独立设施传感器在采样时刻各自打上源时间戳
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+回流至平面二独立核验器。当本体终态回执、台面接触支撑反力（或工装限位寄存器翻转）以及连续
+<code>2.0 s</code>
+静稳驻留谓词三者同时为真时，任务节点正式结案，并向平面一只读视口推送态势快照与证据索引。</li>
+</ol>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>前端隔离准则</strong>：禁止在平面一可视化视口中植入第二套任务编排循环。部分演示系统让浏览器脚本轮询串接多步机器人动作，一旦刷新网页或无线抖动，机器人便停在半途无人收尾。在本架构中，任务状态机与跨步锁生命周期统一由后端编排与端侧自治核托管，前端视口仅承担只读投影职责。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part1-overview/02-roles-and-boundaries.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">1.2 系统角色与职责边界</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part1-overview/04-tech-choices-and-tradeoffs.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">1.4 架构级技术选型与取舍</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s1-3-1" id="toc-s1-3-1">1.3.1
+一项具身任务跨越哪些系统边界</a></li>
+<li><a href="#s1-3-2" id="toc-s1-3-2">1.3.2 四个架构平面及其接口契约</a>
+<ul>
+<li><a href="#软件模块五层单向无环依赖拓扑l0-to-l4"
+id="toc-软件模块五层单向无环依赖拓扑l0-to-l4">软件模块五层单向无环依赖拓扑（<code>L0</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>L4</code>）</a></li>
+</ul></li>
+<li><a href="#s1-3-3" id="toc-s1-3-3">1.3.3
+沿一项任务读懂整套架构</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

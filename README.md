@@ -1,23 +1,24 @@
-# FACRI 具身智能系统文档门户
+# 风行·天枢 v4.0.0 Preview 公开技术文档门户
 
 公开访问地址：https://gao377.github.io/
 
-本仓库仅托管经审核的静态文档站点产物（`site/`），不承载 `FACRI-Platform` 源码、内部研发记录或大体积视频二进制。
+本仓库仅托管经校验的公开静态文档站点产物（`site/`），不承载 `FACRI-Platform` 源码、内部研发记录或大体积视频二进制。
 
-## 源码维护与构建流水线
+## 架构与内容规模（`v4.0.0 Preview`）
 
-- 文档源稿位于 `FACRI-Platform/docs/handbook/`（门户首页 `index.md` + 六大专题目录，共 28 篇专页），菜单与重定向配置位于 `FACRI-Platform/docs/manifests/`。
-- 受控中文检查：`python3 tools/docs/check_docs.py` 与 `python3 tools/docs/check_architecture.py`（基于 `tech-doc-style-chinese` 规则与扁平化源码树实效核验）。
-- 双轨构建输出：`python3 tools/docs/build.py --output <gao377.github.io>/site`（基于 `huashu-md-html` 与 `pandoc` 编译：`index.md` 走方向 A Pentagram 设计师模板，27 篇内页走 `article` / `report` / `interactive` 主题外链样式表，并生成 `109` 条旧版 URL 静态跳转桩）。
+- **全站规模**：`1` 篇总览首页（`index.html`）+ `7` 个部分共 `50` 篇二级章节（`150` 个稳定三级锚点 `#s1-1-1` .. `#s7-7-3`），合计 **`51` 篇专页**，并配套 **`136` 条**历史路径自动跳转桩（兼容早期平铺页面与重构前 `28` 页子目录路径）。
+- **理论教学与工程手册分界**：首页与第 `1`–`6` 部分聚焦「AI 如何进入物理世界」的系统理论与教学推导；第 `7` 部分集中提供 `21` 个 Rust Crate 源码映射、命令行运维、实验复现与接口字典。
+- **单视图交互制图引擎**：离线自包含打包 `facri-viz.js` / `facri-viz.css`（单视图瑞士工程制图层带架构画板、`Three.js` 三维交互动力学实验台、毫秒级代数围栏时序泳道与 `uPlot` 定量消融曲线，零多视图冗余切换器、零外部 CDN 依赖）。
 
-## 外置实证视频托管
+## 外置实证视频托管（`media-v4.0`）
 
-- 为防止 Git 历史二进制膨胀，站点内**严禁**提交 `.mp4` 或 `.webm` 视频文件。
-- 全量 `12` 部 2026-11 实证录屏经去元数据与 `H.264 +faststart` 标准化转码后，统一托管在本仓库 GitHub Release `media-v2.1`，页面通过 `site/media-manifest.json` 映射外置链接与本地 `.webp` 海报图。
+- 为避免 Git 历史二进制膨胀，仓库内严禁提交 `.mp4` 或 `.webm` 视频文件。
+- 全站 **`17` 段**实录视频均采集自 **`2026-11-20` 及之后**（`2026-11-20 ~ 2026-11-25`），经去元数据与 `H.264 +faststart` 标准化处理后统一托管在本仓库 GitHub Release `media-v4.0`，页面通过 `site/media-manifest.json` 映射 Release 下载流地址、本地 `.webp` 海报图、`SHA-256` 指纹与证据等级徽标。
 
 ## 发布前校验
 
-`.github/workflows/pages.yml` 在推送至 `main` 时运行 `python3 tests/verify-site.py`，强制核验：
-1. `site/` 目录下 `.mp4` / `.webm` 视频二进制数量为 `0`；
-2. 全部 28 篇手册专页与 109 条历史链接跳转桩均存在且站内相对引用无断链；
-3. 无私有本机路径、内部审稿组件（`.am-toolbar` / `#am-source`）或敏感凭证特征泄露。
+`.github/workflows/pages.yml` 在推送至 `main` 时自动运行 `python3 tests/verify-site.py`，强制核验：
+1. 仓库与 `site/` 目录下 `.mp4` / `.webm` 视频二进制与悬空软链数量均为 `0`；
+2. 全部 `51` 篇手册专页、`136` 条历史跳转桩、`39` 幅矢量图与自包含单视图交互可视化资源完整且站内相对引用零断链、零多视图残留；
+3. 全部 `17` 段外置视频均绑定 `media-v4.0` Release 且实录日期 `>= 2026-11-20`；
+4. 无私有本机路径、内部审稿组件或敏感凭证特征泄露。

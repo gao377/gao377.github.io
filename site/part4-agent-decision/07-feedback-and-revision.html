@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="剖析初始合法计划在执行途中因环境演化与设备节拍失配而前提失效的机理，严格区分状态更新、持物等待复查、单机定向取消与局部重规划四级响应，并证明修订前后已达成物理事实不重做、未清算持物义务不丢失的守恒性质。" />
+  <title>4.7
+执行反馈与计划修订 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html" aria-current="page">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 4 部分 · 智能体与任务决策</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part4-agent-decision/01-agent-authority.html">4.1 智能体的职责与决策权</a></li>
+        <li><a href="../part4-agent-decision/02-intent-to-goal.html">4.2 从人的意图到可判定的任务目标</a></li>
+        <li><a href="../part4-agent-decision/03-decision-context.html">4.3 决策上下文：智能体依据什么作判断</a></li>
+        <li><a href="../part4-agent-decision/04-task-modeling.html">4.4 任务建模：从目标到可执行计划</a></li>
+        <li><a href="../part4-agent-decision/05-planning-methods.html">4.5 规划方法与选择依据</a></li>
+        <li><a href="../part4-agent-decision/06-allocation-and-coordination.html">4.6 任务分配与多智能体协商边界</a></li>
+        <li><a href="../part4-agent-decision/07-feedback-and-revision.html" aria-current="page">4.7 执行反馈与计划修订</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+    <li><a href="../part4-agent-decision/07-feedback-and-revision.html" aria-current="page">4.7 执行反馈与计划修订</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 4 部分 · 智能体与任务决策</div>
+        <h1 class="title">4.7 执行反馈与计划修订</h1>
+        <p class="subtitle">规划前提失效检测、单机定向暂停取消、非破坏性局部重规划及已达成事实与持物义务保留定理</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s4-7-1">4.7.1 计划成立时的前提为什么会失效</h2>
+<p>在初始时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math>
+通过五项静态守恒核验的任务图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒢</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathcal{G}_0</annotation></semantics></math>
+，本质上是一份以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math>
+时刻状态估计与节拍预期为前提的有条件行动契约。当多台机器人在连续十余分钟的物理运行中穿行作业时，三类现场变化可能使原定节点的触发前提在途中不再成立：</p>
+<ol type="1">
+<li><strong>上下游机电节拍波动与瞬态视觉遮挡（Transient Rhythm &amp;
+Visibility
+Drift）</strong>：机器人携工装抵达下游加工站缓冲区时，前序工序尚余数十秒方能完工开门；或双臂与移动友机造成持续
+<code>2–4 s</code> 的短暂视线遮挡，使目标锚点置信度跌破
+<code>0.25</code> 进入 <code>Unknown</code> 态。</li>
+<li><strong>执行主体局部硬件降额或操作员单机定向调控（Scoped Capability
+Drop or Operator
+Override）</strong>：运行途中某台空载或持物机器人触发局部驱动器温升收窄能力半格，或班组长根据排程变更下达「仅暂停或取消三号机当前后续任务，其余机器照常生产」的局部干预。</li>
+<li><strong>单步后置核验未获异源证实（Postcondition Verification
+Gap）</strong>：端侧虽走完了安放轨迹，但独立台面支撑传感器未观测到稳定法向接触反力（<code>POST_UNCONFIRMED</code>），通往下游闭门启动的拓扑依赖边被独立核验器阻断。</li>
+</ol>
+<p>采集于 <code>2026-11-23</code> 的实录解析视口 <code>MED-RSI-02</code>
+展示了当下游工位处于忙碌未就绪状态时，机器人执行持物原地静稳等待与定时复查直至续接投料的过程：</p>
+<figure class="doc-video" data-media-id="MED-RSI-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-RSI-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-rsi-hold-and-reobserve-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>下游设备忙碌时的持物原地等待与定时复查机制解析（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:7126d152d1）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<h2 id="s4-7-2">4.7.2 从进度更新到局部调整与重新规划</h2>
+<p>面对途中前提失效，两类极端反应均会影响产线连续性：<strong>速败退出型</strong>（如早期
+<code>V0</code>
+基线一遇短暂遮挡或工位忙碌即判定整条任务失败退出）难以跑完多机长流程；<strong>全局清空重编型</strong>（遇到局部扰动即将全场四台或九台机器全部刹停、清空旧图从头重编译全图）既会中断正常作业的友机，也容易在重编交接间隙遗漏在途持物状态。</p>
+<p>风行·天枢按扰动半径由小到大设立<strong>四级最小扰动在线自适应阶梯（Four-Level
+Minimal-Perturbation Repair Ladder）</strong>：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-minimal-perturbation-replan" data-fig-uid="flow-minimal-perturbation-replan-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 4.7-1：异常恢复按扰动半径由小到大逐级升级（原地重观测 → 同机换参 → 邻机接替 → 子图重编），任何重规划新图必须强制继承当前非零持物义务与退手清场节点。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-minimal-perturbation-replan-v0-drawer-anom_in" class="diagram-drawer-panel" data-node-drawer="anom_in" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">运行期局部受阻或超时事件</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Anomaly Trigger · 事件捕获</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「运行期局部受阻或超时事件」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">精确界定受影响的单机与局部子图边界。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>冻结当前在途持物态 h_now 与已持锁集合 L_held</dd></div>
+      <div><dt>边界约束</dt><dd>严禁触发全局车队停机或静默清空在途状态</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/07-feedback-and-revision.html#s4-7-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-minimal-perturbation-replan-v0-drawer-lv1_reobs" class="diagram-drawer-panel" data-node-drawer="lv1_reobs" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L1 原地静稳驻留重观测</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Repair Level 1 · 最小扰动</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L1 原地静稳驻留重观测」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">第一优先级的零结构扰动恢复手段。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>保持安全姿态等待动态遮挡移开或机身俯仰平息</dd></div>
+      <div><dt>边界约束</dt><dd>覆盖绝大多数短暂视觉丢失场景（如 R4 76.8 s 恢复）</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/07-feedback-and-revision.html#s4-7-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-minimal-perturbation-replan-v0-drawer-lv2_param" class="diagram-drawer-panel" data-node-drawer="lv2_param" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L2 同机候选构型与局部绕障</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Repair Level 2 · 机内局部修复</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L2 同机候选构型与局部绕障」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">解决局部奇异或临时小障碍阻挡。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>在 49 组位置候选或局部滚动采样轨迹中切换次优分支</dd></div>
+      <div><dt>边界约束</dt><dd>不惊动其他并发正常作业的机器人</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/07-feedback-and-revision.html#s4-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-minimal-perturbation-replan-v0-drawer-lv3_handoff" class="diagram-drawer-panel" data-node-drawer="lv3_handoff" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L3 安全交接台卸载与异机接替</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Repair Level 3 · 跨机协同修复</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L3 安全交接台卸载与异机接替」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">实现单机硬件降级下的车队级业务连续性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>故障机若仍持物，须先在缓冲区/台面安全置稳或请求人工取走</dd></div>
+      <div><dt>边界约束</dt><dd>严禁带病悬空直接把任务改派他机导致双机撞车</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/07-feedback-and-revision.html#s4-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-minimal-perturbation-replan-v0-drawer-oblig_chk" class="diagram-drawer-panel" data-node-drawer="oblig_chk" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">物理义务继承守恒核验门</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Obligation Guard · 代数硬约束</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「物理义务继承守恒核验门」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">从代数上消灭重规划导致的半空丢件与死锁遗留。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>新子图初值必须等于实测物理态 W_now 而非理想零态</dd></div>
+      <div><dt>边界约束</dt><dd>h_now=1 时新图首节点必须接管该工件直至安全落位</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/07-feedback-and-revision.html#s4-7-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-minimal-perturbation-replan", "kicker": "L2 NON-DESTRUCTIVE REPLANNING · FOUR-LEVEL ESCALATION & OBLIGATION INHERITANCE", "title": "四级最小扰动局部修复阶梯与在途物理义务强制继承状态图", "meta": "严禁推倒重来式全局重编遗忘手中在途工件与已持锁资源", "rankdir": "LR", "nodes": [{"id": "anom_in", "title": "运行期局部受阻或超时事件", "role_pill": "捕获精确物理快照 W_now", "layer": "Anomaly Trigger", "freq": "事件捕获", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "冻结当前在途持物态 h_now 与已持锁集合 L_held", "contracts": "严禁触发全局车队停机或静默清空在途状态", "summary": "精确界定受影响的单机与局部子图边界。", "target": "part4-agent-decision/07-feedback-and-revision.html#s4-7-1", "target_href": "../part4-agent-decision/07-feedback-and-revision.html#s4-7-1", "same_page": true}, {"id": "lv1_reobs", "title": "L1 原地静稳驻留重观测", "role_pill": "零路径变更 · 消除瞬态遮挡", "layer": "Repair Level 1", "freq": "最小扰动", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "保持安全姿态等待动态遮挡移开或机身俯仰平息", "contracts": "覆盖绝大多数短暂视觉丢失场景（如 R4 76.8 s 恢复）", "summary": "第一优先级的零结构扰动恢复手段。", "target": "part4-agent-decision/07-feedback-and-revision.html#s4-7-1", "target_href": "../part4-agent-decision/07-feedback-and-revision.html#s4-7-1", "same_page": true}, {"id": "lv2_param", "title": "L2 同机候选构型与局部绕障", "role_pill": "保留任务归属 · 换逆解种子", "layer": "Repair Level 2", "freq": "机内局部修复", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "在 49 组位置候选或局部滚动采样轨迹中切换次优分支", "contracts": "不惊动其他并发正常作业的机器人", "summary": "解决局部奇异或临时小障碍阻挡。", "target": "part4-agent-decision/07-feedback-and-revision.html#s4-7-2", "target_href": "../part4-agent-decision/07-feedback-and-revision.html#s4-7-2", "same_page": true}, {"id": "lv3_handoff", "title": "L3 安全交接台卸载与异机接替", "role_pill": "先退手置稳 → 释锁 → 重指派", "layer": "Repair Level 3", "freq": "跨机协同修复", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "故障机若仍持物，须先在缓冲区/台面安全置稳或请求人工取走", "contracts": "严禁带病悬空直接把任务改派他机导致双机撞车", "summary": "实现单机硬件降级下的车队级业务连续性。", "target": "part4-agent-decision/07-feedback-and-revision.html#s4-7-2", "target_href": "../part4-agent-decision/07-feedback-and-revision.html#s4-7-2", "same_page": true}, {"id": "oblig_chk", "title": "物理义务继承守恒核验门", "role_pill": "强制注入退手/安置前置节点", "layer": "Obligation Guard", "freq": "代数硬约束", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "新子图初值必须等于实测物理态 W_now 而非理想零态", "contracts": "h_now=1 时新图首节点必须接管该工件直至安全落位", "summary": "从代数上消灭重规划导致的半空丢件与死锁遗留。", "target": "part4-agent-decision/07-feedback-and-revision.html#s4-7-3", "target_href": "../part4-agent-decision/07-feedback-and-revision.html#s4-7-3", "same_page": true}], "edges": [{"source": "anom_in", "target": "lv1_reobs", "label": "优先尝试瞬态恢复", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "lv1_reobs", "target": "lv2_param", "label": "持续受阻升级", "tone": "slate", "flow": "all", "dashed": true, "both": false}, {"source": "lv2_param", "target": "lv3_handoff", "label": "本机能力不足升级", "tone": "ochre", "flow": "all", "dashed": true, "both": false}, {"source": "lv2_param", "target": "oblig_chk", "label": "局部修复子图", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "lv3_handoff", "target": "oblig_chk", "label": "跨机接替子图", "tone": "ochre", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>修复响应等级</th>
+<th>触发判据条件</th>
+<th>图拓扑改动半径</th>
+<th>控制纪元与锁表动作</th>
+<th>现场物理影响范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L0 常规拓扑推进</strong></td>
+<td>异源驻留核验
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">True</mtext></mrow><annotation encoding="application/x-tex">\Phi_{\text{post}}(v) = \text{True}</annotation></semantics></math></td>
+<td><code>0</code>（仅状态位前移）</td>
+<td>核销到期区间锁，解锁后继就绪节点</td>
+<td>正常节拍流转</td>
+</tr>
+<tr>
+<td><strong>L1
+原地静稳驻留重观测</strong>（<code>Hold &amp; Reobserve</code>）</td>
+<td>暂态可自愈前提未就绪（下游工位忙或目标置信度 <code>&lt; 0.25</code>
+遮挡），且等待时长 <code>&lt; T_wait_max</code></td>
+<td><strong><code>0</code>（零图结构改动）</strong></td>
+<td>保持当前租约与双掌恒力抱持，按固定周期轮询权威状态；就绪后原节点直接续跑</td>
+<td><strong>仅本机在缓冲区静稳等待</strong>（如 <code>R4</code> 驻留
+<code>76.8 s</code> 后自愈），友机不受影响</td>
+</tr>
+<tr>
+<td><strong>L2 单机局部参数微调 /
+定向取消</strong>（<code>Scoped Local Repair / Cancel</code>）</td>
+<td>单步 <code>49</code> 候选首轮受阻需微调驻车位重试；或操作员对单机
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>k</mi></msub><annotation encoding="application/x-tex">r_k</annotation></semantics></math>
+下达定向暂停/取消</td>
+<td><strong>仅限单机
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>k</mi></msub><annotation encoding="application/x-tex">r_k</annotation></semantics></math>
+未完子图</strong></td>
+<td><strong>仅递增目标单机纪元
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>←</mo><mi>e</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e(r_k) \leftarrow e(r_k)+1</annotation></semantics></math></strong>
+，引导
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>k</mi></msub><annotation encoding="application/x-tex">r_k</annotation></semantics></math>
+原前缀退手至安全位</td>
+<td><strong>严格单机隔离</strong>：不发全局 <code>STOP</code>
+，其余健康机器连续运行</td>
+</tr>
+<tr>
+<td><strong>L3
+跨机非破坏性增量重规划</strong>（<code>Incremental Subgraph Replan</code>）</td>
+<td>空载执行机硬件降级无法继续，或持物机已在安全交接台卸货后需邻机接力完成剩余目标</td>
+<td>冻结已完成集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mtext mathvariant="normal">done</mtext></msub><annotation encoding="application/x-tex">V_{\text{done}}</annotation></semantics></math>
+与他机活跃原子区间，仅重编剩余未达目标差集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑮</mi><mtext mathvariant="normal">rem</mtext></msub><annotation encoding="application/x-tex">\mathbf{G}_{\text{rem}}</annotation></semantics></math></td>
+<td>为接替机签发新纪元契约，原子交接尚未占用的下游工序节点</td>
+<td>业务目标在车队级闭环，已完成工序不重复执行</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s4-7-3">4.7.3 修订计划后，既有成果与执行责任如何保留</h2>
+<p>在线重规划容易引发事故的一个常见原因，是将重规划简单实现为「销毁旧图对象
+<code>del old_dag</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+创建新图对象
+<code>new_dag = plan(goal)</code>」：软件层面的旧图对象虽已释放，物理机器人的双掌却仍抱持着
+<code>4.5 kg</code> 的金属工装停在窄门内部。</p>
+<p>为避免重规划丢失物理状态，系统在任务图于时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><annotation encoding="application/x-tex">t_{\text{rev}}</annotation></semantics></math>
+由
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒢</mi><annotation encoding="application/x-tex">\mathcal{G}</annotation></semantics></math>
+修订为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="script">𝒢</mi><mo>′</mo></msup><annotation encoding="application/x-tex">\mathcal{G}&#39;</annotation></semantics></math>
+时，强制校验以下三项非破坏性守恒条件：</p>
+<h3
+id="一不可逆既成物理事实单调保留律monotonic-retention-of-verified-facts">一、不可逆既成物理事实单调保留律（Monotonic
+Retention of Verified Facts）</h3>
+<p>设截至修订时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><annotation encoding="application/x-tex">t_{\text{rev}}</annotation></semantics></math>
+已通过异源独立核验的工序集合为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mtext mathvariant="normal">verified</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒢</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V_{\text{verified}}(\mathcal{G})</annotation></semantics></math>
+。构造修订问题实例时，凡属不可逆物理加工或归档结果，均自动并入初始已知真值集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t_{\text{rev}})</annotation></semantics></math>
+并从待求目标集中剔除：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑮</mi><mtext mathvariant="normal">rem</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="bold-italic">𝑮</mi><mtext mathvariant="normal">orig</mtext></msub><mo>\</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">{</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mspace width="0.278em"></mspace><mi>v</mi><mo>∈</mo><msub><mi>V</mi><mtext mathvariant="normal">verified</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒢</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbf{G}_{\text{rem}}(t_{\text{rev}}) = \mathbf{G}_{\text{orig}} \setminus \big\{\Phi(v) \;\big|\; v \in V_{\text{verified}}(\mathcal{G})\big\}</annotation></semantics></math></p>
+<p>这保证了中途修改排程时，已加工完毕的二号工装不会被新图再次送入加工站重复执行。</p>
+<h3
+id="二在途持物与退手清场物理义务前置继承律mandatory-obligation-prepending">二、在途持物与退手清场物理义务前置继承律（Mandatory
+Obligation Prepending）</h3>
+<p>对任意受修订影响的本体
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+，核查其在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><annotation encoding="application/x-tex">t_{\text{rev}}</annotation></semantics></math>
+时刻的真实物理状态快照：</p>
+<ol type="1">
+<li><strong>若本体尚处受限工位窄腔内部（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">InConfinedZone</mtext><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">True</mtext></mrow><annotation encoding="application/x-tex">\text{InConfinedZone}(r, t_{\text{rev}}) = \text{True}</annotation></semantics></math>）</strong>：无论新计划是要取消任务返回充电桩还是转往其他工区，新子图针对
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+的首个前置节点必须是「沿当前已发送关节前缀逆序倒放退手并驶出工位清场边界后再释锁」；</li>
+<li><strong>若本体当前持有未核销工件（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h(r, t_{\text{rev}}) = 1</annotation></semantics></math>
+，绑定实体
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mtext mathvariant="normal">wp</mtext></msub><annotation encoding="application/x-tex">o_{\text{wp}}</annotation></semantics></math>）</strong>：禁止在取消指令中自动张开夹爪或将
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h(r)</annotation></semantics></math>
+静默清零。新子图针对
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+的初始持物初值锁定为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">h_0(r) = +1</annotation></semantics></math>
+，由 <code>4.4</code> 章线性守恒方程
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msub><mo>∑</mo><mrow><mi>v</mi><mo>∈</mo><msup><mi>V</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mi mathvariant="normal">Δ</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1 + \sum_{v \in V&#39;(r)} \Delta h(v) = 0</annotation></semantics></math>
+约束新图必须先为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mtext mathvariant="normal">wp</mtext></msub><annotation encoding="application/x-tex">o_{\text{wp}}</annotation></semantics></math>
+编排合法的缓冲区交接台柔顺安放节点（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta h = -1</annotation></semantics></math>
+，或进入 <code>LOCAL_HOLD</code>
+等待人工签收核销），在此之前任何新抓取动作均无法通过静态守恒核验。</li>
+</ol>
+<h3
+id="三单机作用域纪元围栏防新旧计划冲突per-agent-epoch-fencing">三、单机作用域纪元围栏防新旧计划冲突（Per-Agent
+Epoch Fencing）</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>修订时刻并发竞态场景</th>
+<th>无纪元围栏时的新旧计划冲突</th>
+<th>单机纪元围栏下的确定性行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计划在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><annotation encoding="application/x-tex">t_{\text{rev}}</annotation></semantics></math>
+取消并改为回桩 <code>CH3</code> ，但网络中仍有一条旧计划在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">rev</mtext></msub><mo>−</mo><mn>15</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">t_{\text{rev}} - 15\text{ ms}</annotation></semantics></math>
+发出的 <code>伸臂入 B3</code> 在途报文</td>
+<td><code>R3</code>
+转身准备返回充电桩时收到迟到的旧报文，在行进途中突然向外伸臂擦碰走廊护栏</td>
+<td>修订瞬间 <code>R3</code> 端侧活跃纪元晋升
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>3</mn></msub><mo>:</mo><mn>8</mn><mo>→</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">e_3: 8 \to 9</annotation></semantics></math>
+；旧计划 <code>e=8</code> 在途包抵达端侧门禁一即因
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>&lt;</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">8 &lt; 9</annotation></semantics></math>
+被丢弃</td>
+</tr>
+<tr>
+<td><code>R3</code> 被定向取消的同时，<code>R1</code> 与 <code>R4</code>
+正在各自工位执行精密放件</td>
+<td>全局会话广播 <code>STOP</code> 中断 <code>R1</code> 与
+<code>R4</code> ，造成全场停机</td>
+<td>纪元晋升限制在单机作用域（仅递增
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>3</mn></msub><annotation encoding="application/x-tex">e_3</annotation></semantics></math>
+，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>,</mo><msub><mi>e</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">e_1, e_4</annotation></semantics></math>
+不变），<code>R1</code> 与 <code>R4</code> 的 <code>200 Hz</code>
+控制环不受干扰</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>第四部分边界小结</strong>：受限决策的核心不仅在于初始任务图的静态守恒编译，也在于现场条件偏离预期时的单机隔离与物理持物义务继承。第五部分将进入指令抵达机器本体后的实时执行平面，阐述
+<code>200 Hz</code> 控制环、五道安全门禁与跨主体设施事务协同机制。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part4-agent-decision/06-allocation-and-coordination.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">4.6 任务分配与多智能体协商边界</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part5-execution/01-execution-contracts.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">5.1 从任务计划到执行契约</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s4-7-1" id="toc-s4-7-1">4.7.1
+计划成立时的前提为什么会失效</a></li>
+<li><a href="#s4-7-2" id="toc-s4-7-2">4.7.2
+从进度更新到局部调整与重新规划</a></li>
+<li><a href="#s4-7-3" id="toc-s4-7-3">4.7.3
+修订计划后，既有成果与执行责任如何保留</a>
+<ul>
+<li><a
+href="#一不可逆既成物理事实单调保留律monotonic-retention-of-verified-facts"
+id="toc-一不可逆既成物理事实单调保留律monotonic-retention-of-verified-facts">一、不可逆既成物理事实单调保留律（Monotonic
+Retention of Verified Facts）</a></li>
+<li><a
+href="#二在途持物与退手清场物理义务前置继承律mandatory-obligation-prepending"
+id="toc-二在途持物与退手清场物理义务前置继承律mandatory-obligation-prepending">二、在途持物与退手清场物理义务前置继承律（Mandatory
+Obligation Prepending）</a></li>
+<li><a href="#三单机作用域纪元围栏防新旧计划冲突per-agent-epoch-fencing"
+id="toc-三单机作用域纪元围栏防新旧计划冲突per-agent-epoch-fencing">三、单机作用域纪元围栏防新旧计划冲突（Per-Agent
+Epoch Fencing）</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

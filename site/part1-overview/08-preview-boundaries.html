@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="确立阅读与评估 Preview
+版本技术文档的科学认识论准则，严格区分理论设计、软件集成通过、连续物理仿真实证、运动学场景编排与待现场硬件验证五类状态，汇总全系统能力与已知边界总表。" />
+  <title>1.8 v4.0.0 Preview
+的实现与证据边界 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html" aria-current="page">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 1 部分 · 系统概览与总体架构</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part1-overview/01-system-positioning.html">1.1 系统定位：AI 如何进入物理世界</a></li>
+        <li><a href="../part1-overview/02-roles-and-boundaries.html">1.2 系统角色与职责边界</a></li>
+        <li><a href="../part1-overview/03-architecture-and-interfaces.html">1.3 总体架构与关键接口</a></li>
+        <li><a href="../part1-overview/04-tech-choices-and-tradeoffs.html">1.4 架构级技术选型与取舍</a></li>
+        <li><a href="../part1-overview/05-mechanisms-and-timescales.html">1.5 系统运行机制与时间尺度</a></li>
+        <li><a href="../part1-overview/06-heterogeneous-and-sim2real.html">1.6 异构接入与虚实运行</a></li>
+        <li><a href="../part1-overview/07-vmodel-verification.html">1.7 V 模型研发规范与验证体系</a></li>
+        <li><a href="../part1-overview/08-preview-boundaries.html" aria-current="page">1.8 v4.0.0 Preview 的实现与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+    <li><a href="../part1-overview/08-preview-boundaries.html" aria-current="page">1.8 v4.0.0 Preview 的实现与证据边界</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 1 部分 · 系统概览与总体架构</div>
+        <h1 class="title">1.8 v4.0.0 Preview 的实现与证据边界</h1>
+        <p class="subtitle">架构理论、在库实现、集成验证、物理仿真实证与待现场核验事项的科学定界准则</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s1-8-1">1.8.1 如何理解一个 Preview 版本的技术主张</h2>
+<p>在机器人与具身智能工程中，技术文档如果用笼统的「已实现并验证」掩盖「架构设计」「多进程软件环回集成」「刚柔接触物理仿真」「轻量运动学多机编排」与「全尺寸真机现场运行」之间的差异，读者便无法判断某项结论是在纯摩擦动力学下测得、仅在无质量运动学积分下跑通，还是已经过物理硬件验证。</p>
+<p>风行·天枢在 <code>v4.0.0 Preview</code>
+版本中采用<strong>二维正交定界披露规则（Two-Dimensional Orthogonal
+Qualification
+Disclosure）</strong>：全系统每项核心能力同时在「功能实现完备度轴
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℐ</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">I</mtext><mo>,</mo><mtext mathvariant="normal">P</mtext><mo>,</mo><mtext mathvariant="normal">M</mtext><mo>,</mo><mtext mathvariant="normal">D</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{I} \in \{\text{I}, \text{P}, \text{M}, \text{D}\}</annotation></semantics></math>」与「最高实证证据等级轴
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℰ</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">T0</mtext><mi>…</mi><mtext mathvariant="normal">T4</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{E} \in \{\text{T0} \dots \text{T4}\}</annotation></semantics></math>」上标出独立坐标，不用代码完备度代替现场物理实证等级。</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-maturity-evidence-grid" data-fig-uid="flow-maturity-evidence-grid-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 1.8-1：任何公开技术宣称必须同时通过「功能实现维度」与「最高实证层级维度」双重核定，凡真机现场未跑通项一律显式挂牌边界。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-maturity-evidence-grid-v0-drawer-claim" class="diagram-drawer-panel" data-node-drawer="claim" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">待发布能力或技术结论</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Audit Input · 逐项核定</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「待发布能力或技术结论」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">接收全栈 24 项软件模块与场景能力条目。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>代码与实验产物联合取证</dd></div>
+      <div><dt>边界约束</dt><dd>禁止无哈希、无案例编号的口头宣称</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/08-preview-boundaries.html#s1-8-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-maturity-evidence-grid-v0-drawer-dim_impl" class="diagram-drawer-panel" data-node-drawer="dim_impl" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">维度一：实现完备度核定</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Axis 1 · Implementation · 源码核查</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「维度一：实现完备度核定」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">区分主线真实可运行逻辑与受限原型。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>对照架构清单与接口契约</dd></div>
+      <div><dt>边界约束</dt><dd>存在未闭环分支必须降标为 P 或 M</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/08-preview-boundaries.html#s1-8-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-maturity-evidence-grid-v0-drawer-dim_evid" class="diagram-drawer-panel" data-node-drawer="dim_evid" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">维度二：实证最高层级核定</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Axis 2 · Evidence Tier · 账本核查</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「维度二：实证最高层级核定」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">界定该能力经过了何种物理真实度的检验。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>核验物理接触求解器与硬件后端</dd></div>
+      <div><dt>边界约束</dt><dd>运动学预演不得冒充纯接触动力学证据</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/08-preview-boundaries.html#s1-8-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-maturity-evidence-grid-v0-drawer-tag_sim" class="diagram-drawer-panel" data-node-drawer="tag_sim" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">纯接触物理仿真已闭环声明</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Public Tag A · T3/T4-Sim</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「纯接触物理仿真已闭环声明」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">如实呈现四机协同与受限空间双臂纯摩擦夹持实证。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>附带 case_id 与后处理倍率说明</dd></div>
+      <div><dt>边界约束</dt><dd>不得外推宣称已完成真机现场抗扰验证</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/08-preview-boundaries.html#s1-8-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-maturity-evidence-grid-v0-drawer-tag_real" class="diagram-drawer-panel" data-node-drawer="tag_real" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">真机现场待闭环显式挂牌</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Public Tag B · Boundary Honesty</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「真机现场待闭环显式挂牌」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">对尚未在目标物理真机跑通的全闭环测试保持诚实留白。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>公开披露未覆盖硬件环境边界</dd></div>
+      <div><dt>边界约束</dt><dd>严禁继承旧代机型历史资格充当新栈证据</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/08-preview-boundaries.html#s1-8-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-maturity-evidence-grid", "kicker": "L2 GOVERNANCE ROUTING · MATURITY × EVIDENCE TWO-FACTOR GATE", "title": "功能实现成熟度 {I, P, M, D} 与验证证据等级 {T0–T4} 二维正交定界流程", "meta": "严禁将代码已合入 (I) 等同于真机现场已闭环 (T4-Real)", "rankdir": "LR", "nodes": [{"id": "claim", "title": "待发布能力或技术结论", "role_pill": "输入审查项", "layer": "Audit Input", "freq": "逐项核定", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "代码与实验产物联合取证", "contracts": "禁止无哈希、无案例编号的口头宣称", "summary": "接收全栈 24 项软件模块与场景能力条目。", "target": "part1-overview/08-preview-boundaries.html#s1-8-1", "target_href": "../part1-overview/08-preview-boundaries.html#s1-8-1", "same_page": true}, {"id": "dim_impl", "title": "维度一：实现完备度核定", "role_pill": "I 全实现 / P 部分 / M 桩", "layer": "Axis 1 · Implementation", "freq": "源码核查", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "对照架构清单与接口契约", "contracts": "存在未闭环分支必须降标为 P 或 M", "summary": "区分主线真实可运行逻辑与受限原型。", "target": "part1-overview/08-preview-boundaries.html#s1-8-1", "target_href": "../part1-overview/08-preview-boundaries.html#s1-8-1", "same_page": true}, {"id": "dim_evid", "title": "维度二：实证最高层级核定", "role_pill": "T0–T2 / T3 闭环 / T4 物理", "layer": "Axis 2 · Evidence Tier", "freq": "账本核查", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "核验物理接触求解器与硬件后端", "contracts": "运动学预演不得冒充纯接触动力学证据", "summary": "界定该能力经过了何种物理真实度的检验。", "target": "part1-overview/08-preview-boundaries.html#s1-8-2", "target_href": "../part1-overview/08-preview-boundaries.html#s1-8-2", "same_page": true}, {"id": "tag_sim", "title": "纯接触物理仿真已闭环声明", "role_pill": "标注 PHYSICAL_SIM", "layer": "Public Tag A", "freq": "T3/T4-Sim", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "附带 case_id 与后处理倍率说明", "contracts": "不得外推宣称已完成真机现场抗扰验证", "summary": "如实呈现四机协同与受限空间双臂纯摩擦夹持实证。", "target": "part1-overview/08-preview-boundaries.html#s1-8-2", "target_href": "../part1-overview/08-preview-boundaries.html#s1-8-2", "same_page": true}, {"id": "tag_real", "title": "真机现场待闭环显式挂牌", "role_pill": "标注 M6 待现场验证", "layer": "Public Tag B", "freq": "Boundary Honesty", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "公开披露未覆盖硬件环境边界", "contracts": "严禁继承旧代机型历史资格充当新栈证据", "summary": "对尚未在目标物理真机跑通的全闭环测试保持诚实留白。", "target": "part1-overview/08-preview-boundaries.html#s1-8-3", "target_href": "../part1-overview/08-preview-boundaries.html#s1-8-3", "same_page": true}], "edges": [{"source": "claim", "target": "dim_impl", "label": "源码契约审计", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "claim", "target": "dim_evid", "label": "运行产物溯源", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "dim_impl", "target": "tag_sim", "label": "I ∧ 纯接触仿真通过", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "dim_evid", "target": "tag_sim", "label": "具备 ≥11-20 实证包", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "dim_impl", "target": "tag_real", "label": "P 或硬件待联调", "tone": "terracotta", "flow": "all", "dashed": true, "both": false}, {"source": "dim_evid", "target": "tag_real", "label": "缺真机现场闭环包", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>实现成熟度代码</th>
+<th>工程定义</th>
+<th>主线仓库中的存在形态</th>
+<th>公开文档披露要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>I</code>（Implemented · 功能完整实现）</strong></td>
+<td>核心算法、状态机、错误恢复与跨进程契约均已在主线闭环并通过对应自动化门禁</td>
+<td>生产级原生模块与契约测试覆盖</td>
+<td>须同时标注最高物理验证层级（如 <code>I × PHYSICAL_SIM</code> 或
+<code>I × T3</code>）</td>
+</tr>
+<tr>
+<td><strong><code>P</code>（Partial · 受限或阶段性实现）</strong></td>
+<td>主干协议与架构接口已闭合，但部分构型参数含配置推定或特定硬件现场联调尚未执行</td>
+<td>受能力半格或模式门禁保护的受限实现</td>
+<td>须列出当前受限假设与待补齐的现场联调条件（如 <code>M6</code>
+真机上电）</td>
+</tr>
+<tr>
+<td><strong><code>M</code>（Mock / Twin ·
+对称仿真或环回桩）</strong></td>
+<td>为离线组件测试与跨进程集成构造的确定性硬件对偶模拟器或工装环回驱动</td>
+<td>隔离于 <code>L2</code> 仿真与测试后端模块内</td>
+<td>仅作 <code>T2/T3</code>
+契约联调证据，不得包装为真实传感器或真机实证</td>
+</tr>
+<tr>
+<td><strong><code>D</code>（Deprecated / Archived ·
+已废止归档）</strong></td>
+<td>早期实验中被证伪或被新架构替代的历史机制（如手写共享内存偏移、自动停机阈值）</td>
+<td>主线代码已清零（由 <code>T0</code> 零遗留审计核验）</td>
+<td>仅在演进复盘与历史对照中提及，不在新开发中恢复</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>认识论公理
+1.8（证据等级单向不可越级公理）</strong>：一项技术主张的公开可信度上限，取「代码实现成熟度」与「已归档最高物理实证等级」两者的交集下界。未经连续接触动力学验证的运动学编排不宣称接触稳定；未经目标真机硬件现场闭环的物理仿真不宣称真机放行。</p>
+  
+</aside>
+<h2 id="s1-8-2">1.8.2 实现状态、证据等级与适用范围</h2>
+<p>为方便审阅者核对全站实验结论、定量曲线与 <code>2026-11-20</code>
+及之后的实录视频，下表列出本版本使用的<strong>六档实证证据等级字典</strong>及其证明范围：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>证据等级标准标签</th>
+<th>生成环境的物理与系统保真度</th>
+<th>能够证明的结论范围</th>
+<th>禁止跨界外推的外部效度边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>T0–T3</code>（软件契约与多进程集成级）</strong></td>
+<td><code>21</code>
+模块静态分层审计、数学边界单测、组件异常注入，以及单宿主机真实多进程零拷贝共享内存与分布式网格环回</td>
+<td>架构无逆向耦合，双时钟纪元防重、单写者租约交接、<code>250 ms</code>
+看门狗与双因子否决逻辑在并发软件层闭合</td>
+<td>不含多体动力学与光学成像，不证明刚柔接触摩擦稳定性、阴影抗扰性或车间跨基站无线漫游性能</td>
+</tr>
+<tr>
+<td><strong><code>SCENE_AND_KINEMATIC_T3</code>（场景拓扑与运动学编排级）</strong></td>
+<td>真实拉起 <code>9</code>
+个异构智能体端侧进程加独立工装预写账本网关加双高程三维空间拓扑与端侧轻量运动学积分</td>
+<td>跨构型单调能力剪枝、双高程非连通流形隔离、走廊泊位时空互斥锁及
+<code>40</code> 节点多设施联锁流程无死锁</td>
+<td>端侧未运行轮胎侧滑、足底冲击与指垫接触力求解，不构成对九机物理抓取或重车动力学控制的证明</td>
+</tr>
+<tr>
+<td><strong><code>SYSTEM_ORCHESTRATION_UI</code>（多模态交互与只读编排级）</strong></td>
+<td>车间抗噪流式语音网关加言语行为分流加多机任务图在线派发加三维只读态势门户同步</td>
+<td>高噪声环境下说话人分离、零副作用问答与追问分流、有界并发配额保护以及展示层只读零反向阻塞特性</td>
+<td>聚焦人机认知接口与全局编排响应，底层接触力学须结合
+<code>PHYSICAL_SIM</code> 证据一并审阅</td>
+</tr>
+<tr>
+<td><strong><code>PHYSICAL_SIM</code>（连续刚柔接触物理仿真级）</strong></td>
+<td><code>200 Hz</code>
+连续多体动力学加平行双层柔顺指垫纯摩擦接触求解（零虚拟刚性吸附）加
+<code>50 Hz</code> 双足平衡加独立支撑反力检测</td>
+<td>双足携物平衡、<code>1.3 Hz</code> 横摆解耦、<code>17</code>
+轴窄门闭链收肘逆解、纯摩擦托举与受阻驻留恢复在连续接触力学下闭环成立</td>
+<td>受限于仿真接触刚度阻尼模型与刚体网格精度，不替代真实减速器齿隙、电机温漂与现场油污地面测试</td>
+</tr>
+<tr>
+<td><strong><code>PHYSICAL_SIM_FAILURE_EVIDENCE</code>（同初态受控失败对照级）</strong></td>
+<td>与改进版本共享同一物理初态、工位节拍与安全门限的原始未剪辑失败运行包（如
+<code>V0</code> <code>200.08 s</code> 中止包）</td>
+<td>记录早期策略缺口（如遇忙直接判败或无支撑自证误报），为
+<code>V1</code> 演化收益提供可证伪的同初态对照基线</td>
+<td>失败证据长期保留，禁止删除、裁剪或为美化统计指标覆盖历史实际运行计数</td>
+</tr>
+<tr>
+<td><strong><code>REAL_SUBSYSTEM</code> /
+<code>PENDING_M6</code>（真机子系统实测 / 整机待验级）</strong></td>
+<td>实体工业机械臂加真实工位相机光学阴影超分台架已上电实测；全尺寸双足移动人形整机现场闭环列为
+<code>M6</code> 阶段</td>
+<td><code>REAL_SUBSYSTEM</code>
+证明真实金属反光与斜阴影下的孔位视觉定位精度；<code>PENDING_M6</code>
+标明整机现场待验留白</td>
+<td>视觉台架与前代机型的真机记录，不外推为新全尺寸双足整机已完成现场放行</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s1-8-3">1.8.3 本版本能力与验证边界总览</h2>
+<p>结合上述二维标尺，下表汇总风行·天枢 <code>v4.0.0 Preview</code>
+七个核心技术域的实现状态与最高实证等级，作为后续第 <code>2</code> 至第
+<code>7</code> 部分的总索引：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>核心技术域</th>
+<th>实现状态</th>
+<th>已获最高实证等级</th>
+<th>代表性定量实证指标（均基于 ≥ 2026-11-20 归档证据）</th>
+<th>已知假设边界、历史反例与待现场闭环项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 时空感知对齐与置信衰减</strong>（第 2 部分
+<code>2.1–2.3</code>）</td>
+<td><code>I</code></td>
+<td><code>PHYSICAL_SIM</code> + <code>REAL_SUBSYSTEM</code></td>
+<td><code>1.3 Hz</code> 步态航向横摆由 <code>8.545 mm</code> 压至
+<code>0.234 mm</code>；实体工位相机四倍超分去阴影圆周孔位精定位达标</td>
+<td>通用开放词汇分割运行于有界配额沙箱；长距离无特征玻璃幕墙走廊与强逆光工况需目标现场专项标定</td>
+</tr>
+<tr>
+<td><strong>2. 纯接触数字孪生与血缘防回声</strong>（第 2 部分
+<code>2.4–2.7</code>）</td>
+<td><code>I</code></td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>双缓冲快照前置等待
+<code>3.72 ms -&gt; 0.81 ms</code>；双层柔顺指垫在 <code>0.000 N</code>
+台面托力纯悬空下维持约 <code>2.45 N</code> 法向摩擦夹持</td>
+<td>精修渲染外观与物理碰撞胶囊隔离；多机刚柔接触仿真受单宿主机物理引擎单实例独占锁约束</td>
+</tr>
+<tr>
+<td><strong>3. 四层本体建模、闭链逆解与能力半格</strong>（第 3 部分
+<code>3.1–3.7</code>）</td>
+<td><code>I</code>（主力双足）/ <code>P</code>（其余 <code>8</code>
+构型驱动）</td>
+<td><code>PHYSICAL_SIM</code>（双足）/
+<code>SCENE_AND_KINEMATIC_T3</code>（九机）</td>
+<td><code>17</code> 轴 <code>49</code>
+候选全序列可解门加零空间收肘避障；腕旋定向阻尼
+<code>0.08 -&gt; 0.35</code> 将奇异区噪声放大由 <code>6.25×</code> 压至
+<code>1.43×</code></td>
+<td>其余 <code>8</code>
+类客舱与机坪异构构型已完成四层规约与运动学编排闭环，底层实车机电驱动待逐型实测校准</td>
+</tr>
+<tr>
+<td><strong>4. 言语零副作用分流与受限任务图</strong>（第 4 部分
+<code>4.1–4.7</code>）</td>
+<td><code>I</code></td>
+<td><code>T0–T3</code> + <code>SYSTEM_ORCHESTRATION_UI</code> +
+<code>PHYSICAL_SIM</code></td>
+<td>静态核验线性持物守恒
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum \Delta h = 0</annotation></semantics></math>
+与跨步走廊独占锁；支持 <code>76</code>
+节点级标准工艺编译与五维动态优选</td>
+<td>动态能力规划聚焦离散契约链接与五维代价指派，尚未与全车队连续时空轨迹做单阶段联合非线性寻优</td>
+</tr>
+<tr>
+<td><strong>5. 多尺度实时控制、无扰交接与工装协同</strong>（第 5 部分
+<code>5.1–5.7</code>）</td>
+<td><code>I</code></td>
+<td><code>T3</code> 多进程集成 + <code>PHYSICAL_SIM</code></td>
+<td><code>0.31 s</code> 步态滞后补偿将 <code>2.0 s</code> 航向预测误差由
+<code>6.33°</code> 降至 <code>3.29°</code>；<code>250 ms</code>
+看门狗与单机 <code>LOCAL_HOLD</code> 不引发全局停机</td>
+<td>多进程与网格测试基于单宿主机及受控局域网；跨物理厂房多接入点漫游丢包边界待现场网络实测</td>
+</tr>
+<tr>
+<td><strong>6. 异源驻留核验、因果诊断与受控演化</strong>（第 6 部分
+<code>6.1–6.7</code>）</td>
+<td><code>I</code></td>
+<td><code>PHYSICAL_SIM</code> +
+<code>PHYSICAL_SIM_FAILURE_EVIDENCE</code></td>
+<td>封堵无支撑开爪误报反例；同初态演化使 <code>R4</code> 从
+<code>V0</code> <code>200.08 s</code> 受阻中止提升为 <code>V1</code>
+<code>76.8 s</code> 驻留恢复、<code>949.83 s</code> 完成
+<code>9/9</code> 目标</td>
+<td>离线演化锁定 <code>540</code> 项不变量并采用 Ed25519
+签名双槽原子回滚，禁止在线自修改控制律旁路</td>
+</tr>
+<tr>
+<td><strong>7.
+全尺寸双足人形物理真机现场闭环（<code>M6</code>）</strong>（第 3/6/7
+部分）</td>
+<td><code>P</code>（南向原生总线与防腐核验 <code>I</code>）</td>
+<td><code>T2–T3</code> 原生协议环回验证</td>
+<td>原生设备分发总线、轴序零位哈希门禁与边缘交叉打包均已就绪并通过自动化校验</td>
+<td><strong>待硬件场地联调（Pending Field
+Verification）</strong>：截至当前预览版基线，尚未在目标全尺寸双足真机上执行现场带载闭环验收</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>阅读建议</strong>：了解第 <code>1</code>
+部分的全局公理与二维边界标尺后，阅读第 <code>2</code> 至第
+<code>6</code>
+部分时可结合各章内嵌的三维空间实验台、单视图交互架构图与定量消融曲线对照推导；需要核查
+<code>21</code> 个源码模块、命令行与接口字段时，直接查阅第
+<code>7</code> 部分工程手册。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part1-overview/07-vmodel-verification.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">1.7 V 模型研发规范与验证体系</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part2-world-twin/01-world-representation.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">2.1 世界表征：系统需要知道什么</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s1-8-1" id="toc-s1-8-1">1.8.1 如何理解一个 Preview
+版本的技术主张</a></li>
+<li><a href="#s1-8-2" id="toc-s1-8-2">1.8.2
+实现状态、证据等级与适用范围</a></li>
+<li><a href="#s1-8-3" id="toc-s1-8-3">1.8.3
+本版本能力与验证边界总览</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

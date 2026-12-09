@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析静态产品规格表不可直接充当在线调度依据的风险，建立静态结构构型、实时硬件健康与场景安全策略三者求交的单调能力收敛半格理论，严格区分配置推定与硬件实测，并追踪一次在线能力降级的全过程收敛反应。" />
+  <title>3.4
+从声明能力到当前可用能力 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html" aria-current="page">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 3 部分 · 具身本体与能力建模</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part3-embodiment/01-embodiment-representation.html">3.1 本体表征：怎样描述一个具身行动主体</a></li>
+        <li><a href="../part3-embodiment/02-capability-contracts.html">3.2 能力契约：怎样把「能做什么」说清楚</a></li>
+        <li><a href="../part3-embodiment/03-physical-constraints.html">3.3 物理约束与交互条件</a></li>
+        <li><a href="../part3-embodiment/04-capability-convergence.html" aria-current="page">3.4 从声明能力到当前可用能力</a></li>
+        <li><a href="../part3-embodiment/05-embodiment-adaptation.html">3.5 本体适配：能力如何绑定到实际执行</a></li>
+        <li><a href="../part3-embodiment/06-registration-and-discovery.html">3.6 能力注册、发现与比较</a></li>
+        <li><a href="../part3-embodiment/07-onboarding-and-qualification.html">3.7 新本体接入与能力资格</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+    <li><a href="../part3-embodiment/04-capability-convergence.html" aria-current="page">3.4 从声明能力到当前可用能力</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 3 部分 · 具身本体与能力建模</div>
+        <h1 class="title">3.4 从声明能力到当前可用能力</h1>
+        <p class="subtitle">静态构型集、硬件健康集与场景策略集的交集单调收敛格理论及在线能力降级传播机制</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s3-4-1">3.4.1 规格表为什么不能直接充当在线能力清单</h2>
+<p>在传统固定工位自动化系统中，设备可执行哪些工序在部署之初就被静态编码在中央调度表内：只要机器人网络心跳在线，系统便假定其始终具备出厂规格书上的全部功能。在多机长周期连续运行的具身现场，将出厂静态规格表直接当作在线可调度能力集，容易引发三类系统脆弱性：</p>
+<ol type="1">
+<li><strong>「全有或全无」二值在线判定的两难</strong>：当一台
+<code>31</code>
+自由度双足机器人的右侧平行夹爪因连续高频夹持触发过温限流保护，而其双腿
+<code>12</code>
+轴平衡行走、激光定位与左臂按钮按压机构仍然健康时：若把整机直接标为离线故障，它将无法自主走回齐平充电桩（<code>CH1..CH4</code>）让出狭窄作业走廊；若仍按出厂规格将其标为正常在线，调度器又会继续向其派发双臂重载工装，引发单手抓空或掉件。</li>
+<li><strong>场景作业阶段安全策略的动态收窄</strong>：在机场机坪航空器燃油加注防爆窗口或车间人员巡检介入窗口内，现场安全规程要求在线剥离特定近机身接触动作并下调移动极速，此时机器人硬件虽完好，合法可用能力边界却已收缩。</li>
+<li><strong>跨接入阶段「配置推定能力」与「实测物理能力」的混淆</strong>：在异构机群分批演进期（如九机
+C919
+协同场景），部分特种车辆在运动学编排层已录入静态技能描述，但底层液压伺服尚未接入刚柔接触闭环。若不携带显式能力证据出身标签，高层智能体便难以区分经过纯摩擦动力学验证的能力与仅限运动学编排推定的能力。</li>
+</ol>
+<h2 id="s3-4-2">3.4.2 能力如何逐层收敛</h2>
+<p>为在代数结构上防止高估现场能力或越权扩充能力，风行·天枢采用<strong>单调能力收敛交半格（Monotonic
+Capability Meet-Semilattice）</strong>管理在线可用能力：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-embodiment-monotonic" data-fig-uid="sub-embodiment-monotonic-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-embodiment-monotonic.svg" alt="声明式具身规格与 L1 ∧ HAL ∧ L2 单调能力交集综合" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">声明式具身规格与 L1 ∧ HAL ∧ L2 单调能力交集综合</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-embodiment-monotonic-f0-drawer-l1_desc" class="diagram-drawer-panel" data-node-drawer="l1_desc" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L1 · description.yaml</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Input L1 · 静态构型 · 启动校验哈希</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L1 · description.yaml」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">锁定机器人的物理结构、极限运动学参数与标准抓握可供性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>声明式规约源</dd></div>
+      <div><dt>边界约束</dt><dd>声明本体 4D 形态分类并强制核验 URDF 与策略文件 SHA-256</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/01-embodiment-representation.html#s3-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-embodiment-monotonic-f0-drawer-hal_caps" class="diagram-drawer-panel" data-node-drawer="hal_caps" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">HAL · query_caps 探测</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Input HAL · 硬件就绪 · 插件加载握手</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「HAL · query_caps 探测」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把缺失传感器的对应能力位自动清零，阻止上层盲目下发无硬件支撑的任务。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>真实硬件能力探测</dd></div>
+      <div><dt>边界约束</dt><dd>校验 IMU / LiDAR3D / RGB / WristFt / Dexhand / Belt 等真实到位位掩码</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-embodiment-monotonic-f0-drawer-l2_policy" class="diagram-drawer-panel" data-node-drawer="l2_policy" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L2 · 场景策略收窄</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Input L2 · 场景策略 · 场景装配绑定</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L2 · 场景策略收窄」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">允许同一台机器人在不同任务场景下关闭特定辅助特性而无需重编代码。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只可收窄不可扩权</dd></div>
+      <div><dt>边界约束</dt><dd>控制 allow_{wrist_ft,fiducial,perception}，如工厂暂闭腕力柔顺开关</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-embodiment-monotonic-f0-drawer-spec_pod" class="diagram-drawer-panel" data-node-drawer="spec_pod" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">EmbodimentSpec</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Core Pod · 不可变契约 · trivially_copyable</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「EmbodimentSpec」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">跨进程共享内存中唯一合法的机器人构型二进制载体。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 编译期锁死二进制契约</dd></div>
+      <div><dt>边界约束</dt><dd>通过 std::is_trivially_copyable_v 与 IEEE CRC32 校验，包含 4D 枚举与 AffordanceBit</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-embodiment-monotonic-f0-drawer-joint_slice" class="diagram-drawer-panel" data-node-drawer="joint_slice" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">9 组 JointGroupSlice</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Core Pod · 关节切片 · 联合规划 &lt;=32 轴</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「9 组 JointGroupSlice」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">使同一规划与执行代码通过切片索引适配 5 轴 UGV 到 40 轴灵巧双足。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>正交轴切片表</dd></div>
+      <div><dt>边界约束</dt><dd>legs / steering / wheels / torso / head / left_arm / right_arm / left_tool / right_tool</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/01-embodiment-representation.html#s3-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-embodiment-monotonic-f0-drawer-synth_core" class="diagram-drawer-panel" data-node-drawer="synth_core" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">CapabilitySynthesizer</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Synthesis · 单调收敛 · 启动期计算</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「CapabilitySynthesizer」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保证最终对外宣称的可调度能力永远不超过静态、硬件与场景三者的最低上限。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单调格交集综合器</dd></div>
+      <div><dt>边界约束</dt><dd>核验 POD CRC32、核算 effective_max_payload 与位置容差、注入共享槽</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-embodiment-monotonic-f0-drawer-agent_reg" class="diagram-drawer-panel" data-node-drawer="agent_reg" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">AgentRegistration 导出</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Output · 调度注册 · 注册至 Bus &amp; facri-system-core</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「AgentRegistration 导出」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">使 9 型异构装备无需修改核心控制引擎即可加入全局协作规划。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>零核心分叉能力导出</dd></div>
+      <div><dt>边界约束</dt><dd>导出 navigation.*、perception.* 与 manipulation.* 标准化能力集合</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="sub-embodiment-surface-corridor">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-embodiment-monotonic", "title": "声明式具身规格与 L1 ∧ HAL ∧ L2 单调能力交集综合", "kicker": "L3 SUBSYSTEM 05A · MONOTONIC CAPABILITY SYNTHESIS", "meta": "EmbodimentSpecPod (0x454D4553) · 9 型载体零源码分叉", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "THREE MONOTONIC INPUTS", "title": "三层输入（只可逐层收窄，严禁越权扩充）", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "IMMUTABLE BINARY POD", "title": "compiled POD 与 9 组关节切片", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "SYNTHESIZER & EXPORT", "title": "单调交集综合与调度注册", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "l1_desc", "title": "L1 · description.yaml", "role_pill": "9 型构型 + SHA-256", "layer": "Input L1 · 静态构型", "freq": "启动校验哈希", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "inputs"], "target_href": "../part3-embodiment/01-embodiment-representation.html#s3-1-1", "same_page": false}, {"id": "hal_caps", "title": "HAL · query_caps 探测", "role_pill": "实测 active_dofs 位", "layer": "Input HAL · 硬件就绪", "freq": "插件加载握手", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "inputs"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": true}, {"id": "l2_policy", "title": "L2 · 场景策略收窄", "role_pill": "disabled_cap_bits", "layer": "Input L2 · 场景策略", "freq": "场景装配绑定", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "inputs"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": true}, {"id": "spec_pod", "title": "EmbodimentSpec", "role_pill": "0x454D4553 · CRC32", "layer": "Core Pod · 不可变契约", "freq": "trivially_copyable", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "inputs", "synthesis"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": false}, {"id": "joint_slice", "title": "9 组 JointGroupSlice", "role_pill": "映射 kMaxDofs=48", "layer": "Core Pod · 关节切片", "freq": "联合规划 <=32 轴", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "inputs", "synthesis"], "target_href": "../part3-embodiment/01-embodiment-representation.html#s3-1-1", "same_page": false}, {"id": "synth_core", "title": "CapabilitySynthesizer", "role_pill": "EffCaps = L1 ∧ HAL ∧ L2", "layer": "Synthesis · 单调收敛", "freq": "启动期计算", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "synthesis"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": true}, {"id": "agent_reg", "title": "AgentRegistration 导出", "role_pill": "统一能力契约上报", "layer": "Output · 调度注册", "freq": "注册至 Bus & facri-system-core", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "synthesis"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": true}], "edges": [{"source": "l1_desc", "target": "spec_pod", "label": "YAML", "flow": "inputs", "tone": "ink", "dashed": false, "both": false}, {"source": "hal_caps", "target": "spec_pod", "label": "实测", "flow": "inputs", "tone": "forest", "dashed": false, "both": false}, {"source": "l2_policy", "target": "joint_slice", "label": "收窄", "flow": "inputs", "tone": "ochre", "dashed": false, "both": false}, {"source": "spec_pod", "target": "joint_slice", "label": "48 轴", "flow": "synthesis", "tone": "slate", "dashed": true, "both": false}, {"source": "spec_pod", "target": "synth_core", "label": "L1∧HAL∧L2", "flow": "synthesis", "tone": "forest", "dashed": false, "both": false}, {"source": "synth_core", "target": "agent_reg", "label": "导出契约", "flow": "synthesis", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="单调交半格的代数定义与三条守恒性质">单调交半格的代数定义与三条守恒性质</h3>
+<p>设全系统标准原子能力全集为有限集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+，连续物理边界参数向量（有效载荷、极速、可行关节盒）位于偏序乘积空间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">param</mtext></msub><annotation encoding="application/x-tex">\mathcal{P}_{\text{param}}</annotation></semantics></math>
+。定义个体能力状态空间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝕃</mi><mo>=</mo><msup><mn>2</mn><mi mathvariant="normal">Σ</mi></msup><mo>×</mo><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">param</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbb{L} = 2^{\Sigma} \times \mathcal{P}_{\text{param}}</annotation></semantics></math>
+上的偏序关系
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≼</mo><annotation encoding="application/x-tex">\preceq</annotation></semantics></math>
+为「能力子集包含且连续参数逐分量不大于」，其交运算（下确界 Meet 算子
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⊓</mi><annotation encoding="application/x-tex">\sqcap</annotation></semantics></math>）定义为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">𝒞</mi><mn>1</mn></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mn>1</mn></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>⊓</mo><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">𝒞</mi><mn>2</mn></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mn>2</mn></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≜</mo><mspace width="0.278em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">𝒞</mi><mn>1</mn></msub><mo>∩</mo><msub><mi mathvariant="script">𝒞</mi><mn>2</mn></msub><mo>,</mo><mspace width="0.278em"></mspace><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mn>1</mn></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝜽</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\big(\mathcal{C}_1, \boldsymbol{\theta}_1\big) \;\sqcap\; \big(\mathcal{C}_2, \boldsymbol{\theta}_2\big) \;\triangleq\; \Big(\mathcal{C}_1 \cap \mathcal{C}_2,\; \min(\boldsymbol{\theta}_1, \boldsymbol{\theta}_2)\Big)</annotation></semantics></math></p>
+<p>对任意在线运行实例
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+在时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+，其实时有效能力状态
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{C}_{\text{live}}(r, t)</annotation></semantics></math>
+由静态结构层、实时硬件健康层、场景安全策略层与在途资源空闲掩码四者求下确界生成：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">struct</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>⊓</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">hw</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>⊓</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">policy</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>⊓</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">free</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{C}_{\text{live}}(r, t) = \mathbb{C}_{\text{struct}}(r) \;\sqcap\; \mathbb{C}_{\text{hw}}(r, t) \;\sqcap\; \mathbb{C}_{\text{policy}}(r, t) \;\sqcap\; \mathbb{C}_{\text{free}}(r, t)</annotation></semantics></math></p>
+<p>由于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="double-struck">𝕃</mi><mo>,</mo><mi>⊓</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbb{L}, \sqcap)</annotation></semantics></math>
+构成交半格（Meet-Semilattice），该收敛算式具备三条与求值顺序无关的代数性质：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>半格代数性质</th>
+<th>数学恒等式表达</th>
+<th>对应的具身系统工程安全保证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 幂等性（Idempotence）</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>⊓</mo><mi>X</mi><mo>=</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">X \sqcap X = X</annotation></semantics></math></td>
+<td>网络重复收到相同的健康告警包或策略广播时，收敛结果恒定，无累积漂移</td>
+</tr>
+<tr>
+<td><strong>2. 交换律与结合律（Commutativity &amp;
+Associativity）</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>⊓</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>⊓</mo><mi>Z</mi><mo>=</mo><mi>Z</mi><mo>⊓</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>⊓</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X \sqcap Y) \sqcap Z = Z \sqcap (X \sqcap Y)</annotation></semantics></math></td>
+<td>无论硬件自检心跳与场景策略更新以何种先后次序到达，收敛出的可用能力集唯一确定，无竞态分歧</td>
+</tr>
+<tr>
+<td><strong>3. 单调收窄上界（Strict Monotonic
+Upper-Bound）</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>≼</mo><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">struct</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{C}_{\text{live}}(r, t) \preceq \mathbb{C}_{\text{struct}}(r)</annotation></semantics></math></td>
+<td><strong>下游模块仅具削减权，无越级增权可能</strong>：即便策略配置误将无臂摆渡车写入抓取白名单，交集运算结果仍保持为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⌀</mi><annotation encoding="application/x-tex">\varnothing</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="局部硬件退化到原子能力的依赖裁剪矩阵">局部硬件退化到原子能力的依赖裁剪矩阵</h3>
+<p>端侧硬件探针通过显式的<strong>硬件组件—原子能力依赖二分图</strong>执行细粒度裁剪，同时为每项存活能力标注出身证据标签（<code>PROBED_PHYSICS</code>
+或 <code>ASSUMED_CONFIG</code>）：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>端侧检出的局部硬件/状态事件</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">hw</mtext></msub><mi>/</mi><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">free</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbb{C}_{\text{hw}} / \mathbb{C}_{\text{free}}</annotation></semantics></math>
+精确剥离项</th>
+<th>保留存活的能力子集</th>
+<th>车队级协同处置策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>右平行夹爪过温限流或开合失步</strong></td>
+<td>剥离 <code>双臂闭链提取</code> 、<code>双臂受控安放</code></td>
+<td>保留 <code>走廊移动导航</code> 、<code>左臂单指按钮按压</code>
+、<code>静稳视觉复检</code> 、<code>回桩停靠充电</code></td>
+<td>若当前空手，自主导航让出工位返回齐平充电桩 <code>CH*</code>
+待修，由健康友机接替搬运</td>
+</tr>
+<tr>
+<td><strong>腕部/工位精细相机流超时离线</strong></td>
+<td>剥离 <code>超分孔位视觉质检</code>
+、<code>无先验视觉盲抓精对位</code></td>
+<td>保留 <code>200 Hz 全身平衡</code> 、<code>已持工装恒力抱持</code>
+、<code>激光引导走廊巡航</code></td>
+<td>维持在途稳定姿态，禁止触发依赖该相机的精细质检放行</td>
+</tr>
+<tr>
+<td><strong>正在双手抱持在途工装（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h = 1</annotation></semantics></math>）</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="double-struck">ℂ</mi><mtext mathvariant="normal">free</mtext></msub><annotation encoding="application/x-tex">\mathbb{C}_{\text{free}}</annotation></semantics></math>
+临时屏蔽 <code>新工装抓取</code> 与 <code>双臂大幅度挥摆动作</code></td>
+<td>保留 <code>携物配平移动导航</code>
+、<code>目标台面柔顺导纳安放</code> 、<code>缓冲区静稳驻留</code></td>
+<td>锁定线性持物上限，直至异源核验确认安放完成（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>:=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h := 0</annotation></semantics></math>）后恢复抓取能力</td>
+</tr>
+<tr>
+<td><strong>下肢或惯导核心传感器校验失配</strong></td>
+<td>剥离全部主动移动与上肢外伸操作能力</td>
+<td>仅保留底层硬件级<strong>零速被动安全阻尼/急停保护态</strong></td>
+<td>转入本机安全锁定并上报告警，不尝试带障迈步</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s3-4-3">3.4.3 沿一次能力降级观察系统反应</h2>
+<p>在分布式异步网络中，当端侧能力刚刚降级而高层抓取指令恰好在途传输时，系统通过端侧与全局两级核验处理竞态冲突。下面按时间拍推演四机产线中<strong>二号双足机器人（<code>R2</code>）突发右夹爪限流降级</strong>的处置过程：</p>
+<ol type="1">
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">t = 0\text{ ms}</annotation></semantics></math>（故障发生与端侧本地收敛）</strong>：<code>R2</code>
+处于空手待命态，端侧 <code>200 Hz</code>
+抽象层检出右夹爪驱动器热保护标志翻转。机载收敛算子在
+<code>&lt; 2 ms</code> 内重算交半格，将 <code>双臂闭链提取</code>
+从本地权威集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext><mtext mathvariant="normal">local</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}^{\text{local}}(R_2)</annotation></semantics></math>
+中原子剔除，同时递增能力快照版本号并向全局协同网格异步广播降级心跳。</li>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>12</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">t = 12\text{ ms}</annotation></semantics></math>（第一道防线：端侧入口拦截在途竞态派单）</strong>：在降级广播尚未抵达系统编排核的十余毫秒窗口内，若全局编排核按旧快照向
+<code>R2</code> 发出了一条 <code>双臂闭链提取(工装 #06)</code>
+契约包，该包抵达 <code>R2</code> 端侧能力路由器时，端侧会立即与本地最新
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext><mtext mathvariant="normal">local</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}^{\text{local}}(R_2)</annotation></semantics></math>
+执行二次求交核验，在零机械动作状态下拒止请求，并返回携带最新能力快照摘要的结构化回执
+<code>CAPABILITY_DEGRADED_AT_EDGE</code> 。</li>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>45</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">t = 45\text{ ms}</annotation></semantics></math>（第二道防线：全局候选池重排与自主回桩让位）</strong>：系统智能体收到
+<code>R2</code>
+的降级快照与无副作用拒止回执后，一方面通过五维能力评分漏斗将
+<code>工装 #06</code>
+改派给同在车间流形、满能力空闲的三号双足机器人（<code>R3</code>）；另一方面利用
+<code>R2</code> 仍然完好的 <code>走廊移动导航</code> 能力，向
+<code>R2</code> 下发 <code>navigate_to(CH2)</code>
+指令，引导其驶入与主地面齐平的二号充电泊位（精停于
+<code>25 mm / 0.04 rad</code> 内）并释放全部共享走廊互斥锁。</li>
+</ol>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>降级恢复防抖规则</strong>：当过温电机冷却后能力由降级态向恢复态回升时，不得采用无滞回的瞬时阈值（否则温度在临界点附近微幅波动会导致机器人频繁切换接单与拒单状态）。能力剥离须<strong>即时生效</strong>，而能力重新晋升回
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}</annotation></semantics></math>
+须穿过降温施密特滞回带与连续健康驻留窗口（快降慢升准则）。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part3-embodiment/03-physical-constraints.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">3.3 物理约束与交互条件</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part3-embodiment/05-embodiment-adaptation.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">3.5 本体适配：能力如何绑定到实际执行</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s3-4-1" id="toc-s3-4-1">3.4.1
+规格表为什么不能直接充当在线能力清单</a></li>
+<li><a href="#s3-4-2" id="toc-s3-4-2">3.4.2 能力如何逐层收敛</a>
+<ul>
+<li><a href="#单调交半格的代数定义与三条守恒性质"
+id="toc-单调交半格的代数定义与三条守恒性质">单调交半格的代数定义与三条守恒性质</a></li>
+<li><a href="#局部硬件退化到原子能力的依赖裁剪矩阵"
+id="toc-局部硬件退化到原子能力的依赖裁剪矩阵">局部硬件退化到原子能力的依赖裁剪矩阵</a></li>
+</ul></li>
+<li><a href="#s3-4-3" id="toc-s3-4-3">3.4.3
+沿一次能力降级观察系统反应</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

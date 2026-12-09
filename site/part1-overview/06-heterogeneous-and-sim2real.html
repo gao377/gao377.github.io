@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析同一任务目标在跨越不同机械构型或跨越仿真与真实环境时为何失效，阐明能力契约、硬件仿真对称抽象层与空间拓扑映射各自吸收的差异，并界定跨后端运行时的可复用资产与证据边界。" />
+  <title>1.6
+异构接入与虚实运行 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html" aria-current="page">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 1 部分 · 系统概览与总体架构</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part1-overview/01-system-positioning.html">1.1 系统定位：AI 如何进入物理世界</a></li>
+        <li><a href="../part1-overview/02-roles-and-boundaries.html">1.2 系统角色与职责边界</a></li>
+        <li><a href="../part1-overview/03-architecture-and-interfaces.html">1.3 总体架构与关键接口</a></li>
+        <li><a href="../part1-overview/04-tech-choices-and-tradeoffs.html">1.4 架构级技术选型与取舍</a></li>
+        <li><a href="../part1-overview/05-mechanisms-and-timescales.html">1.5 系统运行机制与时间尺度</a></li>
+        <li><a href="../part1-overview/06-heterogeneous-and-sim2real.html" aria-current="page">1.6 异构接入与虚实运行</a></li>
+        <li><a href="../part1-overview/07-vmodel-verification.html">1.7 V 模型研发规范与验证体系</a></li>
+        <li><a href="../part1-overview/08-preview-boundaries.html">1.8 v4.0.0 Preview 的实现与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+    <li><a href="../part1-overview/06-heterogeneous-and-sim2real.html" aria-current="page">1.6 异构接入与虚实运行</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 1 部分 · 系统概览与总体架构</div>
+        <h1 class="title">1.6 异构接入与虚实运行</h1>
+        <p class="subtitle">形态异构性对任务可行性的影响、能力契约与硬件抽象隔离层及虚实迁移的不变性与失效域</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s1-6-1">1.6.1 为什么同一目标换一个本体或环境就可能失效</h2>
+<p>在通用服务端软件中，只要指令集与容器环境一致，业务逻辑迁移到另一台服务器仍保持等价行为。但在具身系统中，将同一条高层目标「把待检组件转运至目标工位并安放就位」换到另一类机器人构型，或从一种仿真环境切换到真实物理环境，往往直接失效。原因来自三方面的物理差异：</p>
+<ol type="1">
+<li><strong>机构运动学拓扑与非完整动力学差异（Morphological &amp;
+Non-Holonomic Heterogeneity）</strong>：<code>31</code>
+自由度双足人形机器人足迹紧凑，具备 <code>17</code>
+轴腰臂协同深腔前探能力，但属于欠驱动浮动基座系统，额定携物载荷受足底支撑多边形力矩限制；全向轮式双臂平台具备静态稳定底盘与更高载重，但底盘外廓较宽；机场机坪牵引车与叉举车受阿克曼转向非完整约束
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̇</mo></mover><mtext mathvariant="normal">body</mtext></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><mi>κ</mi><mo>≤</mo><msubsup><mi>R</mi><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">\dot{y}_{\text{body}} = 0,\; \kappa \le R_{\min}^{-1}</annotation></semantics></math>
+限制，无法原地横移对位，也不配备精细夹爪。</li>
+<li><strong>非连通三维空间流形与几何窄道约束（Disconnected Spatial
+Manifolds）</strong>：作业现场通常并非单一连通平面。以 C919
+机坪与客舱协同保障实例为例（可在下方三维实验台中旋转观察双层流形），地面机坪流形
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">apron</mtext></msub><annotation encoding="application/x-tex">\mathcal{M}_{\text{apron}}</annotation></semantics></math>（高程
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z = 0.0\text{ m}</annotation></semantics></math>
+，范围 <code>160 m × 120 m</code>）与客舱甲板流形
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">cabin</mtext></msub><annotation encoding="application/x-tex">\mathcal{M}_{\text{cabin}}</annotation></semantics></math>（高程
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>3.47</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z = 3.47\text{ m}</annotation></semantics></math>
+，座椅间过道半宽
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mtext mathvariant="normal">half</mtext></msub><mo>=</mo><mn>0.25</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">w_{\text{half}} = 0.25\text{ m}</annotation></semantics></math>）满足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">apron</mtext></msub><mo>∪</mo><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">cabin</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\pi_0(\mathcal{M}_{\text{apron}} \cup \mathcal{M}_{\text{cabin}}) = 2</annotation></semantics></math>
+。车宽大于 <code>0.50 m</code>
+的地面特种车在几何与拓扑上均无法进入客舱流形执行巡检。</li>
+<li><strong>仿真保真度与真实硬件之间的动力学差距（Multi-Fidelity
+Sim-to-Real Gap）</strong>：运动学轨迹积分器只更新几何位姿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mover><mi mathvariant="bold-italic">𝒒</mi><mo accent="true">̇</mo></mover><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\mathbf{q}(t + \Delta t) = \mathbf{q}(t) + \dot{\mathbf{q}}\Delta t</annotation></semantics></math>
+，不包含重力倾覆、碰撞反弹与指垫滑移；连续刚柔接触动力学引擎能够求解库仑摩擦锥与多体惯量耦合，但与真实车间中的谐波减速器柔顺齿隙、电机绕组温升漂移、地面局部油渍水膜及无线多径突发丢包之间，仍存在需要现场标定与验证的外部效度边界。</li>
+</ol>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="3d" data-viz-id="c919-dual-manifold" data-fig-uid="c919-dual-manifold-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">三维交互实验台 3D-01：机坪开阔流形（5 台宽体地面代理）与客舱受限窄道流形（4 台紧凑人形代理，通道半宽 ±0.25 m）拓扑硬隔离。支持拖拽旋转视角、切换分层剖切与机身外壳透视度。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "3d", "sceneId": "c919-dual-manifold", "kicker": "3D LAB 01 · DUAL-ELEVATION SPATIAL MANIFOLDS", "title": "C919 机坪地面 (z = 0.0 m) 与客舱高台 (z = 3.47 m) 非连通双流形三维实验台"}</script>
+</figure>
+<p>下表对比两类航空场景中异构本体簇的几何与动力学特征：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>构型类别与典型场景</th>
+<th>自由度与运动学约束</th>
+<th>外廓包络半宽
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mtext mathvariant="normal">env</mtext></msub><annotation encoding="application/x-tex">r_{\text{env}}</annotation></semantics></math></th>
+<th>额定有效负载量级</th>
+<th>所属可达空间流形</th>
+<th>适用优势与物理限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>双足双臂人形本体</strong>（制造车间四机 /
+客舱精细作业）</td>
+<td><code>31 DOF</code>（下肢 <code>12</code> + 腰 <code>3</code> + 双臂
+<code>14</code> + 双爪 <code>2</code>），欠驱动浮动基座</td>
+<td><code>0.22–0.28 m</code></td>
+<td>轻中型精密工装（依臂展构型限定）</td>
+<td>车间窄走廊 &amp; 客舱 <code>±0.25 m</code> 窄过道</td>
+<td>可穿行窄过道并弯腰伸入深腔机柜；需 <code>200 Hz</code>
+主动维持平衡，载荷裕度受合成质心约束</td>
+</tr>
+<tr>
+<td><strong>全向轮式双臂 / 轮腿平台</strong>（客舱入口 /
+机坪近机身巡检）</td>
+<td>全向底盘 <code>3 DOF</code> + 冗余机械臂 /
+轮腿混合驱动，静态稳定支撑面</td>
+<td><code>0.35–0.48 m</code></td>
+<td>中型组件与工具箱</td>
+<td>平整机坪、登机桥与宽通道区</td>
+<td>基座无步态俯仰横摆，视觉定位平稳；受门槛高差与窄座椅过道宽度限制</td>
+</tr>
+<tr>
+<td><strong>阿克曼/差速机坪特种车辆</strong>（牵引 / 叉举 / 传送带 /
+摆渡四型）</td>
+<td>非完整转向约束（最小转弯半径
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>2.5</mn><mo>∼</mo><mn>6.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">R_{\min} = 2.5 \sim 6.0\text{ m}</annotation></semantics></math>）加液压升降机构</td>
+<td><code>0.90–1.45 m</code></td>
+<td>重型航空集装器与行李托盘</td>
+<td>仅限机坪地面流形
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">apron</mtext></msub><annotation encoding="application/x-tex">\mathcal{M}_{\text{apron}}</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z = 0.0\text{ m}</annotation></semantics></math>）</td>
+<td>承担地勤重载与长距转运；禁止指派至高台客舱或室内窄走廊</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s1-6-2">1.6.2 能力契约、本体适配与虚实映射</h2>
+<p>若高层任务编译器针对具体机型编号或特定物理引擎编写条件分支，每新增一款硬件或仿真后端都会引发跨层代码改动。风行·天枢设置<strong>三道防腐抽象边界</strong>，逐层吸收构型差异与虚实后端差异：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="normal">高层任务目标 </mtext><mspace width="0.333em"></mspace></mrow><mi>G</mi><munderover><mo>→</mo><mtext mathvariant="normal">无具体机型硬编码</mtext><mtext mathvariant="normal">形式化原子能力契约</mtext></munderover><mtext mathvariant="normal">端侧构型专属运动求解</mtext><munderover><mo>→</mo><mtext mathvariant="normal">仿真与真机接口对称</mtext><mtext mathvariant="normal">对称硬件/仿真抽象契约 (HAL/SAL)</mtext></munderover><mtext mathvariant="normal">物理引擎或实机总线</mtext></mrow><annotation encoding="application/x-tex">\text{高层任务目标 } G \xrightarrow[\text{无具体机型硬编码}]{\text{形式化原子能力契约}} \text{端侧构型专属运动求解} \xrightarrow[\text{仿真与真机接口对称}]{\text{对称硬件/仿真抽象契约 (HAL/SAL)}} \text{物理引擎或实机总线}</annotation></semantics></math></p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>防腐隔离层级</th>
+<th>吸收的物理或工程异构性</th>
+<th>向上层承诺的不变量</th>
+<th>向下层施加的准入与安全约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一层：四层本体模型与单调能力契约层</strong></td>
+<td>吸收不同机型在关节树拓扑、胶囊碰撞包络、额定载荷、所属高程流形与可用技能集上的差异</td>
+<td>统一的 <code>14</code> 类标准原子能力签名及连续时间霍尔契约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Pre</mtext><mo>,</mo><mtext mathvariant="normal">Inv</mtext><mo>,</mo><mtext mathvariant="normal">Post</mtext><mo>,</mo><mtext mathvariant="normal">Res</mtext><mo>,</mo><msub><mi>T</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{Pre}, \text{Inv}, \text{Post}, \text{Res}, T_{\max})</annotation></semantics></math></td>
+<td>实时有效能力集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><mo>=</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">static</mtext></msub><mo>∩</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">health</mtext></msub><mo>∩</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">scene</mtext></msub></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}} = \mathcal{C}_{\text{static}} \cap \mathcal{C}_{\text{health}} \cap \mathcal{C}_{\text{scene}}</annotation></semantics></math>
+单调收窄，剪除越界指派</td>
+</tr>
+<tr>
+<td><strong>第二层：端侧能力路由与构型运动控制层</strong></td>
+<td>吸收同一能力由不同机构实现的控制律差异（双足 <code>50 Hz</code>
+步态配平 vs 阿克曼曲率跟踪；<code>17</code> 轴闭链收肘逆解 vs
+液压叉齿定位）</td>
+<td>统一的双时钟纪元门禁、单写者租约交接状态机、结构化失败原因码与幂等动作回执</td>
+<td>在本机构型稳定域内生成平滑控制流，操作轨迹未通过全序列无碰撞预检时拒发前缀</td>
+</tr>
+<tr>
+<td><strong>第三层：硬件与仿真对称抽象层（HAL /
+SAL）及设施网关</strong></td>
+<td>吸收连续多体物理引擎接口、实机实时数据分发总线及车间/机坪工装协议的底层差异</td>
+<td>同构的定长二进制状态样本与控制指令样本（统一国际单位制、右手坐标系与源时间戳
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>）</td>
+<td>启动时核验关节轴序哈希、限位表与字节校验码；不在仿真适配层启用虚拟刚性吸附</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>两类航空场景（四机制造车间与九机 C919
+机坪客舱）共享统一核心架构与各自领域配置的拓扑映射如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="portal-dual-scenes-map" data-fig-uid="portal-dual-scenes-map-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/portal-dual-scenes-map.svg" alt="双旗舰场景拓扑: Smart Factory 四机产线 vs C919 九机机坪保障" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">双旗舰场景拓扑: Smart Factory 四机产线 vs C919 九机机坪保障</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="portal-dual-scenes-map-f0-drawer-fac_cells" class="diagram-drawer-panel" data-node-drawer="fac_cells" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">16 工位四线矩阵</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Smart Factory · 产线拓扑 · 500 Hz 物理 / 50 Hz 控制</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「16 工位四线矩阵」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">四条并行产线共 16 座工位，由 FacilityHAL :18642 托管异步加工周期。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>四道工序流水线 + 离散工装托管</dd></div>
+      <div><dt>边界约束</dt><dd>FEEDER(feed) -&gt; PRESS(process) -&gt; INSPECT(inspect) -&gt; CONVEYOR(present_box)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/07-command-api-reference.html#s7-7-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-fac_mutex" class="diagram-drawer-panel" data-node-drawer="fac_mutex" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">产线共享走廊互斥区间</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Smart Factory · 资源仲裁 · 独占令牌窗口</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「产线共享走廊互斥区间」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在规划编译期注入资源区间并在运行期按令牌串行化通过交叉走廊。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>ResourceTokenMutexRegistry 防死锁</dd></div>
+      <div><dt>边界约束</dt><dd>仲裁 factory.ch_corridor 与 factory.workcell_aisle 互斥通行窗口</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-fac_r1" class="diagram-drawer-panel" data-node-drawer="fac_r1" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">robot_r1 真机对等位</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Smart Factory · 真机接口 · 四阶段对称锁步</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「robot_r1 真机对等位」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">产线 1 号机位预留对等锁步接口，真机回路不占用额外运动租约。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>伴生发布清单隔离 + V5 同步</dd></div>
+      <div><dt>边界约束</dt><dd>支持 --real 接入外部真机 (192.168.123.76) 或 --mock 隔离测试</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-fac_r24" class="diagram-drawer-panel" data-node-drawer="fac_r24" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">robot_r2–r4 独立并发</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Smart Factory · 多机并发 · 448 对 condim=6 接触</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「robot_r2–r4 独立并发」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">其余三台 FACRI 在容器内并发运行各自 多进程 进程，共享同一纯接触物理基准。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单机独立故障域</dd></div>
+      <div><dt>边界约束</dt><dd>单台急停仅置本机 LOCAL_HOLD，其余三机持续作业并保留真实计数</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/05-mechanisms-and-timescales.html#s1-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-c919_cabin" class="diagram-drawer-panel" data-node-drawer="c919_cabin" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">map_cabin 客舱作业面</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">C919 · 高空客舱面 · aisle_half=0.25 m</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「map_cabin 客舱作业面」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在 3.47 米高度客舱平面执行 CorridorSegmentPod 窄走廊硬约束。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>双高度分层地图 + 窄道围栏</dd></div>
+      <div><dt>边界约束</dt><dd>承载 robot_rp1 灵巧手服务，对接 GS01 登机桥与 GS09 餐车升降口</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-c919_apron" class="diagram-drawer-panel" data-node-drawer="c919_apron" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">map_apron 机坪编队</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">C919 · 机坪主平面 · 160×120 m · 200 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「map_apron 机坪编队」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在机坪主平面按统一 Capability 契约统筹人形、双臂与轮腿巡检机器人。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>声明式异构多机协作</dd></div>
+      <div><dt>边界约束</dt><dd>2×FACRI(电源/轮挡)、G2(32 DOF 舱门推车)、M20(16 DOF 轮腿巡检)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/07-command-api-reference.html#s7-7-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-c919_ugv" class="diagram-drawer-panel" data-node-drawer="c919_ugv" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">四型特种地勤无人车</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">C919 · 特种车辆 · vy == 0 运动学约束</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「四型特种地勤无人车」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">通过非完整约束底盘模型统一接入 MPPI 与 HybridA* 规划栈。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>底盘运动学适配器</dd></div>
+      <div><dt>边界约束</dt><dd>AU_02 牵引车、AU_03 叉车、GS_02 传送带车、AU_01 摆渡车</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-c919_fac" class="diagram-drawer-panel" data-node-drawer="c919_fac" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">八台机坪地面保障设施</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">C919 · 设施与互斥 · 5 处共享互斥资源</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「八台机坪地面保障设施」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">将地面电源、货舱门、传送带与登机桥状态纳入统一编排与 WAL 持久化。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>FacilityHAL + TeamRuntime 锁</dd></div>
+      <div><dt>边界约束</dt><dd>AC09_GPU、AC06_CARGO、GS02_BELT、ZN11_SCALE 等 8 设施与 5 互斥区域</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-c919_gates" class="diagram-drawer-panel" data-node-drawer="c919_gates" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">G1–G4 四道过站门禁</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">C919 · 流程门禁 · L2 零物理运动学</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「G1–G4 四道过站门禁」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">严格串联五条过站保障支线，明确标注 T3 运动学证据与动力学边界。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>序贯门禁 DAG 编排</dd></div>
+      <div><dt>边界约束</dt><dd>G1_STAND_SAFE -&gt; G2 -&gt; G3 -&gt; G4_TURNAROUND_CLOSED；T3 不外推为动力学接触</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/04-digital-twin-modeling.html#s2-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-dual-scenes-map-f0-drawer-c919_sites" class="diagram-drawer-panel" data-node-drawer="c919_sites" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">sim / lab 站点切换</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">C919 · 部署模式 · 启动期清单切换</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「sim / lab 站点切换」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在不改核心规划与控制代码的前提下切换全仿真与展陈实机站点配置。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>双域对称驱动切换</dd></div>
+      <div><dt>边界约束</dt><dd>--site sim (全仿真) &lt;-&gt; --site lab (REAL_HAL 白名单)，共享 :18640 入口</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/07-command-api-reference.html#s7-7-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "portal-dual-scenes-map", "title": "双旗舰场景拓扑: Smart Factory 四机产线 vs C919 九机机坪保障", "kicker": "PORTAL VIEW 05 · DUAL FLAGSHIP SCENES", "meta": "共享端口 :18640/:18641/:18642 · 无自动停机", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "SCENE 01 · factory.json (500 Hz 物理)", "title": "Smart Factory 智能机电产线（4 台 FACRI · 16 工位）", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "SCENE 02 · c919.json (200 Hz / T3 运动学)", "title": "C919 地面保障过站（双工作面 · 9 台异构体）", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "fac_cells", "title": "16 工位四线矩阵", "role_pill": "A1..D4 · FacilityHAL", "layer": "Smart Factory · 产线拓扑", "freq": "500 Hz 物理 / 50 Hz 控制", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "factory"], "target_href": "../part7-engineering/07-command-api-reference.html#s7-7-1", "same_page": false}, {"id": "fac_mutex", "title": "产线共享走廊互斥区间", "role_pill": "全局字典序防死锁", "layer": "Smart Factory · 资源仲裁", "freq": "独占令牌窗口", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "factory"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "fac_r1", "title": "robot_r1 真机对等位", "role_pill": "dust_dds · 31 DOF", "layer": "Smart Factory · 真机接口", "freq": "四阶段对称锁步", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "factory"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "fac_r24", "title": "robot_r2–r4 独立并发", "role_pill": "容器 多进程 · 故障隔离", "layer": "Smart Factory · 多机并发", "freq": "448 对 condim=6 接触", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "factory"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "c919_cabin", "title": "map_cabin 客舱作业面", "role_pill": "RP1 40 DOF · z=3.47m", "layer": "C919 · 高空客舱面", "freq": "aisle_half=0.25 m", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "c919"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": false}, {"id": "c919_apron", "title": "map_apron 机坪编队", "role_pill": "FACRI · G2 · M20", "layer": "C919 · 机坪主平面", "freq": "160×120 m · 200 Hz", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "c919"], "target_href": "../part7-engineering/07-command-api-reference.html#s7-7-1", "same_page": false}, {"id": "c919_ugv", "title": "四型特种地勤无人车", "role_pill": "5 DOF 差速/阿克曼", "layer": "C919 · 特种车辆", "freq": "vy == 0 运动学约束", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "c919"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": false}, {"id": "c919_fac", "title": "八台机坪地面保障设施", "role_pill": "三类协议统一事务", "layer": "C919 · 设施与互斥", "freq": "5 处共享互斥资源", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "c919"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "c919_gates", "title": "G1–G4 四道过站门禁", "role_pill": "5 业务线 · T3 边界", "layer": "C919 · 流程门禁", "freq": "L2 零物理运动学", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "c919"], "target_href": "../part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "c919_sites", "title": "sim / lab 站点切换", "role_pill": "SIM_SAL <-> REAL_HAL", "layer": "C919 · 部署模式", "freq": "启动期清单切换", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "c919"], "target_href": "../part7-engineering/07-command-api-reference.html#s7-7-1", "same_page": false}], "edges": [{"source": "fac_cells", "target": "fac_mutex", "label": "16 设备回执", "flow": "factory", "tone": "ochre", "dashed": false, "both": false}, {"source": "fac_mutex", "target": "fac_r1", "label": "auto_task", "flow": "factory", "tone": "terracotta", "dashed": false, "both": false}, {"source": "fac_mutex", "target": "fac_r24", "label": "走廊令牌", "flow": "factory", "tone": "forest", "dashed": false, "both": false}, {"source": "c919_cabin", "target": "c919_apron", "label": "登机桥接口", "flow": "c919", "tone": "slate", "dashed": true, "both": false}, {"source": "c919_apron", "target": "c919_fac", "label": "5 互斥锁", "flow": "c919", "tone": "ochre", "dashed": false, "both": false}, {"source": "c919_ugv", "target": "c919_fac", "label": "地勤协同", "flow": "c919", "tone": "ink", "dashed": false, "both": false}, {"source": "c919_fac", "target": "c919_gates", "label": "G1–G4 门禁", "flow": "c919", "tone": "terracotta", "dashed": false, "both": false}, {"source": "c919_gates", "target": "c919_sites", "label": "sim/lab", "flow": "c919", "tone": "ink", "dashed": false, "both": false}]}</script>
+</figure>
+<p>以下两段 <code>2026-11-20</code>
+及之后的运行实录视频，展示了同一套高层编排与对称抽象架构在两类航空场景中的运行表现：</p>
+<div class="media-gallery-grid">
+<figure class="doc-video" data-media-id="MED-SYS-01">
+<video controls playsinline loading="lazy" preload="none" width="1280" height="800" poster="../assets/posters/MED-SYS-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-4robot-factory-live-v4.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>航空制造场景四台双足双臂机器人连续物理仿真全景（2026-11-23 · 1.5x
+· 16.1 s / 原片 24.0 s · FACTORY-20261123T015358-4026 ·
+SHA256:45af31c1c2）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-SYS-02">
+<video controls playsinline loading="lazy" preload="none" width="1868" height="978" poster="../assets/posters/MED-SYS-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/c919-apron-turnaround-webgl-v4.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>C919 机坪九机异构地面保障三维双层拓扑场景（4x 加速）（2026-11-20 ·
+4x · 21.5 s / 原片 85.9 s · SHA256:ee66c8895d）</span><span
+class="doc-media-badge">SCENE_AND_KINEMATIC_T3</span>
+</figcaption>
+</figure>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+1.6（对称二进制无分叉公理）</strong>：对同一具身构型，端侧
+<code>200 Hz</code>
+实时控制、空间状态估计、运动规划与安全门禁在连续物理仿真与物理真机模式下运行同一份编译产物，不在业务控制代码中设置
+<code>if (is_simulation)</code>
+特权分支来放宽安全阈值或直接读取仿真真值。</p>
+  
+</aside>
+<h2 id="s1-6-3">1.6.3 更换本体或运行环境后，什么可以复用</h2>
+<p>在跨构型扩展与虚实迁移中，需要严格区分<strong>「软件架构与契约资产的复用」</strong>与<strong>「安全验证结论与准入资格的迁移」</strong>：前者追求零分叉复用，后者默认不自动继承，须在目标环境中重新验证：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>迁移或替换维度</th>
+<th>直接复用的软件与契约资产</th>
+<th>须在防腐边界重新绑定或标定的项目</th>
+<th>证据外部效度边界（禁止跨界外推的主张）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>后端迁移 A：轻量运动学预演
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+连续刚柔接触物理仿真</strong></td>
+<td>言语行为分流、受限任务图拓扑、空间走廊互斥锁仲裁、能力派发协议与独立核验框架</td>
+<td>挂载多体动力学求解核、平行双层柔顺指垫摩擦接触对、<code>50 Hz</code>
+全身平衡策略与支撑反力检测</td>
+<td>运动学预演（如九机 C919
+场景编排）仅验证拓扑可达、锁序无死锁与设施协议闭合，不证明轮胎防滑或双臂纯摩擦抓取力学</td>
+</tr>
+<tr>
+<td><strong>后端迁移 B：连续刚柔接触物理仿真
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+物理真机总线（<code>M6</code>）</strong></td>
+<td>高层编排加端侧多进程控制二进制、动态外参滤波结构、五道执行门禁与四元录包器</td>
+<td>切换南向实机总线驱动，执行关节零位/轴序签名核对、相机—激光手眼现场标定、电机摩擦死区与通信抖动实测</td>
+<td>连续物理仿真（如四机产线
+<code>PHYSICAL_SIM</code>）验证控制律在受控接触力学下的闭环可行性，不替代物理真机上电自检、急停主权与车间现场带载验收</td>
+</tr>
+<tr>
+<td><strong>构型迁移 C：双足人形本体
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+轮式双臂或特种保障车</strong></td>
+<td>高层任务语言、能力发现五维评分框架、跨步互斥锁表、设施预写账本协议与时间轴审计工具</td>
+<td>注入新构型的四层本体声明清单（胶囊包络、载荷、流形归属）及该构型专属底层运动跟踪器</td>
+<td>前代机型或某一款双足本体的测试通过记录，不自动转授给新构型本体</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>外观与物理碰撞隔离要求</strong>：升级三维可视化视口时导入的精修外观网格模型，不自动改变物理碰撞检测几何资格。路径规划与碰撞护盾仅读取经保守包络核准的碰撞胶囊或凸包层
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">collision</mtext></msub><annotation encoding="application/x-tex">\mathcal{B}_{\text{collision}}</annotation></semantics></math>
+，避免外观模型减面或原点偏移削薄防撞净距。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part1-overview/05-mechanisms-and-timescales.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">1.5 系统运行机制与时间尺度</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part1-overview/07-vmodel-verification.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">1.7 V 模型研发规范与验证体系</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s1-6-1" id="toc-s1-6-1">1.6.1
+为什么同一目标换一个本体或环境就可能失效</a></li>
+<li><a href="#s1-6-2" id="toc-s1-6-2">1.6.2
+能力契约、本体适配与虚实映射</a></li>
+<li><a href="#s1-6-3" id="toc-s1-6-3">1.6.3
+更换本体或运行环境后，什么可以复用</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

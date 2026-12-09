@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="interactive-arch-svg" data-diagram-id="guide-real-peer-lockstep" viewBox="0 0 1200 590" width="1200" height="590" role="group" aria-labelledby="guide-real-peer-lockstep-title" aria-describedby="guide-real-peer-lockstep-desc">
-  <title id="guide-real-peer-lockstep-title">FastDDS Domain 126 真机 robot_r1 四阶段对称锁步（0 -&gt; 1 -&gt; 2 -&gt; 3）</title>
-  <desc id="guide-real-peer-lockstep-desc">展示伴生发布清单隔离、仅 robot_r1 接入 Domain 126 网桥的并发范围及 0-&gt;1-&gt;2-&gt;3 对称锁步推进规则。</desc>
+  <title id="guide-real-peer-lockstep-title">robot_r1 auto_task 四阶段对称锁步（Zenoh 审计 / 历史 Domain 126 对照）</title>
+  <desc id="guide-real-peer-lockstep-desc">展示仅授权 robot_r1 执行的 auto_task 四阶段交接同步规则，以及旧版 Domain 126 协议向 Zenoh 的收敛。</desc>
   <defs>
     <pattern id="guide-real-peer-lockstep-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="1" cy="1" r="0.9" fill="#E6E1D6"/>
@@ -28,28 +28,30 @@
   <rect x="0" y="0" width="1200" height="590" fill="url(#guide-real-peer-lockstep-dot-grid)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="588.5" fill="none" stroke="#D8D3C8" stroke-width="1.5"/>
   <rect x="36.0" y="86.0" width="1128.0" height="134.0" rx="3.0" fill="#FAF4E8" stroke="#8A5A19" stroke-width="1.35"/>
-  <text x="50.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#8A5A19" letter-spacing="0.06em">COMPANION RELEASE &amp; FLEET</text>
-  <text x="50.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">伴生发布清单隔离与四机并发范围（仅 R1 接真机）</text>
+  <text x="50.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#8A5A19" letter-spacing="0.06em">COMPANION RELEASE &amp; FLEET</text>
+  <text x="50.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">伴生发布清单隔离与四机并发范围（仅 R1 接真机）</text>
   <rect x="36.0" y="234.0" width="1128.0" height="110.0" rx="3.0" fill="#EFF4FA" stroke="#1E4D8C" stroke-width="1.35"/>
-  <text x="50.0" y="253.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#1E4D8C" letter-spacing="0.06em">DOMAIN 126 PEER-LINK</text>
-  <text x="50.0" y="270.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">FastDDS 网桥对称状态镜像</text>
+  <text x="50.0" y="250.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#1E4D8C" letter-spacing="0.06em">PEER SYNC CHANNEL</text>
+  <text x="50.0" y="265.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">Zenoh auto_task 对称状态同步（旧 Domain 126 归档）</text>
   <rect x="36.0" y="358.0" width="1128.0" height="180.0" rx="3.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.35"/>
-  <text x="50.0" y="377.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">FOUR-STAGE LOCKSTEP</text>
-  <text x="50.0" y="394.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">工件转运四阶段对称锁步（双端归 0 才推进）</text>
+  <text x="50.0" y="374.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">FOUR-STAGE LOCKSTEP</text>
+  <text x="50.0" y="389.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">工件转运四阶段对称锁步（双端归 0 才推进）</text>
   <g class="arch-edge" data-from="rel_mock" data-to="rel_real" data-flow="release">
     <path d="M 304.0 168.0 L 324.0 168.0" fill="none" stroke="#8A5A19" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#guide-real-peer-lockstep-arrow-ochre)"/>
-    <rect x="298.1" y="159.0" width="31.8" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#8A5A19" stroke-width="0.8"/>
-    <text x="314.0" y="171.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#8A5A19" text-anchor="middle">隔离</text>
+    <line x1="314.0" y1="168.0" x2="314.0" y2="214.0" stroke="#8A5A19" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="298.1" y="205.0" width="31.8" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#8A5A19" stroke-width="0.8"/>
+    <text x="314.0" y="217.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#8A5A19" text-anchor="middle">隔离</text>
   </g>
   <g class="arch-edge" data-from="rel_real" data-to="r1_peer" data-flow="release">
     <path d="M 572.0 168.0 L 604.0 168.0" fill="none" stroke="#B04A1A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#guide-real-peer-lockstep-arrow-terracotta)"/>
-    <rect x="567.2" y="159.0" width="41.7" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#B04A1A" stroke-width="0.8"/>
-    <text x="588.0" y="171.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#B04A1A" text-anchor="middle">白名单</text>
+    <line x1="588.0" y1="168.0" x2="588.0" y2="122.0" stroke="#B04A1A" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="567.2" y="113.0" width="41.7" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#B04A1A" stroke-width="0.8"/>
+    <text x="588.0" y="125.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#B04A1A" text-anchor="middle">白名单</text>
   </g>
   <g class="arch-edge" data-from="r1_peer" data-to="dds_bridge" data-flow="bridge">
     <path d="M 729.0 202.0 L 729.0 229.0 Q 729.0 234.0 724.0 234.0 L 605.0 234.0 Q 600.0 234.0 600.0 239.0 L 600.0 268.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#guide-real-peer-lockstep-arrow-slate)"/>
-    <rect x="628.7" y="225.0" width="71.5" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
-    <text x="664.5" y="237.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">Domain 126</text>
+    <rect x="631.7" y="225.0" width="65.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
+    <text x="664.5" y="237.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">auto_task</text>
   </g>
   <g class="arch-edge" data-from="dds_bridge" data-to="stage_01" data-flow="lockstep">
     <path d="M 450.0 330.0 L 450.0 371.0 Q 450.0 376.0 445.0 376.0 L 231.0 376.0 Q 226.0 376.0 226.0 381.0 L 226.0 408.0" fill="none" stroke="#B04A1A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#guide-real-peer-lockstep-arrow-terracotta)"/>
@@ -58,13 +60,15 @@
   </g>
   <g class="arch-edge" data-from="stage_01" data-to="stage_23" data-flow="lockstep">
     <path d="M 386.0 445.0 L 440.0 445.0" fill="none" stroke="#2C5E3F" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#guide-real-peer-lockstep-arrow-forest)"/>
-    <rect x="383.2" y="436.0" width="59.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
-    <text x="413.0" y="448.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">attached</text>
+    <line x1="413.0" y1="445.0" x2="413.0" y2="387.0" stroke="#2C5E3F" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="383.2" y="378.0" width="59.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
+    <text x="413.0" y="390.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">attached</text>
   </g>
   <g class="arch-edge" data-from="stage_23" data-to="zero_rule" data-flow="lockstep">
     <path d="M 760.0 445.0 L 814.0 445.0" fill="none" stroke="#16181D" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#guide-real-peer-lockstep-arrow-ink)"/>
-    <rect x="760.2" y="436.0" width="53.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
-    <text x="787.0" y="448.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">双端归 0</text>
+    <line x1="787.0" y1="445.0" x2="787.0" y2="387.0" stroke="#16181D" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="760.2" y="378.0" width="53.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
+    <text x="787.0" y="390.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">双端归 0</text>
   </g>
   <g class="arch-node-card" data-node-id="rel_mock">
     <g class="arch-node" role="button" tabindex="0" data-node-id="rel_mock" data-flows="all,release" aria-expanded="false" aria-label="Mock 伴生发布清单（peer_origin: MOCK）">
@@ -72,7 +76,7 @@
       <text class="arch-node-title" x="68.0" y="159.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">Mock 伴生发布清单</text>
       <text class="arch-node-role" x="68.0" y="188.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">peer_origin: MOCK</text>
     </g>
-    <a class="arch-node-jump" href="handbook://guides/real-peer-sync.html" aria-label="前往「Mock 伴生发布清单」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「Mock 伴生发布清单」对应章节">
       <rect x="276.0" y="138.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="288.0" y="154.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -83,18 +87,18 @@
       <text class="arch-node-title" x="336.0" y="159.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">Real-Peer 伴生清单</text>
       <text class="arch-node-role" x="336.0" y="188.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">peer_origin: REAL</text>
     </g>
-    <a class="arch-node-jump" href="handbook://guides/real-peer-sync.html" aria-label="前往「Real-Peer 伴生清单」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「Real-Peer 伴生清单」对应章节">
       <rect x="544.0" y="138.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="556.0" y="154.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="r1_peer">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="r1_peer" data-flows="all,bridge,release" aria-expanded="false" aria-label="robot_r1 外部真机（Domain 126 对等同步）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="r1_peer" data-flows="all,bridge,release" aria-expanded="false" aria-label="robot_r1 外部真机（dust_dds 对等同步）">
       <rect class="arch-node-box" x="604.0" y="134.0" width="250.0" height="68.0" rx="3.0" fill="#FDF3EE" stroke="#B04A1A" stroke-width="1.35"/>
       <text class="arch-node-title" x="616.0" y="159.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">robot_r1 外部真机</text>
-      <text class="arch-node-role" x="616.0" y="188.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">Domain 126 对等同步</text>
+      <text class="arch-node-role" x="616.0" y="188.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">dust_dds 对等同步</text>
     </g>
-    <a class="arch-node-jump" href="handbook://guides/real-peer-sync.html" aria-label="前往「robot_r1 外部真机」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「robot_r1 外部真机」对应章节">
       <rect x="826.0" y="138.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="838.0" y="154.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
@@ -105,18 +109,18 @@
       <text class="arch-node-title" x="888.0" y="159.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">robot_r2–r4 容器并发</text>
       <text class="arch-node-role" x="888.0" y="188.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">独立容器 · 故障不传染</text>
     </g>
-    <a class="arch-node-jump" href="handbook://architecture/runtime-baselines.html" aria-label="前往「robot_r2–r4 容器并发」对应章节">
+    <a class="arch-node-jump" href="handbook://part1-overview/05-mechanisms-and-timescales.html#s1-5-2" aria-label="前往「robot_r2–r4 容器并发」对应章节">
       <rect x="1116.0" y="138.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="1128.0" y="154.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="dds_bridge">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="dds_bridge" data-flows="all,bridge,lockstep" aria-expanded="false" aria-label="FastDDS peer-link 网桥（rmw_fastrtps_cpp）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="dds_bridge" data-flows="all,bridge,lockstep" aria-expanded="false" aria-label="dust_dds peer-link 网桥（Zenoh auto_task）">
       <rect class="arch-node-box" x="330.0" y="268.0" width="540.0" height="62.0" rx="3.0" fill="#EFF4FA" stroke="#1E4D8C" stroke-width="1.35"/>
-      <text class="arch-node-title" x="342.0" y="291.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">FastDDS peer-link 网桥</text>
-      <text class="arch-node-role" x="342.0" y="318.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">rmw_fastrtps_cpp</text>
+      <text class="arch-node-title" x="342.0" y="291.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">dust_dds peer-link 网桥</text>
+      <text class="arch-node-role" x="342.0" y="318.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">Zenoh auto_task</text>
     </g>
-    <a class="arch-node-jump" href="handbook://guides/real-peer-sync.html" aria-label="前往「FastDDS peer-link 网桥」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「dust_dds peer-link 网桥」对应章节">
       <rect x="842.0" y="272.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="854.0" y="288.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -127,7 +131,7 @@
       <text class="arch-node-title" x="78.0" y="433.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">Stage 0 -&gt; Stage 1</text>
       <text class="arch-node-role" x="78.0" y="468.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">0 动作 -&gt; attached</text>
     </g>
-    <a class="arch-node-jump" href="handbook://guides/real-peer-sync.html" aria-label="前往「Stage 0 -&gt; Stage 1」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「Stage 0 -&gt; Stage 1」对应章节">
       <rect x="358.0" y="412.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="370.0" y="428.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
@@ -138,7 +142,7 @@
       <text class="arch-node-title" x="452.0" y="433.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">Stage 2 -&gt; Stage 3</text>
       <text class="arch-node-role" x="452.0" y="468.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">放置 -&gt; 双端归 0</text>
     </g>
-    <a class="arch-node-jump" href="handbook://guides/real-peer-sync.html" aria-label="前往「Stage 2 -&gt; Stage 3」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「Stage 2 -&gt; Stage 3」对应章节">
       <rect x="732.0" y="412.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="744.0" y="428.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -149,7 +153,7 @@
       <text class="arch-node-title" x="826.0" y="433.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">归零推进与禁重发铁律</text>
       <text class="arch-node-role" x="826.0" y="468.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#16181D">回执 0 != 空闲</text>
     </g>
-    <a class="arch-node-jump" href="handbook://guides/real-peer-sync.html" aria-label="前往「归零推进与禁重发铁律」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「归零推进与禁重发铁律」对应章节">
       <rect x="1112.0" y="412.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="1124.0" y="428.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -161,10 +165,10 @@
   <rect x="243.6" y="557.0" width="14.0" height="12.0" rx="2.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.20"/>
   <text x="265.6" y="567.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="10.5" font-weight="500" fill="#434853">容器并发与完成态</text>
   <rect x="370.1" y="557.0" width="14.0" height="12.0" rx="2.0" fill="#EFF4FA" stroke="#1E4D8C" stroke-width="1.20"/>
-  <text x="392.1" y="567.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="10.5" font-weight="500" fill="#434853">Domain 126 网桥</text>
+  <text x="392.1" y="567.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="10.5" font-weight="500" fill="#434853">auto_task 同步通道</text>
   <text x="1164.0" y="567.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="500" fill="#6B707B" text-anchor="end">Mock 测试使用隔离命名空间 /validation/&lt;robot_id&gt;/facri/*</text>
   <text x="36.0" y="30.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="700" fill="#B04A1A" letter-spacing="0.08em">GUIDE 03 · REAL-PEER SYNC &amp; FOUR-STAGE LOCKSTEP</text>
-  <text x="36.0" y="56.0" font-family="&quot;Noto Serif SC&quot;, &quot;Source Han Serif SC&quot;, Georgia, serif" font-size="19.5" font-weight="700" fill="#16181D">FastDDS Domain 126 真机 robot_r1 四阶段对称锁步（0 -&gt; 1 -&gt; 2 -&gt; 3）</text>
-  <text x="1164.0" y="54.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#6B707B" text-anchor="end">rmw_fastrtps_cpp · v0-whole-robot-authority · facri.operation.sync.v1</text>
+  <text x="36.0" y="56.0" font-family="&quot;Noto Serif SC&quot;, &quot;Source Han Serif SC&quot;, Georgia, serif" font-size="19.5" font-weight="700" fill="#16181D">robot_r1 auto_task 四阶段对称锁步（Zenoh 审计 / 历史 Domain 126 对照）</text>
+  <text x="1164.0" y="30.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#6B707B" text-anchor="end">Zenoh auto_task_sync · AutoTaskAuditRecord (SIT-01 12 次) · 旧 Domain 126 归档</text>
   <line x1="36.0" y1="70.0" x2="1164.0" y2="70.0" stroke="#D8D3C8" stroke-width="1.20"/>
 </svg>

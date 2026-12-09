@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · article theme" />
+  <meta name="description" content="从受限计算与有限观测约束出发，推导具身系统无需重建像素级全知世界而应构建面向行动的最小充分世界表征，形式化定义实体、空间流形、状态、关系与事件五元组及跨智能体一致性查询公理。" />
+  <title>2.1
+世界表征：系统需要知道什么 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-article.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-article">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html" aria-current="page">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 2 部分 · 世界感知与数字孪生</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part2-world-twin/01-world-representation.html" aria-current="page">2.1 世界表征：系统需要知道什么</a></li>
+        <li><a href="../part2-world-twin/02-multisource-alignment.html">2.2 多源感知与时空对齐</a></li>
+        <li><a href="../part2-world-twin/03-usable-world-state.html">2.3 从观测到可用的世界状态</a></li>
+        <li><a href="../part2-world-twin/04-digital-twin-modeling.html">2.4 数字孪生建模：形、物理与行为</a></li>
+        <li><a href="../part2-world-twin/05-sim2real-online-mapping.html">2.5 虚实映射与在线运行</a></li>
+        <li><a href="../part2-world-twin/06-rollout-replay-transfer.html">2.6 推演、回放与虚实迁移</a></li>
+        <li><a href="../part2-world-twin/07-state-credibility.html">2.7 世界状态的可信度与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+    <li><a href="../part2-world-twin/01-world-representation.html" aria-current="page">2.1 世界表征：系统需要知道什么</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 2 部分 · 世界感知与数字孪生</div>
+        <h1 class="title">2.1 世界表征：系统需要知道什么</h1>
+        <p class="subtitle">面向行动决策的最小充分状态空间：实体、拓扑流形、时变状态、守恒互斥关系与因果事件</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s2-1-1">2.1.1 有限观测下，哪些世界信息值得表达</h2>
+<p>构建物理世界模型（World Model / World
+Twin）时，常见误区是追求像素级全量重建：试图把整座航空车间或百米机坪上的金属表面纹理、非交互紧固螺钉乃至顶棚光影反射都实时写入高密三维体素网格，假设渲染面片越稠密，机器人决策就越可靠。在机载算力受限、跨机无线带宽有界且双臂自遮挡频繁出现的工况下，无差别的全量视觉重建既消耗大量内存带宽，也会让无关背景噪声掩盖影响决策的临界物理量。</p>
+<p>从最优控制与统计决策出发，具身世界表征追求的是面向行动集合
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒰</mi><annotation encoding="application/x-tex">\mathcal{U}</annotation></semantics></math>
+与安全判据
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒮</mi><annotation encoding="application/x-tex">\mathcal{S}</annotation></semantics></math>
+的<strong>最小充分状态空间（Minimal Sufficient Actionable State
+Space）</strong>，而非渲染层面的视觉逼真度。设客观物理世界的完整微观状态为无限维场
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Omega(t)</annotation></semantics></math>
+，系统维护的压缩表征为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t) = \phi(\Omega(t))</annotation></semantics></math>
+。若对于任意候选策略
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>∈</mo><mi mathvariant="normal">Π</mi></mrow><annotation encoding="application/x-tex">\pi \in \Pi</annotation></semantics></math>
+，表征
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t)</annotation></semantics></math>
+对行动可行性、碰撞风险与目标完成谓词保持条件独立充分性：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Safe</mtext><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="postfix">)</mo><mo>∧</mo><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">goal</mtext></msub><mspace width="0.278em"></mspace><mo stretchy="true" form="infix">|</mo><mspace width="0.278em"></mspace><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Safe</mtext><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="postfix">)</mo><mo>∧</mo><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">goal</mtext></msub><mspace width="0.278em"></mspace><mo stretchy="true" form="infix">|</mo><mspace width="0.278em"></mspace><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P\!\left(\text{Safe}(\mathbf{u}) \land \Phi_{\text{goal}} \;\middle|\; \Omega(t), \mathbf{u}\right) = P\!\left(\text{Safe}(\mathbf{u}) \land \Phi_{\text{goal}} \;\middle|\; \mathcal{W}(t), \mathbf{u}\right)</annotation></semantics></math></p>
+<p>且剔除
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t)</annotation></semantics></math>
+中任一分量均会导致上式失效（出现碰撞漏检、超载误派或走廊死锁），则称
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t)</annotation></semantics></math>
+构成了最小充分可行动表征。三种典型世界建模范式在具身协同任务中的特性对比如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>世界表征范式</th>
+<th>状态空间主要载体</th>
+<th>单帧存储与更新开销</th>
+<th>跨机共享与防死锁能力</th>
+<th>核心局限与适用定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>稠密视觉网格 / 神经辐射场</strong></td>
+<td>百万级三角面片、体素颜色密度场</td>
+<td>数十至数百 <code>MB</code> ，秒级重建延迟</td>
+<td>带宽开销过高，难以在多机间实时强一致同步；缺乏离散资源锁与持物所有权语义</td>
+<td>仅适合离线场景资产制作或纯只读预览，不可直接充当实时决策主干</td>
+</tr>
+<tr>
+<td><strong>纯文本符号谓词表</strong></td>
+<td>离散一阶逻辑命题（如 <code>at(R4, B2)</code>）</td>
+<td>数百 <code>B</code> ，微秒级查询</td>
+<td>易于表达工艺偏序，但丢失连续几何净距、躯干俯仰振荡与置信半衰期</td>
+<td>无法判断 <code>17</code>
+轴手肘是否刮擦门框，也无法识别遮挡过期的陈旧读数</td>
+</tr>
+<tr>
+<td><strong>风行·天枢分层决策五元组
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t)</annotation></semantics></math></strong></td>
+<td>拓扑流形 + 源时钟 <code>SE(3)</code> 构型 + 物理可供性 + 置信血缘 +
+资源守恒关系</td>
+<td>核心态势数 <code>KB</code> ，局部点云零拷贝切片</td>
+<td>支持毫秒级走廊锁仲裁、线性持物守恒静态核查与跨机幂等合并</td>
+<td>兼顾连续几何防撞与离散协同守恒，支撑四阶物理闭环</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>由此可以给出明确的信息入库判据：一项世界属性进入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t)</annotation></semantics></math>
+主干，当且仅当其取值变化会直接改变<strong>任务指派可行域</strong>、<strong>无碰撞几何走廊</strong>、<strong>工装前置使能门禁</strong>或<strong>异源完成核验真值</strong>四者之一；其余纯外观细节均剥离至只读表现平面。</p>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+2.1（决策充分性与表现剥离公理）</strong>：进入控制与规划主干的世界表征只保留能够改变行动许可谓词或安全包络的物理与逻辑状态量；高多边形视觉纹理与装饰网格严禁混入实时状态同步帧或自动升级为碰撞边界。</p>
+  
+</aside>
+<h2 id="s2-1-2">2.1.2 用实体、空间、状态、关系和事件描述世界</h2>
+<p>为使自然语言理解、多机任务图编译、<code>200 Hz</code>
+连续运动控制与事后因果审计共用同一套无歧义的形式化本体，风行·天枢将最小充分世界表征定义为耦合五元组：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">⟨</mo><mi mathvariant="script">𝒪</mi><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="script">ℳ</mi><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="script">𝒳</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">ℰ</mi><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">]</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t) = \big\langle \mathcal{O},\; \mathcal{M},\; \mathcal{X}(t),\; \mathcal{R}(t),\; \mathcal{E}_{[t_0, t]} \big\rangle</annotation></semantics></math></p>
+<p>五元组内部各分量对下游受限规划与安全门禁的耦合关系如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-world-quintuple-ontology" data-fig-uid="flow-world-quintuple-ontology-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 2.1-1：世界孪生并非视觉像素堆砌，而是由几何占用 G、多体运动学 K、交互可供性 A、时空置信度 C 与共享资源锁状态 R 构成的决策完备五元组。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-world-quintuple-ontology-v0-drawer-g_geom" class="diagram-drawer-panel" data-node-drawer="g_geom" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">G 几何与拓扑流形层</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tuple 1 · Geometry · 10 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「G 几何与拓扑流形层」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">维护自由通行流形与障碍物有向距离场。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>回答「哪里能走、哪里会撞」</dd></div>
+      <div><dt>边界约束</dt><dd>双高程流形与保守障碍物膨胀边界</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/01-world-representation.html#s2-1-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-world-quintuple-ontology-v0-drawer-k_kin" class="diagram-drawer-panel" data-node-drawer="k_kin" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">K 本体与物体运动学层</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tuple 2 · Kinematics · 50–200 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「K 本体与物体运动学层」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">统一维护浮动基座、31 轴关节链与工件 6D 位姿。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>回答「自身与目标处于何种构型」</dd></div>
+      <div><dt>边界约束</dt><dd>强制绑定源曝光时间戳与参考坐标系</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/01-world-representation.html#s2-1-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-world-quintuple-ontology-v0-drawer-a_afford" class="diagram-drawer-panel" data-node-drawer="a_afford" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">A 物理可供性与接触语义层</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tuple 3 · Affordance · 事件更新</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「A 物理可供性与接触语义层」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">将静态几何提升为可绑定原子能力的交互语义锚点。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>回答「如何对物体施加合法机械作用」</dd></div>
+      <div><dt>边界约束</dt><dd>包含法向夹紧轴、行程阈值与接近走廊</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/01-world-representation.html#s2-1-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-world-quintuple-ontology-v0-drawer-c_conf" class="diagram-drawer-panel" data-node-drawer="c_conf" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">C 时空置信度与新鲜度层</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tuple 4 · Epistemic · 连续衰减</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「C 时空置信度与新鲜度层」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为每一状态分量附加不确定度椭球与独立证据血缘。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>回答「当前观测是否仍值得信任」</dd></div>
+      <div><dt>边界约束</dt><dd>遮挡超期自动降级为未知态并触发重观测</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/01-world-representation.html#s2-1-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-world-quintuple-ontology-v0-drawer-r_res" class="diagram-drawer-panel" data-node-drawer="r_res" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">R 空间与设施资源占用层</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tuple 5 · Resource · 强一致</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「R 空间与设施资源占用层」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止多机把同一窄走廊或运行中工装误判为空闲。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>回答「空间或设备是否正被他机独占」</dd></div>
+      <div><dt>边界约束</dt><dd>跨步持锁区间与预写账本悬疑态实时同步</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/01-world-representation.html#s2-1-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-world-quintuple-ontology-v0-drawer-dec_gate" class="diagram-drawer-panel" data-node-drawer="dec_gate" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">受限任务规划与安全门禁核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Decision Consumer · 实时核准</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「受限任务规划与安全门禁核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">消费五元组完整快照驱动下游导航、操作与协同。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>缺任一分量即拒绝盲目发力</dd></div>
+      <div><dt>边界约束</dt><dd>G∧K∧A∧(C≥c_min)∧R_free 全部满足方可准入</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/03-decision-context.html#s4-3-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-world-quintuple-ontology", "kicker": "L2 WORLD ONTOLOGY · MINIMAL SUFFICIENT QUINTUPLE W(t)", "title": "面向物理决策的最小充分世界状态五元组 W(t) = (G, K, A, C, R) 因果耦合图", "meta": "几何防撞 · 运动学可达 · 可供性交互 · 置信度守门 · 资源防死锁", "rankdir": "TB", "nodes": [{"id": "g_geom", "title": "G 几何与拓扑流形层", "role_pill": "栅格/点云/连通分量", "layer": "Tuple 1 · Geometry", "freq": "10 Hz", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "回答「哪里能走、哪里会撞」", "contracts": "双高程流形与保守障碍物膨胀边界", "summary": "维护自由通行流形与障碍物有向距离场。", "target": "part2-world-twin/01-world-representation.html#s2-1-1", "target_href": "../part2-world-twin/01-world-representation.html#s2-1-1", "same_page": true}, {"id": "k_kin", "title": "K 本体与物体运动学层", "role_pill": "SE(3) 位姿树 · 速度场", "layer": "Tuple 2 · Kinematics", "freq": "50–200 Hz", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "回答「自身与目标处于何种构型」", "contracts": "强制绑定源曝光时间戳与参考坐标系", "summary": "统一维护浮动基座、31 轴关节链与工件 6D 位姿。", "target": "part2-world-twin/01-world-representation.html#s2-1-2", "target_href": "../part2-world-twin/01-world-representation.html#s2-1-2", "same_page": true}, {"id": "a_afford", "title": "A 物理可供性与接触语义层", "role_pill": "夹持面 · 按压轴 · 停靠锚", "layer": "Tuple 3 · Affordance", "freq": "事件更新", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "回答「如何对物体施加合法机械作用」", "contracts": "包含法向夹紧轴、行程阈值与接近走廊", "summary": "将静态几何提升为可绑定原子能力的交互语义锚点。", "target": "part2-world-twin/01-world-representation.html#s2-1-2", "target_href": "../part2-world-twin/01-world-representation.html#s2-1-2", "same_page": true}, {"id": "c_conf", "title": "C 时空置信度与新鲜度层", "role_pill": "指数衰减 · 血缘计数", "layer": "Tuple 4 · Epistemic", "freq": "连续衰减", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "回答「当前观测是否仍值得信任」", "contracts": "遮挡超期自动降级为未知态并触发重观测", "summary": "为每一状态分量附加不确定度椭球与独立证据血缘。", "target": "part2-world-twin/01-world-representation.html#s2-1-3", "target_href": "../part2-world-twin/01-world-representation.html#s2-1-3", "same_page": true}, {"id": "r_res", "title": "R 空间与设施资源占用层", "role_pill": "走廊锁 · 工位事务态", "layer": "Tuple 5 · Resource", "freq": "强一致", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "回答「空间或设备是否正被他机独占」", "contracts": "跨步持锁区间与预写账本悬疑态实时同步", "summary": "防止多机把同一窄走廊或运行中工装误判为空闲。", "target": "part2-world-twin/01-world-representation.html#s2-1-3", "target_href": "../part2-world-twin/01-world-representation.html#s2-1-3", "same_page": true}, {"id": "dec_gate", "title": "受限任务规划与安全门禁核", "role_pill": "五元联合可微/逻辑查询", "layer": "Decision Consumer", "freq": "实时核准", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "缺任一分量即拒绝盲目发力", "contracts": "G∧K∧A∧(C≥c_min)∧R_free 全部满足方可准入", "summary": "消费五元组完整快照驱动下游导航、操作与协同。", "target": "part4-agent-decision/03-decision-context.html#s4-3-1", "target_href": "../part4-agent-decision/03-decision-context.html#s4-3-1", "same_page": false}], "edges": [{"source": "g_geom", "target": "dec_gate", "label": "无碰撞走廊约束", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "k_kin", "target": "dec_gate", "label": "源时刻构型初值", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "a_afford", "target": "dec_gate", "label": "操作锚点与法向轴", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "c_conf", "target": "dec_gate", "label": "新鲜度准入否决权", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}, {"source": "r_res", "target": "dec_gate", "label": "空间/设施独占许可", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "k_kin", "target": "a_afford", "label": "动态坐标变换绑定", "tone": "forest", "flow": "all", "dashed": true, "both": false}]}</script>
+</figure>
+<p>五元组各分量的数学结构、工程语义与缺失后果分别定义如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>五元组分量</th>
+<th>形式化数学结构</th>
+<th>物理与工程语义</th>
+<th>缺失该分量时的典型现场失效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 持久实体与可供性集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒪</mi><annotation encoding="application/x-tex">\mathcal{O}</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>i</mi></msub><mo>,</mo><msub><mtext mathvariant="normal">type</mtext><mi>i</mi></msub><mo>,</mo><msub><mi mathvariant="script">𝒜</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{(o_i, \text{type}_i, \mathcal{A}_i)\}</annotation></semantics></math>
+，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒜</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathcal{A}_i</annotation></semantics></math>
+为局部交互可供性锚点（夹持对称面、按钮法向轴、停靠基准框）</td>
+<td>赋予每台本体、每座工位机床、每件流转工装与充电泊位跨视角恒定的逻辑身份及合法机械作用界面</td>
+<td>目标短暂离开视野再重现时被当作新物体重复派单；或知道工件位置却无法确定平行夹持法向轴</td>
+</tr>
+<tr>
+<td><strong>2. 分层空间流形与基准树
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℳ</mi><annotation encoding="application/x-tex">\mathcal{M}</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>⋃</mo><mi>k</mi></msub><msub><mi mathvariant="script">ℳ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\bigcup_k \mathcal{M}_k</annotation></semantics></math>
+，配连通分量索引
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\pi_0</annotation></semantics></math>
+、静态障碍有向距离场
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mtext mathvariant="normal">sdf</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒑</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d_{\text{sdf}}(\mathbf{p})</annotation></semantics></math>
+与地图版本指纹
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mtext mathvariant="normal">map</mtext></msub><annotation encoding="application/x-tex">h_{\text{map}}</annotation></semantics></math></td>
+<td>显式刻画非连通高程（如机坪
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>
+与客舱
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>3.47</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=3.47\text{ m}</annotation></semantics></math>）、窄过道净宽及局部工位坐标树</td>
+<td>在二维投影上误把客舱目标指派给机坪特种车，或在厂房布局微调后沿用旧版全局坐标碰撞护栏</td>
+</tr>
+<tr>
+<td><strong>3. 带血缘时变状态场
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒳</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{X}(t)</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>o</mi><mi>i</mi></msub><mo>↦</mo><mo stretchy="false" form="prefix">⟨</mo><msub><mover><mi mathvariant="bold-italic">𝑻</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mover><mi mathvariant="bold-italic">𝒗</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>i</mi></msub><mo>,</mo><msub><mi>m</mi><mi>i</mi></msub><mo>,</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi mathvariant="script">ℒ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">o_i \mapsto \langle \hat{\mathbf{T}}_i(t_s), \hat{\mathbf{v}}_i, \mathbf{q}_i, m_i, c_i(t), \mathcal{L}_i \rangle</annotation></semantics></math></td>
+<td>统一承载连续运动学量（<code>SE(3)</code> 位姿、速度、<code>31</code>
+轴关节角）、离散工作态、衰减置信度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_i(t)</annotation></semantics></math>
+与传感器血缘根
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℒ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_i</annotation></semantics></math></td>
+<td>把 <code>3</code>
+秒前遮挡前的旧位姿当作实时测量盲抓，或由同源多路特征反复叠加出虚高置信度</td>
+</tr>
+<tr>
+<td><strong>4. 守恒与互斥关系图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{R}(t)</annotation></semantics></math></strong></td>
+<td>持物双射函数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Holder</mtext><mo>:</mo><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">wp</mtext></msub><mo>→</mo><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">robot</mtext></msub><mo>∪</mo><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">station</mtext></msub></mrow><annotation encoding="application/x-tex">\text{Holder}: \mathcal{O}_{\text{wp}} \to \mathcal{O}_{\text{robot}} \cup \mathcal{O}_{\text{station}}</annotation></semantics></math>
+与空间锁映射
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Lease</mtext><mo>:</mo><msub><mi mathvariant="script">𝒵</mi><mtext mathvariant="normal">corridor</mtext></msub><mo>→</mo><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">robot</mtext></msub><mo>∪</mo><mo stretchy="false" form="prefix">{</mo><mi>⌀</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\text{Lease}: \mathcal{Z}_{\text{corridor}} \to \mathcal{O}_{\text{robot}} \cup \{\varnothing\}</annotation></semantics></math></td>
+<td>强制维护「一件工装在同一瞬时仅归属单一承托主体」的物质守恒，以及窄道/工位区间独占权</td>
+<td>两台机器人同时判定工装空闲引发争抢碰撞，或同时驶入单行窄走廊发生迎头死锁</td>
+</tr>
+<tr>
+<td><strong>5. 单调因果边沿事件流
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">]</mo></mrow></msub><annotation encoding="application/x-tex">\mathcal{E}_{[t_0, t]}</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msub><mi>k</mi><mtext mathvariant="normal">seq</mtext></msub><mo>,</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo>,</mo><mi>e</mi><mo>,</mo><mtext mathvariant="normal">type</mtext><mo>,</mo><mtext mathvariant="normal">payload</mtext><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle k_{\text{seq}}, t_s, t_{\text{mono}}, e, \text{type}, \text{payload} \rangle</annotation></semantics></math>
+严格偏序序列</td>
+<td>捕获定频采样易遗漏的不可逆物理跃迁（双阶按钮触发、夹具松锁翻转、台面支撑力建立瞬间）</td>
+<td>仅靠低频轮询遗漏瞬态过载告警，或事后回放无法判定夹具松开与双掌夹紧的先后次序</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>为什么持物关系不能只靠实时视觉检测框和手掌距离推断，而必须作为关系
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{R}(t)</annotation></semantics></math>
+显式维护？</strong>
+当机器人双臂抱持工装行进时，工装的大部分表面恰好处在躯干相机视野盲区或近距深度盲区内。若仅凭当前帧未检出工装就判定空载，机器人便会重复派发抓取动作。将持物转移建模为受「抓取力建立事件（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta h = +1</annotation></semantics></math>）」与「异源支撑释放事件（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta h = -1</annotation></semantics></math>）」驱动的守恒关系，并辅以关节力矩与指垫行程监护，才能在盲区内维持连续可靠的持物追踪。</p>
+  
+</aside>
+<h2 id="s2-1-3">2.1.3 让不同智能体能够引用和查询同一个世界</h2>
+<p>在四机制造车间或九机机坪现场，每台具身本体都在各自的局部传感器视锥内异步产生观测切片。若缺乏统一的分布式世界状态合并代数，容易出现三类协同异常：<strong>局部代词歧义</strong>（甲机所称「左侧工装」与乙机所称「二号目标」实为同一实体）、<strong>多写者并发脏覆写</strong>（移动机器人本地推算覆盖了工装网关的权威门锁状态）以及<strong>网络乱序状态回退</strong>（延迟抵达的旧繁忙包覆盖了新近空闲帧）。</p>
+<p>为此，跨智能体世界查询与同步层实施<strong>单权威生产源分区（Authoritative
+Partitioning）</strong>与<strong>双时钟偏序幂等合并（Monotonic Lattice
+Merge）</strong>三条规则：</p>
+<ol type="1">
+<li><strong>带地图版本围栏的全局符号锚定</strong>：所有工位、走廊区间与交接锚点统一注册在携带摘要
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mtext mathvariant="normal">map</mtext></msub><annotation encoding="application/x-tex">h_{\text{map}}</annotation></semantics></math>
+的权威场景拓扑图下。机载局部检测结果
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒛</mi><mi>S</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z}_S(t_s)</annotation></semantics></math>
+须先通过源时刻动态外参链变换至统一世界基准系，并在马氏距离关联门限内绑定至唯一实体标识
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>i</mi></msub><annotation encoding="application/x-tex">o_i</annotation></semantics></math>
+；凡地图摘要
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mtext mathvariant="normal">map</mtext></msub><annotation encoding="application/x-tex">h_{\text{map}}</annotation></semantics></math>
+不匹配的跨版本坐标查询均在接口层拒止。</li>
+<li><strong>状态维度单写者主权分区</strong>：将五元组中的每一状态列划归唯一法定权威源：本体
+<code>k</code> 的关节角与浮动基座里程计仅由本体 <code>k</code>
+端侧状态估计器写入；工位机床门锁与加工周期状态仅由独立设施事务网关写入；跨机走廊互斥锁仅由全局锁仲裁器写入。非权威主体仅拥有只读订阅权，不得跨区覆写。</li>
+<li><strong>基于源采样时刻与纪元令牌的无冲突单调合并律</strong>：设缓存中某实体状态分量的当前记录为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mtext mathvariant="normal">cur</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>e</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x_{\text{cur}} = (v_1, t_{s,1}, e_1)</annotation></semantics></math>
+，新抵达的网络更新包为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mtext mathvariant="normal">inc</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mn>2</mn></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>,</mo><msub><mi>e</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x_{\text{inc}} = (v_2, t_{s,2}, e_2)</annotation></semantics></math>
+。合并算子
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⊔</mi><annotation encoding="application/x-tex">\sqcup</annotation></semantics></math>
+按字典序偏序
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo>,</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(e, t_s)</annotation></semantics></math>
+裁决：</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mtext mathvariant="normal">cur</mtext></msub><mo>⊔</mo><msub><mi>x</mi><mtext mathvariant="normal">inc</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>x</mi><mtext mathvariant="normal">inc</mtext></msub><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>e</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∨</mo><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><msub><mi>e</mi><mn>1</mn></msub><mo>∧</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>&gt;</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>x</mi><mtext mathvariant="normal">cur</mtext></msub><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">otherwise（迟到乱序包静默丢弃并记入抖动统计）</mtext></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">x_{\text{cur}} \sqcup x_{\text{inc}} = \begin{cases} x_{\text{inc}}, &amp; (e_2 &gt; e_1) \;\lor\; (e_2 = e_1 \land t_{s,2} &gt; t_{s,1}) \\ x_{\text{cur}}, &amp; \text{otherwise（迟到乱序包静默丢弃并记入抖动统计）} \end{cases}</annotation></semantics></math></p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>并发协同异常场景</th>
+<th>无单调分区世界模型时的异常后果</th>
+<th>三条同步规则下的确定性合并结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>无线抖动送来 <code>320 ms</code>
+前的旧工位忙碌帧</strong></td>
+<td>刚变为空闲的工位状态被回退为忙碌，正在进站的机器人急停退回</td>
+<td>因
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mtext mathvariant="normal">inc</mtext></mrow></msub><mo>&lt;</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mtext mathvariant="normal">cur</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">t_{s,\text{inc}} &lt; t_{s,\text{cur}}</annotation></semantics></math>
+被单调合并算子
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⊔</mi><annotation encoding="application/x-tex">\sqcup</annotation></semantics></math>
+幂等丢弃，全局态势单调向前不回退</td>
+</tr>
+<tr>
+<td><strong>两台相邻机器人同时从不同视角看到同一件待取工装</strong></td>
+<td>各自建立私有临时目标编号并发起双机抢抓</td>
+<td>经外参投影至同一地图基准后关联至同一实体 ID <code>WP_04</code>
+，由唯一持锁指派代理获得操作权</td>
+</tr>
+<tr>
+<td><strong>某台机器人通信中断 <code>3.0 s</code>
+未刷新自身位置</strong></td>
+<td>他机误以为该机仍停在旧坐标或已离开，直接高速穿过走廊</td>
+<td>超过
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mtext mathvariant="normal">ttl</mtext></msub><annotation encoding="application/x-tex">\tau_{\text{ttl}}</annotation></semantics></math>
+后该机状态翻转为 <code>Stale</code>
+，其最后已知占用走廊区间维持保守锁定不可被抢占</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>分布式写权限边界</strong>：严禁让移动机器人端侧凭自身视觉估计直接改写「共享工装已完成加工」的全局权威状态位。视觉外观相似难以判断机床内部卡盘是否真正泄压松锁；设备内部物理状态仅以独立设施事务网关回读硬件寄存器的权威发布为准。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part1-overview/08-preview-boundaries.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">1.8 v4.0.0 Preview 的实现与证据边界</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part2-world-twin/02-multisource-alignment.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">2.2 多源感知与时空对齐</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s2-1-1" id="toc-s2-1-1">2.1.1
+有限观测下，哪些世界信息值得表达</a></li>
+<li><a href="#s2-1-2" id="toc-s2-1-2">2.1.2
+用实体、空间、状态、关系和事件描述世界</a></li>
+<li><a href="#s2-1-3" id="toc-s2-1-3">2.1.3
+让不同智能体能够引用和查询同一个世界</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

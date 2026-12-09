@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="interactive-arch-svg" data-diagram-id="arch-runtime-sequences" viewBox="0 0 1200 620" width="1200" height="620" role="group" aria-labelledby="arch-runtime-sequences-title" aria-describedby="arch-runtime-sequences-desc">
-  <title id="arch-runtime-sequences-title">跨域控制与感知执行时序: UI -&gt; SystemApp -&gt; Bus -&gt; task_agent -&gt; P0 SalWire</title>
+  <title id="arch-runtime-sequences-title">跨域控制与感知执行时序: W2 Portal -&gt; SystemCore -&gt; Zenoh -&gt; TaskAgent -&gt; BodyRT</title>
   <desc id="arch-runtime-sequences-desc">自顶向下展示用户指令经交互网关、系统编排、车队互斥锁与端侧 4+1 多进程到物理反馈与独立核验的完整时序。</desc>
   <defs>
     <pattern id="arch-runtime-sequences-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -57,7 +57,7 @@
   <g class="arch-edge" data-from="seq_sys" data-to="seq_p3" data-flow="command">
     <path d="M 316.0 294.0 L 688.0 294.0" fill="none" stroke="#16181D" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arch-runtime-sequences-arrow-ink)"/>
     <rect x="418.6" y="285.0" width="166.8" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
-    <text x="502.0" y="297.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">4. ROS 2 ExecuteAssignment</text>
+    <text x="502.0" y="297.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">4. Zenoh TaskAssignmentReq</text>
   </g>
   <g class="arch-edge" data-from="seq_p3" data-to="seq_p12" data-flow="control">
     <path d="M 688.0 334.0 L 874.0 334.0" fill="none" stroke="#16181D" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arch-runtime-sequences-arrow-ink)"/>
@@ -90,34 +90,34 @@
     <text x="223.0" y="545.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">10. SSE LiveHub 终态摘要</text>
   </g>
   <g class="arch-node-card" data-node-id="seq_ui">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_ui" data-flows="all,command,verify" aria-expanded="false" aria-label="操作员 / UI（:18640 / :8088）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_ui" data-flows="all,command,verify" aria-expanded="false" aria-label="操作员与交互入口（意图提交 / 态势只读）">
       <rect class="arch-node-box" x="38.0" y="88.0" width="184.0" height="58.0" rx="3.0" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.35"/>
-      <text class="arch-node-title" x="50.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">操作员 / UI</text>
-      <text class="arch-node-role" x="50.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">:18640 / :8088</text>
+      <text class="arch-node-title" x="50.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">操作员与交互入口</text>
+      <text class="arch-node-role" x="50.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">意图提交 / 态势只读</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#flow" aria-label="前往「操作员 / UI」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/01-agent-authority.html#s4-1-2" aria-label="前往「操作员与交互入口」对应章节">
       <rect x="194.0" y="92.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="206.0" y="108.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="seq_sys">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_sys" data-flows="all,command,verify" aria-expanded="false" aria-label="SystemApp（Planner &amp; Runtime）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_sys" data-flows="all,command,verify" aria-expanded="false" aria-label="系统智能体与规划核（任务图编译 / 独立核验）">
       <rect class="arch-node-box" x="224.0" y="88.0" width="184.0" height="58.0" rx="3.0" fill="#FDF3EE" stroke="#B04A1A" stroke-width="1.35"/>
-      <text class="arch-node-title" x="236.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">SystemApp</text>
-      <text class="arch-node-role" x="236.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">Planner &amp; Runtime</text>
+      <text class="arch-node-title" x="236.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">系统智能体与规划核</text>
+      <text class="arch-node-role" x="236.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">任务图编译 / 独立核验</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/system-agent-and-rsi.html#flow" aria-label="前往「SystemApp」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/05-planning-methods.html#s4-5-2" aria-label="前往「系统智能体与规划核」对应章节">
       <rect x="380.0" y="92.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="392.0" y="108.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="seq_bus">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_bus" data-flows="all,command,verify" aria-expanded="false" aria-label="Bus &amp; Facility（:18641 / :18642）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_bus" data-flows="all,command,verify" aria-expanded="false" aria-label="协同网格与设施通道（代际派发 / 设施联锁）">
       <rect class="arch-node-box" x="410.0" y="88.0" width="184.0" height="58.0" rx="3.0" fill="#FAF4E8" stroke="#8A5A19" stroke-width="1.35"/>
-      <text class="arch-node-title" x="422.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">Bus &amp; Facility</text>
-      <text class="arch-node-role" x="422.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#8A5A19">:18641 / :18642</text>
+      <text class="arch-node-title" x="422.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">协同网格与设施通道</text>
+      <text class="arch-node-role" x="422.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#8A5A19">代际派发 / 设施联锁</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/facility-hal-equipment.html#flow" aria-label="前往「Bus &amp; Facility」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「协同网格与设施通道」对应章节">
       <rect x="566.0" y="92.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#8A5A19" stroke-width="0.85"/>
       <text x="578.0" y="108.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#8A5A19" text-anchor="middle">↗</text>
     </a>
@@ -128,29 +128,29 @@
       <text class="arch-node-title" x="608.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">task_agent (P3)</text>
       <text class="arch-node-role" x="608.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">LocalTaskRuntime</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#flow" aria-label="前往「task_agent (P3)」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「task_agent (P3)」对应章节">
       <rect x="752.0" y="92.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="764.0" y="108.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="seq_p12">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_p12" data-flows="all,control" aria-expanded="false" aria-label="perc &amp; plan (P1/P2)（10 Hz / 20 Hz 协同）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_p12" data-flows="all,control" aria-expanded="false" aria-label="perc &amp; plan (P1/P2)（10 Hz / 20 Hz 协作）">
       <rect class="arch-node-box" x="782.0" y="88.0" width="184.0" height="58.0" rx="3.0" fill="#EFF4FA" stroke="#1E4D8C" stroke-width="1.35"/>
       <text class="arch-node-title" x="794.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">perc &amp; plan (P1/P2)</text>
-      <text class="arch-node-role" x="794.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">10 Hz / 20 Hz 协同</text>
+      <text class="arch-node-role" x="794.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">10 Hz / 20 Hz 协作</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-capabilities.html#flow" aria-label="前往「perc &amp; plan (P1/P2)」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/04-authority-and-handoff.html#s5-4-2" aria-label="前往「perc &amp; plan (P1/P2)」对应章节">
       <rect x="938.0" y="92.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="950.0" y="108.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="seq_p0">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_p0" data-flows="all,control,verify" aria-expanded="false" aria-label="body_rt &amp; HAL (P0)（200 Hz SalWire v2）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="seq_p0" data-flows="all,control,verify" aria-expanded="false" aria-label="body_rt &amp; HAL (P0)（200 Hz iceoryx2）">
       <rect class="arch-node-box" x="968.0" y="88.0" width="184.0" height="58.0" rx="3.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.35"/>
       <text class="arch-node-title" x="980.0" y="111.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">body_rt &amp; HAL (P0)</text>
-      <text class="arch-node-role" x="980.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">200 Hz SalWire v2</text>
+      <text class="arch-node-role" x="980.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">200 Hz iceoryx2</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-hal-sal-wire.html#flow" aria-label="前往「body_rt &amp; HAL (P0)」对应章节">
+    <a class="arch-node-jump" href="handbook://part3-embodiment/05-embodiment-adaptation.html#s3-5-2" aria-label="前往「body_rt &amp; HAL (P0)」对应章节">
       <rect x="1124.0" y="92.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="1136.0" y="108.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -165,9 +165,9 @@
   <text x="389.5" y="597.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="10.5" font-weight="500" fill="#434853">SHM 与 200 Hz 执行环</text>
   <line x1="518.4" y1="593.0" x2="536.4" y2="593.0" stroke="#16181D" stroke-width="1.80" stroke-dasharray="4 3"/>
   <text x="540.4" y="597.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="10.5" font-weight="500" fill="#434853">带同源验证的异步回执</text>
-  <text x="1164.0" y="597.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="500" fill="#6B707B" text-anchor="end">高层语义规划波动严格隔离于 200 Hz SalWire 控制环之外</text>
+  <text x="1164.0" y="597.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="500" fill="#6B707B" text-anchor="end">高层语义规划波动严格隔离于 200 Hz facri-body-rt 控制环之外</text>
   <text x="36.0" y="30.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="700" fill="#B04A1A" letter-spacing="0.08em">ARCH 05 · END-TO-END RUNTIME SEQUENCE</text>
-  <text x="36.0" y="56.0" font-family="&quot;Noto Serif SC&quot;, &quot;Source Han Serif SC&quot;, Georgia, serif" font-size="19.5" font-weight="700" fill="#16181D">跨域控制与感知执行时序: UI -&gt; SystemApp -&gt; Bus -&gt; task_agent -&gt; P0 SalWire</text>
+  <text x="36.0" y="56.0" font-family="&quot;Noto Serif SC&quot;, &quot;Source Han Serif SC&quot;, Georgia, serif" font-size="19.5" font-weight="700" fill="#16181D">跨域控制与感知执行时序: W2 Portal -&gt; SystemCore -&gt; Zenoh -&gt; TaskAgent -&gt; BodyRT</text>
   <text x="1164.0" y="54.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#6B707B" text-anchor="end">6 角色时序线 · 异步排空 · 200 Hz 物理闭环</text>
   <line x1="36.0" y1="70.0" x2="1164.0" y2="70.0" stroke="#D8D3C8" stroke-width="1.20"/>
 </svg>

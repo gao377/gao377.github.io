@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="厘清「新本体已接入系统」在工程上的四级递进成熟度标准，阐述从四层本体规格描述到端侧能力适配与闭环验收的完整准入路径，并给出涵盖九类异构本体的透明能力资格定界台账。" />
+  <title>3.7
+新本体接入与能力资格 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html" aria-current="page">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 3 部分 · 具身本体与能力建模</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part3-embodiment/01-embodiment-representation.html">3.1 本体表征：怎样描述一个具身行动主体</a></li>
+        <li><a href="../part3-embodiment/02-capability-contracts.html">3.2 能力契约：怎样把「能做什么」说清楚</a></li>
+        <li><a href="../part3-embodiment/03-physical-constraints.html">3.3 物理约束与交互条件</a></li>
+        <li><a href="../part3-embodiment/04-capability-convergence.html">3.4 从声明能力到当前可用能力</a></li>
+        <li><a href="../part3-embodiment/05-embodiment-adaptation.html">3.5 本体适配：能力如何绑定到实际执行</a></li>
+        <li><a href="../part3-embodiment/06-registration-and-discovery.html">3.6 能力注册、发现与比较</a></li>
+        <li><a href="../part3-embodiment/07-onboarding-and-qualification.html" aria-current="page">3.7 新本体接入与能力资格</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+    <li><a href="../part3-embodiment/07-onboarding-and-qualification.html" aria-current="page">3.7 新本体接入与能力资格</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 3 部分 · 具身本体与能力建模</div>
+        <h1 class="title">3.7 新本体接入与能力资格</h1>
+        <p class="subtitle">模型登记、接口连通、闭环执行与物理实证四级成熟度阶梯及异构本体能力资格定界表</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s3-7-1">3.7.1 什么才算一种新本体已经接入</h2>
+<p>在面向异构机器人集群的操作系统中，「已支持某种新本体」容易产生不同层次的理解。如果导入一套三维网格文件即称为「已接入」，或仅跑通无重力运动学脚本也称为「已接入」，现场部署时往往会暴露轴序反转、接触滑脱或走廊死锁等隐患。</p>
+<p>为明确界定接入边界，风行·天枢将新具身构型（或旧构型迁移新控制栈）的接入成熟度定义为<strong>单向递进、不可跳级的四阶准入资格阶梯（Four-Stage
+Onboarding Qualification
+Ladder）</strong>，每一阶均对应明确的最高运行权限与阻断门禁：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-onboarding-4stage-ladder" data-fig-uid="flow-onboarding-4stage-ladder-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 3.7-1：任何新本体或新控制栈接入系统核心时，无需修改上层任务规划器，但必须逐级通过四道独立准入关卡，每阶仅解锁对应运行权限。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-onboarding-4stage-ladder-v0-drawer-s1_spec" class="diagram-drawer-panel" data-node-drawer="s1_spec" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">S1 声明式四层建模与静态审计</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 1 · T0/T1 · 零物理预检</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「S1 声明式四层建模与静态审计」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保声明规约与控制契约数学自洽。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>完成几何、运动学、限位与防腐层签名</dd></div>
+      <div><dt>边界约束</dt><dd>轴序哈希或胶囊包络缺失直接阻断编译启动</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/07-onboarding-and-qualification.html#s3-7-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-onboarding-4stage-ladder-v0-drawer-s2_shadow" class="diagram-drawer-panel" data-node-drawer="s2_shadow" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">S2 只读影子跟跑与外参对账</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 2 · Shadow Mode · 只读耦合</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「S2 只读影子跟跑与外参对账」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在不产生任何机械发力风险的前提下验证感知与状态树。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>接入真实或仿真传感器流核验源时钟与坐标树</dd></div>
+      <div><dt>边界约束</dt><dd>下发通道物理断开，检验状态估计残差与帧率抖动</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/07-onboarding-and-qualification.html#s3-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-onboarding-4stage-ladder-v0-drawer-s3_single" class="diagram-drawer-panel" data-node-drawer="s3_single" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">S3 单机原子能力纯接触达标</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 3 · Single-Robot · T3 纯接触</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「S3 单机原子能力纯接触达标」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">证明单机在物理接触与异常扰动下满足霍尔契约。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>逐项跑通导航精停、窄门逆解与异常退手契约</dd></div>
+      <div><dt>边界约束</dt><dd>注入通信超时与遮挡故障验证 250 ms 安全制动</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/07-onboarding-and-qualification.html#s3-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-onboarding-4stage-ladder-v0-drawer-s4_fleet" class="diagram-drawer-panel" data-node-drawer="s4_fleet" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">S4 多机空间互斥与现场签批</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 4 · Fleet &amp; Field · T4 系统级</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「S4 多机空间互斥与现场签批」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">正式获得多机协同生产调度池准入资格。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>并入共享走廊令牌池与独立工装事务协同</dd></div>
+      <div><dt>边界约束</dt><dd>未完成真机现场闭环前严格锁定为仿真受限资格</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/07-onboarding-and-qualification.html#s3-7-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-onboarding-4stage-ladder", "kicker": "L2 EMBODIMENT ONBOARDING · FOUR-STAGE QUALIFICATION GATEWAY", "title": "新构型本体四阶递进准入阶梯（严禁跨代继承旧机型现场资格）", "meta": "S1 建模契约 -> S2 影子跟跑 -> S3 单机纯接触 -> S4 多机车队协同", "rankdir": "LR", "nodes": [{"id": "s1_spec", "title": "S1 声明式四层建模与静态审计", "role_pill": "轴序/限位/碰撞胶囊核查", "layer": "Stage 1 · T0/T1", "freq": "零物理预检", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "完成几何、运动学、限位与防腐层签名", "contracts": "轴序哈希或胶囊包络缺失直接阻断编译启动", "summary": "确保声明规约与控制契约数学自洽。", "target": "part3-embodiment/07-onboarding-and-qualification.html#s3-7-1", "target_href": "../part3-embodiment/07-onboarding-and-qualification.html#s3-7-1", "same_page": true}, {"id": "s2_shadow", "title": "S2 只读影子跟跑与外参对账", "role_pill": "感知识别闭环 · 零电机使能", "layer": "Stage 2 · Shadow Mode", "freq": "只读耦合", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "接入真实或仿真传感器流核验源时钟与坐标树", "contracts": "下发通道物理断开，检验状态估计残差与帧率抖动", "summary": "在不产生任何机械发力风险的前提下验证感知与状态树。", "target": "part3-embodiment/07-onboarding-and-qualification.html#s3-7-2", "target_href": "../part3-embodiment/07-onboarding-and-qualification.html#s3-7-2", "same_page": true}, {"id": "s3_single", "title": "S3 单机原子能力纯接触达标", "role_pill": "零虚拟吸附 · 门禁退避压测", "layer": "Stage 3 · Single-Robot", "freq": "T3 纯接触", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "逐项跑通导航精停、窄门逆解与异常退手契约", "contracts": "注入通信超时与遮挡故障验证 250 ms 安全制动", "summary": "证明单机在物理接触与异常扰动下满足霍尔契约。", "target": "part3-embodiment/07-onboarding-and-qualification.html#s3-7-2", "target_href": "../part3-embodiment/07-onboarding-and-qualification.html#s3-7-2", "same_page": true}, {"id": "s4_fleet", "title": "S4 多机空间互斥与现场签批", "role_pill": "走廊仲裁 · M6 真机核准", "layer": "Stage 4 · Fleet & Field", "freq": "T4 系统级", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "并入共享走廊令牌池与独立工装事务协同", "contracts": "未完成真机现场闭环前严格锁定为仿真受限资格", "summary": "正式获得多机协同生产调度池准入资格。", "target": "part3-embodiment/07-onboarding-and-qualification.html#s3-7-3", "target_href": "../part3-embodiment/07-onboarding-and-qualification.html#s3-7-3", "same_page": true}], "edges": [{"source": "s1_spec", "target": "s2_shadow", "label": "契约哈希通过", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "s2_shadow", "target": "s3_single", "label": "外参与时钟零漂移", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "s3_single", "target": "s4_fleet", "label": "原子能力 100% 达标", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>接入资格阶梯</th>
+<th>技术定义与必过验证关卡</th>
+<th>该阶解锁的最高运行权限</th>
+<th>禁止越级宣称或放行的边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一阶 <code>S1</code>：静态建模与契约闭合级</strong></td>
+<td>完成四层本体规约（关节树、轴序与限位哈希、保守碰撞胶囊
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">col</mtext></msub><annotation encoding="application/x-tex">\mathcal{B}_{\text{col}}</annotation></semantics></math>
+、载荷与流形绑定），通过 <code>T0/T1</code> 静态校验</td>
+<td>仅限静态场景几何布局检查与离线碰撞净空预评估（<code>PREVIEW</code>）</td>
+<td>无动态进程连接，不可参与在线调度或动态回放</td>
+</tr>
+<tr>
+<td><strong>第二阶
+<code>S2</code>：防腐接通与只读影子跟跑级</strong></td>
+<td>南向适配器完成定长报文 <code>CRC32</code> 、源时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+与全轴序签名握手；在<strong>零电机发力使能</strong>的影子模式下跟跑核验外参树与
+<code>250 ms</code> 看门狗</td>
+<td>允许接入在线网格检验心跳、能力单调收敛与传感器时空对齐（下行力矩硬锁零）</td>
+<td>尚未验证闭环控制稳定性，禁止闭环驱动执行机构发力</td>
+</tr>
+<tr>
+<td><strong>第三阶 <code>S3</code>：多机运动学与协议协同级</strong></td>
+<td>端侧能力路由器、五门禁筛、单写者租约与全局编排核及工装预写账本完整跑通
+<code>T3</code> 多智能体并发联调</td>
+<td>允许在多智能体场景编排环境（<code>SCENE_AND_KINEMATIC_T3</code>）中参与走廊锁仲裁与流程推演</td>
+<td>端侧采用轻量运动学积分或含配置推定能力项，<strong>不得宣称已验证刚柔接触抓取或轮胎/足底防滑动力学</strong></td>
+</tr>
+<tr>
+<td><strong>第四阶 <code>S4</code>：物理接触动力学 /
+真机现场合格级</strong></td>
+<td>细分为
+<strong><code>S4-Sim</code>（零虚拟吸附连续刚柔接触仿真全闭环）</strong>
+与
+<strong><code>S4-Real / M6</code>（目标物理真机现场带载闭环签批）</strong></td>
+<td><code>S4-Sim</code>
+解锁物理接触仿真基准认证；<strong><code>S4-Real</code>
+签批后方解锁物理生产现场常态化放行</strong></td>
+<td><code>S4-Sim</code> 不自动豁免 <code>S4-Real</code>
+现场验收；<strong>前代机型历史 <code>S4-Real</code>
+资格不得跨代转授给新系统栈</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>资格治理公理
+3.7（跨构型与跨代资格零继承公理）</strong>：物理运行资格绑定于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><mtext mathvariant="normal">硬件机械本体型号</mtext><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">端侧控制软件栈大版本</mtext><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">作业接触场景类别</mtext><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle \text{硬件机械本体型号},\; \text{端侧控制软件栈大版本},\; \text{作业接触场景类别} \rangle</annotation></semantics></math>
+三元组。即便物理机器人外壳与电机未变，只要底层实时通信与控制栈经历了跨代重构（如由前代原型控制栈升级至原生零拷贝栈），其前代真机历史资格即自动归零，须按
+<code>S1 -&gt; S2 -&gt; S3 -&gt; S4</code> 重新逐阶取证。</p>
+  
+</aside>
+<h2 id="s3-7-2">3.7.2 从本体描述到能力验证的接入路径</h2>
+<p>依托 <code>3.1</code> 至 <code>3.6</code>
+章建立的四层本体表征、霍尔能力契约与对称防腐适配边界，接入一种新构型本体（无论是轮腿巡检机器人还是机坪无人特种车）时，上游系统智能体编排核、多机走廊锁注册表与异源结果核验器无需修改代码。接入工作收敛在防腐边界内的五道工序上（具体工程文件与命令清单见
+<a href="../part7-engineering/05-extend-data-capabilities.html">7.5
+接入自己的本体、能力与数据</a>）：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="guide-real-peer-lockstep" data-fig-uid="guide-real-peer-lockstep-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/guide-real-peer-lockstep.svg" alt="robot_r1 auto_task 四阶段对称锁步（Zenoh 审计 / 历史 Domain 126 对照）" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">robot_r1 auto_task 四阶段对称锁步（Zenoh 审计 / 历史 Domain 126 对照）</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="guide-real-peer-lockstep-f0-drawer-rel_mock" class="diagram-drawer-panel" data-node-drawer="rel_mock" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Mock 伴生发布清单</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">发布门禁 · 默认模拟 · 不可变清单校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Mock 伴生发布清单」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">用于全仿真及容器内联调测试，避免测试消息串入真实物理机器人。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>命名空间隔离</dd></div>
+      <div><dt>边界约束</dt><dd>话题固定前缀 /validation/&lt;robot_id&gt;/facri/*；严禁暴露外部真机 IP</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-real-peer-lockstep-f0-drawer-rel_real" class="diagram-drawer-panel" data-node-drawer="rel_real" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Real-Peer 伴生清单</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">发布门禁 · 真机白名单 · 仅 --setup factory 生效</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Real-Peer 伴生清单」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">生成带真机地址白名单的不可变伴生发布，严禁未授权混用真机通信。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>静态身份防冲突门禁</dd></div>
+      <div><dt>边界约束</dt><dd>显式绑定外部真机 IP；若误用于 c919 或发生清单冲突则立即报错拦截</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-real-peer-lockstep-f0-drawer-r1_peer" class="diagram-drawer-panel" data-node-drawer="r1_peer" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">robot_r1 外部真机</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">并发范围 · 1 号机 · 真实物理回路</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「robot_r1 外部真机」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">产线 1 号机通过 dust_dds 与物理真机对等协作，独立完成物理动作回路。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>V5 coordination.auto_task</dd></div>
+      <div><dt>边界约束</dt><dd>仅负责动作同步 dispatch/await，不占用运动或持物 lease</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-real-peer-lockstep-f0-drawer-r24_fleet" class="diagram-drawer-panel" data-node-drawer="r24_fleet" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">robot_r2–r4 容器并发</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">并发范围 · 2–4 号机 · 容器内并发</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「robot_r2–r4 容器并发」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保持其余三台机器人在容器内正常并发运行，互不拖累或引发全队停机。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单机故障隔离域</dd></div>
+      <div><dt>边界约束</dt><dd>话题映射 /facri/auto_cmd(_rep) &amp; upper_body/state；单机失败仅影响本机</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/05-mechanisms-and-timescales.html#s1-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-real-peer-lockstep-f0-drawer-dds_bridge" class="diagram-drawer-panel" data-node-drawer="dds_bridge" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">dust_dds peer-link 网桥</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">跨域网桥 · dust_dds · 状态镜像同步</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「dust_dds peer-link 网桥」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在系统侧与对端真机间镜像 /facri/auto_cmd 与 /facri/auto_cmd_rep 状态。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>无隐式重发对称网桥</dd></div>
+      <div><dt>边界约束</dt><dd>连接 192.168.123.76；写入 auto-task-link-status.json；不自动重发、不猜工位</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-real-peer-lockstep-f0-drawer-stage_01" class="diagram-drawer-panel" data-node-drawer="stage_01" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Stage 0 -&gt; Stage 1</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">四阶段锁步 · 前半程 · 双端同步确认</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Stage 0 -&gt; Stage 1」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">完成就绪等待抓取到双端确认持物移位的对称同步。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>显式握手状态机</dd></div>
+      <div><dt>边界约束</dt><dd>Stage 0 下发 0 动作命令进入抓取；Stage 1 双方确认 grasp.attached=true 与同源持有</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-real-peer-lockstep-f0-drawer-stage_23" class="diagram-drawer-panel" data-node-drawer="stage_23" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Stage 2 -&gt; Stage 3</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">四阶段锁步 · 后半程 · 双端归零推进</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Stage 2 -&gt; Stage 3」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">完成工装对准放置与空手撤回，并严格核验双端均归零才结束当前周期。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>对称释放与归零</dd></div>
+      <div><dt>边界约束</dt><dd>Stage 2 核对放置工位；Stage 3 确认 grasp.placed=true 并空手返回归零</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-real-peer-lockstep-f0-drawer-zero_rule" class="diagram-drawer-panel" data-node-drawer="zero_rule" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">归零推进与禁重发铁律</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">协议不变量 · 契约 · 严格状态推进</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「归零推进与禁重发铁律」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">杜绝网络抖动或半完成状态下的重复下发，保障物理真机协作安全。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>幂等防重发约束</dd></div>
+      <div><dt>边界约束</dt><dd>0 是有效动作指令；必须双端完成当前阶段且同时归零方可推进，严禁超时盲目重发</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "guide-real-peer-lockstep", "title": "robot_r1 auto_task 四阶段对称锁步（Zenoh 审计 / 历史 Domain 126 对照）", "kicker": "GUIDE 03 · REAL-PEER SYNC & FOUR-STAGE LOCKSTEP", "meta": "Zenoh auto_task_sync · AutoTaskAuditRecord (SIT-01 12 次) · 旧 Domain 126 归档", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "COMPANION RELEASE & FLEET", "title": "伴生发布清单隔离与四机并发范围（仅 R1 接真机）", "tone": "ochre", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "PEER SYNC CHANNEL", "title": "Zenoh auto_task 对称状态同步（旧 Domain 126 归档）", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "FOUR-STAGE LOCKSTEP", "title": "工件转运四阶段对称锁步（双端归 0 才推进）", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "rel_mock", "title": "Mock 伴生发布清单", "role_pill": "peer_origin: MOCK", "layer": "发布门禁 · 默认模拟", "freq": "不可变清单校验", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "rel_real", "title": "Real-Peer 伴生清单", "role_pill": "peer_origin: REAL", "layer": "发布门禁 · 真机白名单", "freq": "仅 --setup factory 生效", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "r1_peer", "title": "robot_r1 外部真机", "role_pill": "dust_dds 对等同步", "layer": "并发范围 · 1 号机", "freq": "真实物理回路", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "bridge", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "r24_fleet", "title": "robot_r2–r4 容器并发", "role_pill": "独立容器 · 故障不传染", "layer": "并发范围 · 2–4 号机", "freq": "容器内并发", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "dds_bridge", "title": "dust_dds peer-link 网桥", "role_pill": "Zenoh auto_task", "layer": "跨域网桥 · dust_dds", "freq": "状态镜像同步", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "bridge", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "stage_01", "title": "Stage 0 -> Stage 1", "role_pill": "0 动作 -> attached", "layer": "四阶段锁步 · 前半程", "freq": "双端同步确认", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "stage_23", "title": "Stage 2 -> Stage 3", "role_pill": "放置 -> 双端归 0", "layer": "四阶段锁步 · 后半程", "freq": "双端归零推进", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "zero_rule", "title": "归零推进与禁重发铁律", "role_pill": "回执 0 != 空闲", "layer": "协议不变量 · 契约", "freq": "严格状态推进", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}], "edges": [{"source": "rel_mock", "target": "rel_real", "label": "隔离", "flow": "release", "tone": "ochre", "dashed": true, "both": false}, {"source": "rel_real", "target": "r1_peer", "label": "白名单", "flow": "release", "tone": "terracotta", "dashed": false, "both": false}, {"source": "r1_peer", "target": "dds_bridge", "label": "auto_task", "flow": "bridge", "tone": "slate", "dashed": false, "both": false}, {"source": "dds_bridge", "target": "stage_01", "label": "0 指令", "flow": "lockstep", "tone": "terracotta", "dashed": false, "both": false}, {"source": "stage_01", "target": "stage_23", "label": "attached", "flow": "lockstep", "tone": "forest", "dashed": false, "both": false}, {"source": "stage_23", "target": "zero_rule", "label": "双端归 0", "flow": "lockstep", "tone": "ink", "dashed": false, "both": false}]}</script>
+</figure>
+<ol type="1">
+<li><strong>工序一：编写四层声明式本体清单与保守胶囊分解</strong>。测定连杆惯量、非对称安全关节限位、外包真实连杆外廓的胶囊碰撞包络
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">col</mtext></msub><annotation encoding="application/x-tex">\mathcal{B}_{\text{col}}</annotation></semantics></math>
+、所属空间流形与结构额定载荷，生成不可变构型签名哈希（解锁
+<code>S1</code>）。</li>
+<li><strong>工序二：实现南向 <code>L2</code>
+防腐驱动与轴序零位门禁</strong>。将底层硬件总线或仿真接口映射至统一的定长状态与控制契约，注入物理源采样时间戳
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+，并通过注入错位轴序与断流 <code>&gt; 250 ms</code>
+的负例测试验证零位移阻断（解锁 <code>S2</code>）。</li>
+<li><strong>工序三：绑定硬件健康探针至单调能力收敛半格</strong>。建立各驱动器、夹爪与传感器的实时健康位到原子能力集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">hw</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\text{hw}}(t)</annotation></semantics></math>
+的裁剪映射，如实标注每项能力属实测探针驱动还是演练期配置推定。</li>
+<li><strong>工序四：执行脱离大模型的单机霍尔契约正负例测试</strong>。直接向端侧注入标准原子能力契约，验证额定载荷与可达域内的稳态驻留达成，以及超载、跨流形、旧纪元尾包与中途抢占租约时的零副作用拒止或原前缀安全退避（解锁
+<code>S3</code>）。</li>
+<li><strong>工序五：开展零虚拟吸附接触闭环与多机互斥验收</strong>。在单实例独占物理锁下跑通连续刚柔接触动力学实验（解锁
+<code>S4-Sim</code>），最终在物理场地完成真机上电、急停主权核验与带载连续循环签批（解锁
+<code>S4-Real</code>）。</li>
+</ol>
+<p>针对需要与外部对等节点保持动作状态同步的特定协同配置，现行架构仅按显式授权名单在分布式网格层对指定主节点启用对称非抢占任务同步，不越权占用底层
+<code>200 Hz</code> 运动写租约。</p>
+<h2 id="s3-7-3">3.7.3 给出可查证、可更新的能力资格说明</h2>
+<p>按照实测证据与准入资格逐项对应的原则，风行·天枢
+<code>v4.0.0 Preview</code>
+已纳入统一建模体系的<strong>九类具身本体构型（及两类物理/设施独立子系统）</strong>在当前版本基线下的能力资格台账如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>构型或子系统标识</th>
+<th>形态分类与受控自由度</th>
+<th>授权空间流形与有效载荷上限</th>
+<th>核心注册原子能力集</th>
+<th>当前准入阶梯与最高可复查实证边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 主力全尺寸双足双臂人形（制造产线型）</strong></td>
+<td>双足欠驱动 <code>12</code> + 腰 <code>3</code> + 双臂
+<code>14</code> + 双柔顺夹爪 <code>2</code>（<code>31 DOF</code>）</td>
+<td>车间地面流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>）；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mn>18.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\text{eff}} = 18.0\text{ kg}</annotation></semantics></math></td>
+<td>步态解耦精停、双阶按钮按压、窄门闭链提取、柔顺导纳安放、驻留复检</td>
+<td><strong><code>S4-Sim</code>（连续刚柔接触仿真合格）</strong>：通过
+<code>2026-11-20~24</code> 四机连续产线、纯悬空摩擦自锁与
+<code>V0 -&gt; V1</code> 驻留自愈实证；<strong>真机现场带载闭环列为
+<code>M6</code> 待验</strong></td>
+</tr>
+<tr>
+<td><strong>2. 全尺寸双足真机实时总线适配型</strong></td>
+<td>双足双臂关节阻抗链，对接纯原生实时设备分发协议（DDS）</td>
+<td>地面流形；按实机出厂标定额定载荷保守截断</td>
+<td>定长阻抗帧映射、全轴序零位签名门禁、<code>250 ms</code>
+看门狗保护与双槽签名包部署</td>
+<td><strong><code>S2</code>（原生协议环回与防腐门禁闭合级）</strong>：零闭源
+SDK 耦合与轴序防错已通过 <code>T2/T3</code>
+验证；<strong>前代历史资格不转授，待 <code>M6</code>
+场地真机上电</strong></td>
+</tr>
+<tr>
+<td><strong>3. 客舱窄体服务双足人形</strong></td>
+<td>紧凑包络双足双臂拓扑（半宽适配 <code>±0.25 m</code> 座椅过道）</td>
+<td>C919
+客舱高台流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>3.47</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=3.47\text{ m}</annotation></semantics></math>）；策略收窄
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mn>3.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\text{eff}} = 3.0\text{ kg}</annotation></semantics></math></td>
+<td>客舱窄道互斥通行、轻载备品交接、舱内状态巡检</td>
+<td><strong><code>S3</code>（多机运动学编排可执行级）</strong>：在九机并发集成中实证双流形硬隔离与
+<code>12 kg</code>
+超载硬剪枝（含配置推定能力项，未做客舱全刚体接触仿真）</td>
+</tr>
+<tr>
+<td><strong>4. 全向轮式双臂分拣平台</strong></td>
+<td>平面全向移动底盘 + 升降躯干 + 双协作臂</td>
+<td>机坪地面流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>）；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mn>35.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\text{eff}} = 35.0\text{ kg}</annotation></semantics></math></td>
+<td>全向零横摆精停、中重载航材箱提取与跨车接力</td>
+<td><strong><code>S3</code>（多机运动学编排可执行级）</strong>：实证五维评分漏斗在
+<code>10 kg / 22 kg</code> 跨工况下的可解释优选与九机进程协同</td>
+</tr>
+<tr>
+<td><strong>5. 轮腿复合机坪巡检平台</strong></td>
+<td>四足轮腿混合高机动底盘 + 多光谱巡检云台（无抓取臂）</td>
+<td>机坪地面绕机巡检流形；零抓取载荷</td>
+<td>绕机定点观测、异物排查上报、安全门限集结</td>
+<td><strong><code>S3</code>（多机运动学编排可执行级）</strong>：实证单调收敛半格对无臂构型自动剥离全部抓放技能的零误派特性</td>
+</tr>
+<tr>
+<td><strong>6. 机坪无人行李牵引车</strong></td>
+<td>阿克曼非完整转向重载牵引底盘（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi mathvariant="normal">min</mi></msub><annotation encoding="application/x-tex">R_{\min}</annotation></semantics></math>
+受限）</td>
+<td>机坪滑行道流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>）；吨级牵引</td>
+<td>远距拖挂转运、机位主干道时空互斥通行</td>
+<td><strong><code>S3</code>（多机运动学编排可执行级）</strong>：实证跨车型共享滑行通道互斥锁与四门限汇合（轻量运动学积分，不含轮胎侧滑动力学）</td>
+</tr>
+<tr>
+<td><strong>7. 机坪无人平衡重叉举车</strong></td>
+<td>轮式叉举底盘 + 垂直液压升降货叉门架</td>
+<td>机坪装卸区流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>）；集装托盘重载级</td>
+<td>货盘底部插取、垂直举升对接、装卸泊位驻车</td>
+<td><strong><code>S3</code>（多机运动学编排可执行级）</strong>：实证重载集装专属可供性匹配与设施联锁（液压伺服力控待实车接入）</td>
+</tr>
+<tr>
+<td><strong>8. 机坪无人传送带装卸车</strong></td>
+<td>移动底盘 + 仰角可调连续输送带机构</td>
+<td>机坪货舱口下方对接区（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>）</td>
+<td>货舱门下方精准靠泊、连续输送联锁</td>
+<td><strong><code>S3</code>（多机运动学编排可执行级）</strong>：实证近机身泊位独占租约与撤离清场门禁</td>
+</tr>
+<tr>
+<td><strong>9. 机坪无人摆渡接驳车</strong></td>
+<td>宽体承载底盘（无作业机械臂）</td>
+<td>机坪外围接驳通道流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>）</td>
+<td>定点物资/人员接驳、保障结束净空撤离</td>
+<td><strong><code>S3</code>（多机运动学编排可执行级）</strong>：实证多主体集结清场同步门限</td>
+</tr>
+<tr>
+<td><strong>附 A. 实体机械臂超分质检台架</strong></td>
+<td>工业六轴实体机械臂 + 工位高清工业相机光学系统</td>
+<td>物理实验室真实质检工位台架</td>
+<td>金属端盖持件停稳、<code>4×</code>
+超分去斜阴影、圆周孔位三分类精检</td>
+<td><strong><code>REAL_SUBSYSTEM</code>（物理真机子系统实测级）</strong>：<code>2026-11-25</code>
+真机实拍归档（<code>MED-PERC-01</code>），实证夹爪遮挡免误报与真实漏装检出</td>
+</tr>
+<tr>
+<td><strong>附 B. 独立产线工装与机坪设施簇</strong></td>
+<td>车间 <code>4</code> 区 <code>16</code> 工位机床 + 机坪
+<code>8</code> 台地面保障设施</td>
+<td>独立预写事务账本网关（脱离机器人实时内存）</td>
+<td><code>13+1</code> 标准机电事务动作、双阶使能、崩溃
+<code>UNKNOWN</code> 对账恢复</td>
+<td><strong><code>T3</code> + <code>S4-Sim</code>
+联动实证</strong>：跨模拟桩、仿真联动与工业现场寄存器协议保持
+<code>100%</code> 幂等恢复一致性</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>第三部分边界小结</strong>：本体构型决定了智能作用于物理世界的几何与力学可行域。结合第二部分带血缘的世界五元组与第三部分单调收敛的本体能力半格，第四部分将阐述认知智能体如何在不越过物理安全边界的前提下，将开放任务意图编译为多机协同任务图。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part3-embodiment/06-registration-and-discovery.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">3.6 能力注册、发现与比较</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part4-agent-decision/01-agent-authority.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">4.1 智能体的职责与决策权</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s3-7-1" id="toc-s3-7-1">3.7.1
+什么才算一种新本体已经接入</a></li>
+<li><a href="#s3-7-2" id="toc-s3-7-2">3.7.2
+从本体描述到能力验证的接入路径</a></li>
+<li><a href="#s3-7-3" id="toc-s3-7-3">3.7.3
+给出可查证、可更新的能力资格说明</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

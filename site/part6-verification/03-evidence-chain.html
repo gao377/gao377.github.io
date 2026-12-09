@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="剖析海量零散文本日志为何仍无法还原一次具身行动，建立以运行会话、因果标识与单一单调时钟为骨架的四类证据关联图，并提供从结果报告到原始记录及
+17 段 2026 年 11 月 20 日后实证视频的双向查证索引。" />
+  <title>6.3
+运行证据的记录与关联 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 6 部分 · 结果验证、运行证据与演化</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part6-verification/01-goal-predicates.html">6.1 目标与成功判据</a></li>
+        <li><a href="../part6-verification/02-independent-verification.html">6.2 独立核验与结果判定</a></li>
+        <li><a href="../part6-verification/03-evidence-chain.html" aria-current="page">6.3 运行证据的记录与关联</a></li>
+        <li><a href="../part6-verification/04-replay-and-causality.html">6.4 回放、重建与因果分析</a></li>
+        <li><a href="../part6-verification/05-verification-tiers.html">6.5 验证层级与结论适用范围</a></li>
+        <li><a href="../part6-verification/06-failure-diagnosis.html">6.6 失败诊断与经验沉淀</a></li>
+        <li><a href="../part6-verification/07-constrained-evolution.html">6.7 受约束演化与改进验证</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+    <li><a href="../part6-verification/03-evidence-chain.html" aria-current="page">6.3 运行证据的记录与关联</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 6 部分 · 结果验证、运行证据与演化</div>
+        <h1 class="title">6.3 运行证据的记录与关联</h1>
+        <p class="subtitle">碎片日志的不可还原性、统一单调时钟因果证据图以及
+11 月 20 日后实录媒体的双向查证索引</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s6-3-1">6.3.1 日志很多，为什么仍可能还原不了一次行动</h2>
+<p>在多进程机器人系统联调结束后，磁盘上往往会留下数吉字节的分散文件：认知规划器输出自由文本日志，底层控制环导出关节角度表格，工位网关写入本地状态流水，操作台另外截取一段屏幕录像。但在技术评审或故障复盘中，一旦需要核实<strong>「视频第
+<code>14.2</code>
+秒双臂松开工装那一刻，台面承受了多大法向托力、当时生效的控制代际令牌是多少、触发该次放件的前置核验快照对应哪一帧」</strong>，分散存储的日志文件往往难以相互印证。</p>
+<p>造成日志体量庞大却难以闭环举证的原因，在于散装日志体系存在四处<strong>证据关联断裂</strong>：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>散装日志的关联断裂点</th>
+<th>传统记录方式</th>
+<th>导致的证据失真或不可复查后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 时钟基准分裂与日历漂移</strong></td>
+<td>视频仅含播放器相对秒数、业务日志记录墙上日历时间
+<code>HH:MM:SS</code> 、底层伺服记录上电帧号</td>
+<td>网络校时跳变或录制启停偏差 <code>200 ms</code> ，在
+<code>5 ms</code> 刚性接触瞬态下无法对齐跨模态先后次序</td>
+</tr>
+<tr>
+<td><strong>2. 高层意图与物理帧之间缺少外键</strong></td>
+<td>底层数组仅记录连续浮点数 <code>q[0..30]</code>
+，未嵌入当前执行的任务节点标识、请求标识与租约号</td>
+<td>遇到一段异常力矩尖峰时，难以判定其发生在导航刹停尾段、租约切换当拍还是伸臂初段</td>
+</tr>
+<tr>
+<td><strong>3. 仅记完成终态、遗漏在途预写未决态</strong></td>
+<td>仅在设备动作成功返回后输出完成日志，发令前不写持久化预写记录</td>
+<td>中途断电或网关异常退出后，无法区分「从未发出启动命令」与「命令已发出但在回执前中断」</td>
+</tr>
+<tr>
+<td><strong>4. 演示视频缺少母片哈希与实录日期锚定</strong></td>
+<td>视频经多次转码改名，丢失原始采集会话标识、播放倍率说明与内容摘要</td>
+<td>容易混入旧版本过期录像，也难以核对画面与具体运行案例数据的对应关系</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>科学举证完备性公理
+6.3（四元同轴互锁证据公理）</strong>：具身系统运行的持久化产物须在<strong>唯一运行会话标识
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{session}}</annotation></semantics></math></strong>
+与<strong>单一单调纳秒时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><annotation encoding="application/x-tex">t_{\text{mono}}</annotation></semantics></math></strong>
+骨架之上，将「高频物理时序容器、设施预写事务账本、独立核验结论账本、带母片
+<code>SHA-256</code>
+血缘及实录日期定界的视觉媒体」四类载体关联为双向可遍历的因果图。</p>
+  
+</aside>
+<h2 id="s6-3-2">6.3.2 建立任务、动作与物理观测之间的证据链</h2>
+<p>为消除证据孤岛，风行·天枢在异步非阻塞归档面构建了<strong>四元同轴因果证据图（Four-Pillar
+Coaxial Causal Evidence Graph）</strong>。对任意一次运行会话
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{session}}</annotation></semantics></math>
+，系统同步产出四类通过五维因果追踪键互指的持久化制品：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">archive</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">⟨</mo><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">mcap</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">𝒥</mi><mtext mathvariant="normal">wal</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">tx</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">𝒮</mi><mtext mathvariant="normal">verdict</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">node</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">CRC32</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">media</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">SHA-256</mtext><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>T</mi><mtext mathvariant="normal">rec</mtext></msub><mo>≥</mo><mtext mathvariant="normal">2026-11-20</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">⟩</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal{E}_{\text{archive}}\!\left(\text{ID}_{\text{session}}\right) = \left\langle \mathcal{B}_{\text{mcap}}\!\left(t_s,\, t_{\text{mono}}\right),\; \mathcal{J}_{\text{wal}}\!\left(\text{ID}_{\text{tx}}\right),\; \mathcal{S}_{\text{verdict}}\!\left(\text{ID}_{\text{node}},\, \text{CRC32}\right),\; \mathcal{M}_{\text{media}}\!\left(\text{SHA-256},\, T_{\text{rec}} \ge \text{2026-11-20}\right) \right\rangle</annotation></semantics></math></p>
+<p>四类持久化制品围绕公共追踪外键（<code>session_id</code> /
+<code>node_id</code> / <code>req_id</code> / <code>epoch</code> /
+<code>t_mono</code>）的跨层互指结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-four-artifact-evidence" data-fig-uid="flow-four-artifact-evidence-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 6.3-1：任何公开实验结论均由四类互补产物通过统一的案例编号与源时间戳双向锚定，既能从视频异常帧反查毫秒级关节力矩，也能从校验哈希审计原始未剪辑记录。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-four-artifact-evidence-v0-drawer-ev_case" class="diagram-drawer-panel" data-node-drawer="ev_case" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">不可篡改案例清单与哈希锚点</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Artifact 1 · Manifest · 防篡改根锚</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「不可篡改案例清单与哈希锚点」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">四元证据包的完整性校验根。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>登记启动配置、物理后端、起止时间与全部产物摘要</dd></div>
+      <div><dt>边界约束</dt><dd>保留全部历史失败计数，严禁事后删改凑通过率</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/03-evidence-chain.html#s6-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-four-artifact-evidence-v0-drawer-ev_log" class="diagram-drawer-panel" data-node-drawer="ev_log" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">离散因果决策与契约事件流</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Artifact 2 · Event Journal · 结构化因果链</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「离散因果决策与契约事件流」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供高层逻辑可解释性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>记录每次跨层交接的纪元令牌 e 与前后置谓词真值</dd></div>
+      <div><dt>边界约束</dt><dd>回答「系统为何在 t_d 时刻做出该决策」</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/03-evidence-chain.html#s6-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-four-artifact-evidence-v0-drawer-ev_bag" class="diagram-drawer-panel" data-node-drawer="ev_bag" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">高频物理与总线时间序列录制包</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Artifact 3 · Telemetry Bag · 微秒源时钟对齐</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「高频物理与总线时间序列录制包」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">支持离线确定性回放与定量曲线绘制。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>完整保存控制参考值、实测反馈与传感器原始帧</dd></div>
+      <div><dt>边界约束</dt><dd>回答「毫米与牛顿量级的连续动力学发生了什么」</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/03-evidence-chain.html#s6-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-four-artifact-evidence-v0-drawer-ev_vid" class="diagram-drawer-panel" data-node-drawer="ev_vid" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">多视角物理实录视频 (≥ 2026-11-20)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Artifact 4 · Visual Footage · 直观外部监督</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「多视角物理实录视频 (≥ 2026-11-20)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止纯数值指标掩盖滑稽不自然物理姿态。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>客观记录全身姿态、窄门净距与指垫夹持实况</dd></div>
+      <div><dt>边界约束</dt><dd>强制校验录制时间 ≥ 2026-11-20 且标明加速比与原片时长</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/03-evidence-chain.html#s6-3-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-four-artifact-evidence", "kicker": "L2 EVIDENCE PROVENANCE · FOUR-ARTIFACT BIDIRECTIONAL LINKAGE", "title": "四元实证证据包（结构化事件 · 高频遥测包 · 物理实录视频 · 校验清单）双向寻址图", "meta": "统一 case_id + 源单调时钟 t_s + SHA-256 指纹锁死", "rankdir": "TB", "nodes": [{"id": "ev_case", "title": "不可篡改案例清单与哈希锚点", "role_pill": "case_id + 代码版本 + SHA-256", "layer": "Artifact 1 · Manifest", "freq": "防篡改根锚", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "登记启动配置、物理后端、起止时间与全部产物摘要", "contracts": "保留全部历史失败计数，严禁事后删改凑通过率", "summary": "四元证据包的完整性校验根。", "target": "part6-verification/03-evidence-chain.html#s6-3-1", "target_href": "../part6-verification/03-evidence-chain.html#s6-3-1", "same_page": true}, {"id": "ev_log", "title": "离散因果决策与契约事件流", "role_pill": "意图分流 · 租约晋升 · 门禁裁决", "layer": "Artifact 2 · Event Journal", "freq": "结构化因果链", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "记录每次跨层交接的纪元令牌 e 与前后置谓词真值", "contracts": "回答「系统为何在 t_d 时刻做出该决策」", "summary": "提供高层逻辑可解释性。", "target": "part6-verification/03-evidence-chain.html#s6-3-2", "target_href": "../part6-verification/03-evidence-chain.html#s6-3-2", "same_page": true}, {"id": "ev_bag", "title": "高频物理与总线时间序列录制包", "role_pill": "200 Hz 关节/接触力/点云切片", "layer": "Artifact 3 · Telemetry Bag", "freq": "微秒源时钟对齐", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "完整保存控制参考值、实测反馈与传感器原始帧", "contracts": "回答「毫米与牛顿量级的连续动力学发生了什么」", "summary": "支持离线确定性回放与定量曲线绘制。", "target": "part6-verification/03-evidence-chain.html#s6-3-2", "target_href": "../part6-verification/03-evidence-chain.html#s6-3-2", "same_page": true}, {"id": "ev_vid", "title": "多视角物理实录视频 (≥ 2026-11-20)", "role_pill": "显式标注倍率 · 零老旧归档混用", "layer": "Artifact 4 · Visual Footage", "freq": "直观外部监督", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "客观记录全身姿态、窄门净距与指垫夹持实况", "contracts": "强制校验录制时间 ≥ 2026-11-20 且标明加速比与原片时长", "summary": "防止纯数值指标掩盖滑稽不自然物理姿态。", "target": "part6-verification/03-evidence-chain.html#s6-3-3", "target_href": "../part6-verification/03-evidence-chain.html#s6-3-3", "same_page": true}], "edges": [{"source": "ev_case", "target": "ev_log", "label": "SHA-256 完整性绑定", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}, {"source": "ev_case", "target": "ev_bag", "label": "case_id 索引绑定", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}, {"source": "ev_case", "target": "ev_vid", "label": "录制日期与指纹核验", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}, {"source": "ev_log", "target": "ev_bag", "label": "源时钟 t_s 双向跳转", "tone": "slate", "flow": "all", "dashed": false, "both": true}, {"source": "ev_bag", "target": "ev_vid", "label": "帧时间轴同步对照", "tone": "forest", "flow": "all", "dashed": false, "both": true}]}</script>
+</figure>
+<h3
+id="一四类法定证据载体的职责写入机制与校验契约">一、四类法定证据载体的职责、写入机制与校验契约</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>法定证据载体</th>
+<th>记录的物理与逻辑内容</th>
+<th>对实时控制环的零阻塞机制</th>
+<th>完整性校验与血缘锚点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 多通道自描述物理时序容器
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">mcap</mtext></msub><annotation encoding="application/x-tex">\mathcal{B}_{\text{mcap}}</annotation></semantics></math></strong></td>
+<td><code>200 Hz</code>
+本体关节与惯导状态、执行器指令、激光配准位姿、刚体接触支撑力事件、跨网契约报文</td>
+<td>实时环仅向无锁只读快照槽做亚毫秒级内存拷贝（前置等待
+<strong><code>0.81 ms</code></strong>），由独立后台归档线程异步批量写入大容量存储区</td>
+<td>内嵌强类型二进制消息模式定义与双时钟索引
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t_s, t_{\text{mono}})</annotation></semantics></math>
+，支持离线按毫秒窗口随机切片回放</td>
+</tr>
+<tr>
+<td><strong>2. 设施预写事务持久化账本
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒥</mi><mtext mathvariant="normal">wal</mtext></msub><annotation encoding="application/x-tex">\mathcal{J}_{\text{wal}}</annotation></semantics></math></strong></td>
+<td>工位面板近场按钮使能时间戳、独立设施事务
+<code>PREPARED / COMMITTED / UNKNOWN</code> 全生命周期流水</td>
+<td>运行于与机载 <code>200 Hz</code>
+总线物理隔离的独立设施网关进程内，按离散工艺事件顺序追加写入</td>
+<td>先记账后驱动硬件；崩溃恢复自动将未闭合条目置为 <code>UNKNOWN</code>
+，保留中断前最后一拍请求记录</td>
+</tr>
+<tr>
+<td><strong>3. 独立核验结论审计账本
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒮</mi><mtext mathvariant="normal">verdict</mtext></msub><annotation encoding="application/x-tex">\mathcal{S}_{\text{verdict}}</annotation></semantics></math></strong></td>
+<td>每个任务节点求值时的因子一回执主键、因子二正交证据源标识、驻留起止时间窗
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mi>a</mi></msub><mo>,</mo><msub><mi>t</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_a, t_b]</annotation></semantics></math>
+、判定真值及否决错误码</td>
+<td>仅在工序边界状态翻转时由独立核验引擎异步追加单行结构化记录</td>
+<td>每条核验记录附带输入摘要与循环冗余校验码，完整保留全部历史失败与真实尝试次数</td>
+</tr>
+<tr>
+<td><strong>4. 哈希血缘锚定实录媒体库
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">media</mtext></msub><annotation encoding="application/x-tex">\mathcal{M}_{\text{media}}</annotation></semantics></math></strong></td>
+<td>连续物理仿真全景、算法教学拆解实录、系统编排交互实录与实体机械臂光学检测台架实录视频</td>
+<td>离线或独立旁路渲染合成，不抢占实时物理步进核算力，大体积媒体统一存放于外部数据盘归档区</td>
+<td><strong>仅收录 <code>2026-11-20</code>
+及之后实录源</strong>（禁用此前旧素材）；逐片绑定原始母片
+<code>SHA-256</code> 、发布片 <code>SHA-256</code>
+、播放倍率与证据等级徽标</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s6-3-3">6.3.3 从一个结果双向查证</h2>
+<p>该证据体系支持审阅者从报告结论或视频画面任一端切入，执行<strong>自顶向下正向核查</strong>与<strong>自底向上逆向溯源</strong>：</p>
+<ol type="1">
+<li><strong>正向审计路径（由报告指标追查至毫秒级物理记录）</strong>：
+<ul>
+<li><strong>起点</strong>：审阅 <code>6.7</code>
+章演化审计表中的记录「案例 <code>FACTORY-20261124T135216-a706</code>
+中四号双足本体采用 <code>V1</code> 策略达成全部 <code>9/9</code>
+项业务目标，总历时 <code>949.83 s</code>」；</li>
+<li><strong>第一步（查核验结论账本
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒮</mi><mtext mathvariant="normal">verdict</mtext></msub><annotation encoding="application/x-tex">\mathcal{S}_{\text{verdict}}</annotation></semantics></math>）</strong>：按案例会话标识检索
+<code>9</code> 个目标节点的闭合时间窗，可见二区投料在经历
+<code>[138.79 s, 233.97 s]</code> 持物驻留等待后闭合，三区质检在经历
+<code>[346.38 s, 474.97 s]</code> 二次驻留等待后闭合，最终充电桩归位于
+<code>943.98 s</code> 驻满连续静稳窗口；</li>
+<li><strong>第二步（查物理时序容器
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">mcap</mtext></msub><annotation encoding="application/x-tex">\mathcal{B}_{\text{mcap}}</annotation></semantics></math>
+与实录母片
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">media</mtext></msub><annotation encoding="application/x-tex">\mathcal{M}_{\text{media}}</annotation></semantics></math>）</strong>：提取同一单调时间区间内的夹爪指垫接触力、上肢抱持关节角与二区/三区设施状态曲线，并对照下方编号
+<strong><code>MED-SYS-03</code></strong> 的 <code>20x</code>
+全程未剪辑实录视频核对运动过程。</li>
+</ul></li>
+<li><strong>逆向溯源路径（由视频画面反查数学判据与案例血缘）</strong>：
+<ul>
+<li><strong>起点</strong>：浏览下方画廊中
+<strong><code>MED-MANIP-03</code></strong>
+的双臂悬空纯摩擦夹持加减速测试，或
+<strong><code>MED-RSI-01</code></strong>
+中四号机在二区门前受阻中止片段；</li>
+<li><strong>反查</strong>：直接核对媒体卡片与下方总表列出的原始实录日期（均
+<code>&gt;= 2026-11-20</code>）、证据等级标签（<code>PHYSICAL_SIM</code>
+/ <code>PHYSICAL_SIM_FAILURE_EVIDENCE</code> /
+<code>REAL_SUBSYSTEM_INSPECTION</code>）与对应章节判据。</li>
+</ul></li>
+</ol>
+<h3 id="一全站-17-段-2026-11-20-及之后实录实证媒体双向查证总表">一、全站
+<code>17</code> 段 <code>2026-11-20</code>
+及之后实录实证媒体双向查证总表</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>媒体唯一标识</th>
+<th>原始实录日期</th>
+<th>播放倍率与片长（对应母片时长）</th>
+<th>法定证据等级徽标</th>
+<th>对应的理论与实验举证内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>MED-SYS-01</code></strong></td>
+<td><code>2026-11-23</code></td>
+<td><code>1.5x</code>（<code>16.1 s</code> / 原片窗口
+<code>24.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>案例 <code>FACTORY-20261123T015358-4026</code>
+四台双足人形十六工位连续刚柔接触物理仿真并发流转全景</td>
+</tr>
+<tr>
+<td><strong><code>MED-SYS-02</code></strong></td>
+<td><code>2026-11-20</code></td>
+<td><code>4x</code>（<code>21.5 s</code> / 原片
+<code>85.9 s</code>）</td>
+<td><code>SCENE_AND_KINEMATIC_T3</code></td>
+<td>C919
+远机位机坪地面与客舱甲板双层拓扑流形九机异构协同与升降交接编排验证</td>
+</tr>
+<tr>
+<td><strong><code>MED-SYS-03</code></strong></td>
+<td><code>2026-11-24</code></td>
+<td><code>20x</code>（<code>47.6 s</code> / 原片
+<code>949.8 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>案例 <code>FACTORY-20261124T135216-a706</code> 四号机
+<code>V1</code> 持物等待复查策略 <code>9/9</code>
+目标全程未剪辑闭环通过</td>
+</tr>
+<tr>
+<td><strong><code>MED-RSI-01</code></strong></td>
+<td><code>2026-11-24</code></td>
+<td><code>15x</code>（<code>13.5 s</code> / 原片
+<code>200.1 s</code>）</td>
+<td><code>PHYSICAL_SIM_FAILURE_EVIDENCE</code></td>
+<td>案例 <code>FACTORY-20261124T122131-6ba0</code> 四号机同初态
+<code>V0</code> 遇下游机床忙碌受阻中止原始失败负例记录</td>
+</tr>
+<tr>
+<td><strong><code>MED-RSI-02</code></strong></td>
+<td><code>2026-11-23</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>下游工位忙碌期间 <code>76.8 s</code>
+双手抱件原地稳等、定时状态复查与 <code>540</code>
+项冻结安全标准锁定对照</td>
+</tr>
+<tr>
+<td><strong><code>MED-RT-01</code></strong></td>
+<td><code>2026-11-23</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td><code>200 Hz</code>（<code>5.0 ms</code>）物理步进与通信渲染存盘只读快照异步解耦（单拍前置等待由
+<code>3.72 ms</code> 压至 <code>0.81 ms</code>）</td>
+</tr>
+<tr>
+<td><strong><code>MED-MANIP-01</code></strong></td>
+<td><code>2026-11-23</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>行走进站向双臂深腔操作的单写者互斥控制租约停稳交接与跨代迟到旧指令代数围栏拦截</td>
+</tr>
+<tr>
+<td><strong><code>MED-MANIP-02</code></strong></td>
+<td><code>2026-11-24</code></td>
+<td><code>1x</code> 教学拆解（<code>16.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>狭窄机柜门框双掌 <code>SE(3)</code>
+闭链锁距与七轴冗余零空间内收双肘避障逆解（试探由 <code>16.5</code> 降至
+<code>1.37</code> 次）</td>
+</tr>
+<tr>
+<td><strong><code>MED-MANIP-03</code></strong></td>
+<td><code>2026-11-20</code></td>
+<td><code>1x</code> 教学拆解（<code>16.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>零虚拟刚性吸附条件下平行柔顺指垫纯库仑摩擦悬空夹持核验（<code>0.0 N</code>
+台面托力下微滑移 <code>&lt; 0.0521 mm</code>）</td>
+</tr>
+<tr>
+<td><strong><code>MED-MANIP-04</code></strong></td>
+<td><code>2026-11-23</code></td>
+<td><code>1x</code> 教学拆解（<code>17.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>无腕部六维力传感器条件下定向腕旋高阻尼抗奇异雅可比外力估计与轻柔触底放件（噪声放大由
+<code>6.25x</code> 压至 <code>1.43x</code>）</td>
+</tr>
+<tr>
+<td><strong><code>MED-LOCO-01</code></strong></td>
+<td><code>2026-11-20</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>双足 <code>0.31 s</code>
+迈步一阶响应滞后前馈模型嵌入滚动导航与窄道平滑转弯（在线优化方程精简
+<code>25.5%</code>）</td>
+</tr>
+<tr>
+<td><strong><code>MED-LOCO-02</code></strong></td>
+<td><code>2026-11-23</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>双手胸前抱件合成质心前移主动踝髋配平、前拍动作反馈与
+<code>50 Hz</code> 全身抗扰稳步控制</td>
+</tr>
+<tr>
+<td><strong><code>MED-SPATIAL-01</code></strong></td>
+<td><code>2026-11-24</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>双足 <code>1.3 Hz</code> 步态横摆相位陷波滤波（参考中心抖动由
+<code>8.545 mm</code> 压至
+<code>0.234 mm</code>）与防撞包络双流分离</td>
+</tr>
+<tr>
+<td><strong><code>MED-SPATIAL-02</code></strong></td>
+<td><code>2026-11-24</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>PHYSICAL_SIM</code></td>
+<td>工位近场刹停后躯干俯仰振荡衰减静稳门禁与 <code>0.75</code>
+阻尼比例稳态停靠残差自动校偏</td>
+</tr>
+<tr>
+<td><strong><code>MED-PERC-01</code></strong></td>
+<td><code>2026-11-25</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>REAL_SUBSYSTEM_INSPECTION</code></td>
+<td>实体工业机械臂与工位相机物理台架：四倍光学超分、夹爪斜投射黑影几何擦除与圆盘孔位缺件精定位</td>
+</tr>
+<tr>
+<td><strong><code>MED-INT-01</code></strong></td>
+<td><code>2026-11-23</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>SYSTEM_ORCHESTRATION_UI</code></td>
+<td>自然语言祈使指令经概率推理防火墙编译为守恒有向无环任务图（单机
+<code>13</code> 步 / 四机 <code>76</code> 步并发）</td>
+</tr>
+<tr>
+<td><strong><code>MED-INT-02</code></strong></td>
+<td><code>2026-11-25</code></td>
+<td><code>1x</code> 教学拆解（<code>15.0 s</code>）</td>
+<td><code>SYSTEM_INTERACTION_AND_GROUNDING</code></td>
+<td>强噪车间主控说话人声纹门控过滤、工业同音专有名词纠错与约
+<code>2.0 s</code> 首句流式语音播报</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="media-gallery-grid">
+<figure class="doc-video" data-media-id="MED-SYS-01">
+<video controls playsinline loading="lazy" preload="none" width="1280" height="800" poster="../assets/posters/MED-SYS-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-4robot-factory-live-v4.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>航空制造场景四台双足双臂机器人连续物理仿真全景（2026-11-23 · 1.5x
+· 16.1 s / 原片 24.0 s · FACTORY-20261123T015358-4026 ·
+SHA256:45af31c1c2）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-SYS-02">
+<video controls playsinline loading="lazy" preload="none" width="1868" height="978" poster="../assets/posters/MED-SYS-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/c919-apron-turnaround-webgl-v4.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>C919 机坪九机异构地面保障三维双层拓扑场景（4x 加速）（2026-11-20 ·
+4x · 21.5 s / 原片 85.9 s · SHA256:ee66c8895d）</span><span
+class="doc-media-badge">SCENE_AND_KINEMATIC_T3</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-SYS-03">
+<video controls playsinline loading="lazy" preload="none" width="1280" height="800" poster="../assets/posters/MED-SYS-03.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-r4-main-v1-pass-20x.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>四号机策略修正后 V1 全工序连续验证通过（20x 加速）（2026-11-24 ·
+20x · 47.6 s / 原片 949.8 s · FACTORY-20261124T135216-a706 ·
+SHA256:95c46a15d5）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-RSI-01">
+<video controls playsinline loading="lazy" preload="none" width="1280" height="800" poster="../assets/posters/MED-RSI-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-r4-main-v0-fail-15x.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>四号机初始 V0 策略受阻中止同初态对照（15x 加速）（2026-11-24 · 15x
+· 13.5 s / 原片 200.1 s · FACTORY-20261124T122131-6ba0 ·
+SHA256:15d37f3d4d）</span><span
+class="doc-media-badge">PHYSICAL_SIM_FAILURE_EVIDENCE</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-RSI-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-RSI-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-rsi-hold-and-reobserve-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>下游设备忙碌时的持物原地等待与定时复查机制解析（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:7126d152d1）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-RT-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-RT-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-decoupled-physics-snapshot-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>200 Hz 物理主循环与渲染记录异步状态快照解耦原理（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:f2ccb2b3ec）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-MANIP-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-MANIP-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-lease-handoff-walk-to-manip-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>行走与上肢操作唯一控制令牌交接及迟到旧指令拦截（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:fbb9c72edf）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-MANIP-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-MANIP-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-confined-dual-palm-ik-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>受限机柜深腔双掌闭链锁距与冗余零空间收肘避障规划（2026-11-24 · 1x
+· 16.0 s · FACTORY-20261124T135216-a706 ·
+SHA256:fd23016344）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-MANIP-03">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-MANIP-03.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-pure-friction-pad-grasp-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>零虚拟吸附的平行柔顺指垫纯摩擦悬空承载核验（2026-11-20 · 1x · 16.0
+s · SHA256:a4d3a8286f）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-MANIP-04">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-MANIP-04.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-sensorless-admittance-place-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>无腕力传感器条件下的雅可比外力估计与抗奇异柔顺放件（2026-11-23 ·
+1x · 17.0 s · FACTORY-20261123T015358-4026 ·
+SHA256:c2dfd7b3d9）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-LOCO-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-LOCO-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-bipedal-lag-feedforward-turn-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>双足迈步响应滞后前馈补偿与窄道贴线转弯控制（2026-11-20 · 1x · 15.0
+s · FACTORY-20261120T004901-e999 · SHA256:35dd1850ec）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-LOCO-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-LOCO-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-bimanual-chest-carry-balance-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>双手胸前抱件重心前移配平与全身耦合稳步控制（2026-11-23 · 1x · 15.0
+s · FACTORY-20261123T015358-4026 · SHA256:27ff847cc3）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-SPATIAL-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-SPATIAL-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-bipedal-sway-notch-filter-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>双足 1.3 Hz 步态横摆滤波与引导避障双流解耦（2026-11-24 · 1x · 15.0
+s · FACTORY-20261124T135216-a706 · SHA256:b8bd2fd13c）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-SPATIAL-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-SPATIAL-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-station-settle-bias-calibration-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>工位近场刹停俯仰衰减等待与稳态残差自动校偏（2026-11-24 · 1x · 15.0
+s · FACTORY-20261124T135216-a706 · SHA256:a77888e204）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-PERC-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-PERC-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-real-arm-superres-shadow-inspect-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>实体机械臂与工位相机四倍超分去阴影及圆周缺件精定位（2026-11-25 ·
+1x · 15.0 s · SHA256:c6b407cb77）</span><span
+class="doc-media-badge">REAL_SUBSYSTEM_INSPECTION</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-INT-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-INT-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-voice-intent-to-task-dag-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>口语指令经语义安全边界编译为标准有向无环任务图（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:831e7c9ed8）</span><span
+class="doc-media-badge">SYSTEM_ORCHESTRATION_UI</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-INT-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-INT-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-noise-robust-streaming-voice-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>车间抗噪说话人分离、工位同音纠错与首句流式语音播报（2026-11-25 ·
+1x · 15.0 s · SHA256:7028f28a86）</span><span
+class="doc-media-badge">SYSTEM_INTERACTION_AND_GROUNDING</span>
+</figcaption>
+</figure>
+</div>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part6-verification/02-independent-verification.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">6.2 独立核验与结果判定</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part6-verification/04-replay-and-causality.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">6.4 回放、重建与因果分析</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s6-3-1" id="toc-s6-3-1">6.3.1
+日志很多，为什么仍可能还原不了一次行动</a></li>
+<li><a href="#s6-3-2" id="toc-s6-3-2">6.3.2
+建立任务、动作与物理观测之间的证据链</a>
+<ul>
+<li><a href="#一四类法定证据载体的职责写入机制与校验契约"
+id="toc-一四类法定证据载体的职责写入机制与校验契约">一、四类法定证据载体的职责、写入机制与校验契约</a></li>
+</ul></li>
+<li><a href="#s6-3-3" id="toc-s6-3-3">6.3.3 从一个结果双向查证</a>
+<ul>
+<li><a href="#一全站-17-段-2026-11-20-及之后实录实证媒体双向查证总表"
+id="toc-一全站-17-段-2026-11-20-及之后实录实证媒体双向查证总表">一、全站
+<code>17</code> 段 <code>2026-11-20</code>
+及之后实录实证媒体双向查证总表</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

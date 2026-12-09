@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="用共享窄道与交接工位实例揭示多智能体各自局部可行却引发全局死锁的博弈机理，划定集中拓扑资源仲裁、端侧局部轨迹自主与结构化同步汇合三类机制的适用边界，并推演资源冲突发生后的责任转移与解锁流程。" />
+  <title>4.6
+任务分配与多智能体协商边界 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html" aria-current="page">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 4 部分 · 智能体与任务决策</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part4-agent-decision/01-agent-authority.html">4.1 智能体的职责与决策权</a></li>
+        <li><a href="../part4-agent-decision/02-intent-to-goal.html">4.2 从人的意图到可判定的任务目标</a></li>
+        <li><a href="../part4-agent-decision/03-decision-context.html">4.3 决策上下文：智能体依据什么作判断</a></li>
+        <li><a href="../part4-agent-decision/04-task-modeling.html">4.4 任务建模：从目标到可执行计划</a></li>
+        <li><a href="../part4-agent-decision/05-planning-methods.html">4.5 规划方法与选择依据</a></li>
+        <li><a href="../part4-agent-decision/06-allocation-and-coordination.html" aria-current="page">4.6 任务分配与多智能体协商边界</a></li>
+        <li><a href="../part4-agent-decision/07-feedback-and-revision.html">4.7 执行反馈与计划修订</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+    <li><a href="../part4-agent-decision/06-allocation-and-coordination.html" aria-current="page">4.6 任务分配与多智能体协商边界</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 4 部分 · 智能体与任务决策</div>
+        <h1 class="title">4.6 任务分配与多智能体协商边界</h1>
+        <p class="subtitle">局部最优导致的全局死锁机理、集中拓扑分配与端侧轨迹自主的分界及资源争用消解</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s4-6-1">4.6.1 局部可行的决定为何会造成全局冲突</h2>
+<p>在单机空旷场地测试中，只要局部避障算法能在遇到障碍物前及时刹停，移动过程便是安全的。但将四台双足人形机器人同时投入由狭窄护栏走廊与单开口加工机柜组成的紧凑车间后，容易出现一种典型的多机失效：<strong>每台机器人的局部避障器均正常工作（全程零碰撞），整座车间却在数十秒内陷入几何死锁（Geometric
+Coffman Deadlock）</strong>。</p>
+<p>从并发图论中的科夫曼四必要条件（互斥、占有并等待、不可抢占、循环等待）出发，局部可行决策演化为全局死锁的物理机理主要包括三点：</p>
+<ol type="1">
+<li><strong>物理体积不可抢占（Physical
+Non-Preemptibility）</strong>：软件数据库发生死锁时可以回滚终止单个事务释放行锁；但重数十千克的双足机器人一旦驶入半宽仅
+<code>0.45 m</code>
+的单行窄走廊，调度软件无法将其实体直接回滚移出走廊。</li>
+<li><strong>窄走廊迎头相持（Head-On Bottleneck
+Wedge）</strong>：二号机由西向东驶入连接主干道与工位区的单行瓶颈走廊，同时三号机按自身局部最短欧氏路径由东向西驶入同一走廊。两机在走廊中段相距
+<code>0.8 m</code>
+处各自触发机载激光近场防撞刹停：虽未发生碰撞，但双足侧向净空不足无法错车，后退又可能受尾随友机阻挡而长期停滞。</li>
+<li><strong>堵门等腾位的二元循环等待（Doorway Hold-and-Wait
+Cycle）</strong>：三号机抱着待加工件停在 <code>B2</code>
+工位出入口正前方等候 <code>B2</code> 腾空，而刚在 <code>B2</code>
+内取完前一件成品的二号机恰恰需要穿过三号机所占的门口才能退出工位；三号机占住退路等工位，二号机占住工位等退路，构成闭环等待。</li>
+</ol>
+<p>下方三维空间实验台 <code>3D-06</code>
+复现了航空制造四区产线的空间互斥走廊与开阔缓冲区拓扑，可切换「缓冲区外排队
++
+全区间互斥锁（无死锁）」与「无区间锁贪婪涌入反例（窄道迎头死锁）」两种策略并拖动演化进度滑块
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+，对比两机在开阔缓冲区礼让与在瓶颈走廊相持的运动过程：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="3d" data-viz-id="factory-mutex-corridors" data-fig-uid="factory-mutex-corridors-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">三维交互实验台 3D-06：对比「开阔缓冲区外排队 + 进站至退手全区间独占锁」的无死锁协同演化与「无区间锁贪婪涌入」导致的窄道迎头互锁反例。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "3d", "sceneId": "factory-mutex-corridors", "kicker": "3D LAB 06 · SPATIAL MUTEX CORRIDORS & BUFFER QUEUEING", "title": "航空制造四区工位空间互斥走廊与开阔缓冲区排队防死锁三维实验台"}</script>
+</figure>
+<h2 id="s4-6-2">4.6.2 集中分配、端侧自主与协商的适用条件</h2>
+<p>处理多机空间耦合时，另外两类极端做法同样存在明显短板：<strong>全集中式时空轨迹微操</strong>（由中央主机统一规划全场机器人在未来每一百毫秒的落脚点）遇到
+<code>150 ms</code>
+无线抖动或单机步态微滑移便会全网失步重算；<strong>纯分布式大模型多轮自然语言协商</strong>（「二号机发消息与三号机商议谁先退让」）耗时达数秒，难以满足实时性要求，也无法从图论上证明无死锁性。</p>
+<p>风行·天枢按空间拓扑自由度与时间尺度，在集中拓扑仲裁、端侧连续轨迹自主与结构化双边汇合之间划分权责边界：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>协同治理层级</th>
+<th>法定管辖对象</th>
+<th>运行频率与通信载体</th>
+<th>确定性防死锁与防撞机制</th>
+<th>禁止越界管辖事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 集中式拓扑与稀缺空间区间锁仲裁</strong></td>
+<td>共享单行窄走廊、盲端工位操作区、机坪近机身泊位、全局安全栅栏</td>
+<td>秒级离散事件（分布式协同网格令牌注册表）</td>
+<td><strong>按全局资源全序原子授锁 +
+开阔缓冲区外排队</strong>：打破科夫曼「循环等待」与「堵门占有等待」条件</td>
+<td>不直接干预机载毫秒级落脚点或关节力矩</td>
+</tr>
+<tr>
+<td><strong>2. 端侧局部连续运动与高频防撞自主</strong></td>
+<td>已获锁安全走廊内部的曲线跟踪、<code>1.3 Hz</code>
+横摆解耦、<code>0.31 s</code> 滞后前馈、静态微障绕行与近场急停</td>
+<td><code>20 Hz</code> 滚动采样规划 + <code>200 Hz</code>
+机内零拷贝保护环</td>
+<td>全部依赖机载激光、编码器与惯导本地闭环，无线网络中断时仍可安全刹停维持平衡</td>
+<td>不越出已获授权走廊边界进入未持锁瓶颈区</td>
+</tr>
+<tr>
+<td><strong>3. 受限对等动作同步与设施握手</strong></td>
+<td>显式配置的对称动作同步节点（按白名单对指定主节点启用的非抢占任务同步）及工装双阶使能</td>
+<td>事件触发 + 单调序号与有界超时看门狗</td>
+<td>禁止自由自然语言议价；采用有限状态握手且不侵占底层运动写租约</td>
+<td>超时未握手即转入原位静稳驻留，不无限期阻塞等待</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="无死锁空间区间仲裁的两条充分条件">无死锁空间区间仲裁的两条充分条件</h3>
+<p>系统资源互斥注册表（Resource Token Mutex
+Registry）通过两条代数规则消除多机空间死锁：</p>
+<ol type="1">
+<li><strong>资源全序一次性申领律（Total-Order Atomic
+Acquisition）</strong>：对全场受控瓶颈走廊与盲端工位资源集合赋予全局严格全序
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mn>1</mn></msub><mo>≺</mo><msub><mi>ℓ</mi><mn>2</mn></msub><mo>≺</mo><mi>…</mi><mo>≺</mo><msub><mi>ℓ</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">\ell_1 \prec \ell_2 \prec \dots \prec \ell_M</annotation></semantics></math>
+。若某复合过渡子图需同时跨越相邻瓶颈区
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>ℓ</mi><mi>a</mi></msub><mo>,</mo><msub><mi>ℓ</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\ell_a, \ell_b\}</annotation></semantics></math>（设
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>a</mi></msub><mo>≺</mo><msub><mi>ℓ</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">\ell_a \prec \ell_b</annotation></semantics></math>），仲裁表强制按升序一次性原子核准
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>ℓ</mi><mi>a</mi></msub><mo>,</mo><msub><mi>ℓ</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\ell_a, \ell_b\}</annotation></semantics></math>
+；若其中任一已被占用则整组挂起，不允许「先占住
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\ell_b</annotation></semantics></math>
+再等待
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>a</mi></msub><annotation encoding="application/x-tex">\ell_a</annotation></semantics></math>」，从而保证资源等待有向图（Wait-For
+Graph）始终为无环图（DAG）。</li>
+<li><strong>冲突包络外开阔等待点条件（Buffer-Zone Staging
+Theorem）</strong>：任意瓶颈资源
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\ell_k</annotation></semantics></math>
+的申领前置锚点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">stage</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>ℓ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{p}_{\text{stage}}(\ell_k)</annotation></semantics></math>
+须在几何上位于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\ell_k</annotation></semantics></math>
+进出口清场扫掠包络之外的开阔多车道缓冲区内（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">col</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">stage</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>∩</mo><mtext mathvariant="normal">Sweep</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>ℓ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>⌀</mi></mrow><annotation encoding="application/x-tex">\mathcal{B}_{\text{col}}(\mathbf{p}_{\text{stage}}) \cap \text{Sweep}(\ell_k) = \varnothing</annotation></semantics></math>）。未获
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\ell_k</annotation></semantics></math>
+令牌的机器人不得提前进入瓶颈门口退路包络。</li>
+</ol>
+<h2 id="s4-6-3">4.6.3 资源冲突发生后，责任怎样重新分配</h2>
+<p>多台并发作业的机器人在同一时间窗口请求同一瓶颈走廊或下游忙碌工位时，系统按<strong>正常竞争优先级放行</strong>与<strong>持锁机突发故障冻结隔离</strong>两类规程处置：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>现场争用或故障冲突情景</th>
+<th>互斥仲裁表与端侧的协同裁决规则</th>
+<th>物理空间现场演化轨迹</th>
+<th>规避的典型失效反例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>情景 A：持物重机与空载回充机同时申请窄走廊
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\ell_3</annotation></semantics></math></strong></td>
+<td>优先级函数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Prio</mtext><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>100</mn><mo>⋅</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>w</mi><mtext mathvariant="normal">crit</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Prio}(r) = 100 \cdot h(r) + w_{\text{crit}}(r)</annotation></semantics></math>
+：<strong>携带在途未核销工件（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=1</annotation></semantics></math>）的机器人享有更高通行优先级</strong></td>
+<td>空载回充机在开阔缓冲区静稳礼让；持物机优先穿廊投料释放上游产能，清场释锁后唤醒回充机</td>
+<td>空载机抢先占道归桩，迫使抱持重件的机器人在走廊外长时间带载等待</td>
+</tr>
+<tr>
+<td><strong>情景 B：下游加工站 <code>B2</code>
+仍忙，持物机请求进站投料</strong></td>
+<td><code>B2</code> 就绪谓词为假
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+暂缓签发进舱伸臂许可，引导持物机停在<strong>不阻塞主干过道的专属缓冲区锚点</strong>执行
+<code>Hold &amp; Reobserve</code></td>
+<td>持物机在缓冲区外周期复查 <code>B2</code>
+权威状态，主干道其余友机正常通行</td>
+<td>持物机停在主干交叉口等待 <code>B2</code> 开门，阻塞其余产线通行</td>
+</tr>
+<tr>
+<td><strong>情景 C：二号机在持有窄走廊
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\ell_3</annotation></semantics></math>
+期间突发机载故障转 <code>LOCAL_HOLD</code></strong></td>
+<td><strong>物理躯体在位不可强夺规则</strong>：仲裁表不得因锁超时而强行收回
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\ell_3</annotation></semantics></math>
+转授三号机，而是将
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\ell_3</annotation></semantics></math>
+标为 <code>BLOCKED_BY_FAULT_BODY</code></td>
+<td>三号机若可绕行备选走廊则局部改道，若必经
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\ell_3</annotation></semantics></math>
+则在开阔缓冲区安全挂起待人工清障</td>
+<td>照搬纯软件分布式锁的「租约超时自动夺锁（Lease
+Stealing）」，放行三号机驶入仍停有故障二号机的窄道</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>软件分布式锁与物理空间互斥锁的区别</strong>：在云端微服务中，持锁节点心跳超时后，锁服务器可以吊销旧租约并将锁转授新节点（配合纪元围栏即可隔离旧写操作）。但在物理空间中，心跳超时的机器人实体并未从三维走廊中消失。因此，物理空间锁超时只能触发告警与绕行重规划；在未通过外部传感器或人工确认瓶颈走廊物理净空恢复之前，严禁将该空间锁重新签发给其他移动本体。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part4-agent-decision/05-planning-methods.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">4.5 规划方法与选择依据</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part4-agent-decision/07-feedback-and-revision.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">4.7 执行反馈与计划修订</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s4-6-1" id="toc-s4-6-1">4.6.1
+局部可行的决定为何会造成全局冲突</a></li>
+<li><a href="#s4-6-2" id="toc-s4-6-2">4.6.2
+集中分配、端侧自主与协商的适用条件</a>
+<ul>
+<li><a href="#无死锁空间区间仲裁的两条充分条件"
+id="toc-无死锁空间区间仲裁的两条充分条件">无死锁空间区间仲裁的两条充分条件</a></li>
+</ul></li>
+<li><a href="#s4-6-3" id="toc-s4-6-3">4.6.3
+资源冲突发生后，责任怎样重新分配</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

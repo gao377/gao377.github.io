@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="全站工程技术速查手册：汇总
+facrictl、xtask、iox2 与文档校验命令参数，列出 HTTP、Zenoh 与 iceoryx2
+核心接口、定长消息结构与状态码字典，并收录依赖许可边界、文档构建管线与
+28 页历史版本迁移索引。" />
+  <title>7.7
+命令、配置与接口速查 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html" aria-current="page">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 7 部分 · 工程指南与技术参考</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part7-engineering/01-quickstart.html">7.1 快速开始：完成第一次运行</a></li>
+        <li><a href="../part7-engineering/02-code-walkthrough.html">7.2 学习系统：跟着一个任务读源码</a></li>
+        <li><a href="../part7-engineering/03-reproduce-experiments.html">7.3 复现项目提供的示例与实验</a></li>
+        <li><a href="../part7-engineering/04-run-custom-tasks.html">7.4 使用系统：运行自己的任务</a></li>
+        <li><a href="../part7-engineering/05-extend-data-capabilities.html">7.5 接入自己的本体、能力与数据</a></li>
+        <li><a href="../part7-engineering/06-testing-and-troubleshooting.html">7.6 测试与故障排查</a></li>
+        <li><a href="../part7-engineering/07-command-api-reference.html" aria-current="page">7.7 命令、配置与接口速查</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+    <li><a href="../part7-engineering/07-command-api-reference.html" aria-current="page">7.7 命令、配置与接口速查</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 7 部分 · 工程指南与技术参考</div>
+        <h1 class="title">7.7 命令、配置与接口速查</h1>
+        <p class="subtitle">facrictl / xtask / iox2
+命令参数、HTTP/Zenoh/iceoryx2 消息状态字典、依赖许可与版本迁移索引</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s7-7-1">7.7.1 命令与配置索引</h2>
+<p>本章汇总 <code>风行·天枢 v4.0.0 Preview</code>
+的统一命令行接口、核心配置文件路径、跨进程通信端口与二进制消息字典以及历史版本迁移映射表。所有命令行工具均约定在<strong>仓库根目录</strong>下执行。</p>
+<h3
+id="一统一运维验证内省与文档构建-cli-速查表">一、统一运维、验证、内省与文档构建
+CLI 速查表</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>命令行入口与子命令</th>
+<th>关键参数、枚举值与默认端口</th>
+<th>执行语义与副作用边界</th>
+<th>标准返回结构或生成制品</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>./facrictl check</code></td>
+<td><code>--scene &lt;factory\|c919&gt;</code>、<code>--driver &lt;sim\|mockup\|modbus&gt;</code>、<code>--mock</code>、<code>--case &lt;ID&gt;</code>、<code>--json</code></td>
+<td><strong>纯只读零副作用启动前预检</strong>：核验核心 Rust
+可执行文件、场景清单、外置 <code>USD/ONNX</code> 资产及端口与
+<code>physical.lock</code> 空闲态</td>
+<td><code>{"ok": true, "command": "check", "failures": []}</code></td>
+</tr>
+<tr>
+<td><code>./facrictl plan</code></td>
+<td>参数同上；默认端口
+<code>:18640</code>（门户）、<code>:18641</code>（系统核）、<code>:18642</code>（设施）、<code>:18080</code>（推理）、<code>:17447</code>（<code>Zenoh</code>）</td>
+<td><strong>纯内存计算拓扑预览</strong>：不派生后台守护进程，输出为目标
+<code>case_id</code> 编译的进程组与端口映射</td>
+<td>进程组拓扑与环境配置 JSON</td>
+</tr>
+<tr>
+<td><code>./facrictl start</code></td>
+<td><code>--scene</code>、<code>--mock</code>、<code>--driver</code>、<code>--case &lt;ID&gt;</code>、<code>--no-browser</code>
+/ <code>--open-browser</code>、<code>--json</code></td>
+<td>按波次在独立 POSIX
+进程组内拉起门户、系统核心、设施网关、<code>.mcap</code>
+录包器与本体监督集群（物理模式下独占 <code>physical.lock</code>）</td>
+<td><code>{"ok": true, "case_id": "...", "portal_url": "http://127.0.0.1:18640"}</code></td>
+</tr>
+<tr>
+<td><code>./facrictl status</code></td>
+<td><code>--case &lt;ID&gt;</code>、<code>--json</code></td>
+<td>只读探测指定案例名下已登记子进程的操作系统存活态与各 HTTP
+端点健康度</td>
+<td>各守护组件 PID 与健康摘要 JSON</td>
+</tr>
+<tr>
+<td><code>./facrictl stop</code> / <code>close</code></td>
+<td><code>--case &lt;ID&gt;</code>、<code>--json</code></td>
+<td><strong>运行方手动停机主权入口</strong>：按逆序波次向本案例专属进程组发信号并清理
+<code>/dev/shm</code> 下本案例共享内存段（不影响其他并行服务）</td>
+<td><code>{"ok": true, "live_processes": []}</code></td>
+</tr>
+<tr>
+<td><code>./facrictl ui</code></td>
+<td><code>--port 18640</code>、<code>--json</code></td>
+<td>打印或唤醒当前会话的 <code>Option W2</code> 协作态势门户与
+<code>/studio/</code> 只读波形台地址</td>
+<td>门户与工作台访问 URL</td>
+</tr>
+<tr>
+<td><code>./facrictl edge &lt;subcmd&gt;</code></td>
+<td><code>discover</code> |
+<code>build</code>（<code>--variant facri --soc orin --out-store artifacts/ota-store</code>）|
+<code>deploy</code>（<code>--url http://127.0.0.1:28761</code>）|
+<code>status</code> | <code>rollback</code></td>
+<td>边缘计算节点发现、委托 <code>xtask</code> 构建加密签名
+<code>.fep</code> 演化包、空闲态双槽分发激活及
+<code>Slot A / Slot B</code> 原子回滚</td>
+<td><code>.fep</code> 签名清单摘要或端侧双槽健康态 JSON</td>
+</tr>
+<tr>
+<td><code>cargo run --release --offline -p xtask -- verify</code></td>
+<td><code>--tier &lt;t0\|t1\|t2\|t3\|all&gt;</code>（默认
+<code>all</code>）、<code>--profile fast-test</code>、<code>--report-out &lt;PATH&gt;</code></td>
+<td>运行对称 V 模型
+<code>T0</code>（静态/文档/基线）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>T1</code>（单测/ABI）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>T2</code>（<code>8</code>
+组件）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>T3</code>（<code>5</code> 多进程集成）全套 <code>20</code>
+项门禁</td>
+<td>终端分级汇总与结构化验证报告 JSON</td>
+</tr>
+<tr>
+<td><code>cargo run --release --offline -p xtask -- audit-legacy-zero</code></td>
+<td><code>--json</code></td>
+<td>静态扫描全仓源码，断言退役混合架构目录、裸共享内存手写编解码与历史死引用
+<code>0</code> 残留</td>
+<td><code>files_scanned=... findings=0</code></td>
+</tr>
+<tr>
+<td><code>cargo run --release --offline -p xtask -- bundle-fep</code></td>
+<td><code>--output &lt;PATH&gt;</code>、<code>--target aarch64-unknown-linux-gnu.2.31</code>、<code>--ephemeral-key</code></td>
+<td>交叉编译边缘二进制、审计 ELF <code>GLIBC</code> 符号版本上界并封装
+<code>Ed25519</code> 数字签名 <code>.fep</code> 升级包</td>
+<td>不可变 <code>.fep</code> 归档包与 <code>SHA-256</code> 树</td>
+</tr>
+<tr>
+<td><code>cargo run --release --offline -p facri-iox2-cli --</code></td>
+<td><code>node list</code> |
+<code>service list [--filter &lt;S&gt;]</code> |
+<code>service details &lt;SERVICE&gt;</code>、<code>--json</code></td>
+<td>无锁只读内省宿主机活动 <code>iceoryx2</code>
+节点、零拷贝共享内存主题与发布/订阅端口 QoS 绑定状态</td>
+<td>共享内存实时拓扑表</td>
+</tr>
+<tr>
+<td><code>python3 tools/docs/build.py</code></td>
+<td><code>--output artifacts/site</code>、<code>--check-only</code>（配套
+<code>render_diagrams.py</code>、<code>generate_viz_catalog.py</code>、<code>build_viz.py</code>）</td>
+<td>执行零几何重叠断言、打包离线交互可视化引擎（<code>React Flow</code>
++ <code>Three.js</code> + <code>uPlot</code>）并构建 <code>51</code>
+页静态站与 <code>136</code> 个跳转桩</td>
+<td><code>artifacts/site/index.html</code> 等全套离线可浏览成品</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二核心配置文件与只读冻结基线路径速查">二、核心配置文件与只读冻结基线路径速查</h3>
+<ul>
+<li><strong>九类异构本体四层描述包</strong>：<code>configs/robots/&lt;model&gt;/{description,sim,sal-readonly}.yaml</code>（定义运动学动力学构型、传感器与部署收敛白名单）；</li>
+<li><strong>双验证场景权威空间与设备清单</strong>：<code>configs/scenes/manifests/{factory,c919}.json</code>（定义十六座车间工位、机坪/客舱双流形锚点、走廊互斥区间与地面保障设备拓扑）；</li>
+<li><strong>上肢携物姿态与冻结三轴腰部硬限位</strong>：<code>configs/manipulation/facri-chest-carry.json</code>、<code>resources/facri-upper-joint-limits.json</code>；</li>
+<li><strong>禁止篡改的只读运行与语音历史基线</strong>：<code>resources/factory-runtime-baseline.json</code>（由
+<code>tools/verification/check_factory_runtime_baseline.py</code>
+校验）、<code>resources/voice-input-baseline.json</code>；</li>
+<li><strong>工作站外置大体积资产挂载登记表</strong>：<code>resources/server-paths.json</code>（登记场景
+<code>USD</code>、<code>policy.onnx</code>
+与专用大容量数据盘路径）。</li>
+</ul>
+<h2 id="s7-7-2">7.7.2 接口、消息与状态索引</h2>
+<p>跨平面请求、实时控制与异源核验的端到端运行序列如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="arch-runtime-sequences" data-fig-uid="arch-runtime-sequences-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/arch-runtime-sequences.svg" alt="跨域控制与感知执行时序: W2 Portal -&amp;gt; SystemCore -&amp;gt; Zenoh -&amp;gt; TaskAgent -&amp;gt; BodyRT" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">跨域控制与感知执行时序: W2 Portal -&gt; SystemCore -&gt; Zenoh -&gt; TaskAgent -&gt; BodyRT</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块查阅源码路径与接口契约</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="arch-runtime-sequences-f0-drawer-seq_ui" class="diagram-drawer-panel" data-node-drawer="seq_ui" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">操作员与交互入口</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">时序角色 1 · 交互 · 异步请求 / SSE 推流</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「操作员与交互入口」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">发起人类意图并只读观测编排进度，不介入执行器控制步。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只读界面 + 受控语义输入</dd></div>
+      <div><dt>边界约束</dt><dd>发送 POST /api/say 或任务指令，订阅 SSE LiveHub 终态审计摘要</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-collab-gateway/src/main.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-runtime-sequences-f0-drawer-seq_sys" class="diagram-drawer-panel" data-node-drawer="seq_sys" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">系统智能体与规划核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">时序角色 2 · 系统编排 · 20 ms 排空消费</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「系统智能体与规划核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">统筹任务图编译、互斥锁申请、下发派单与最终物理证据归因。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-I 编排 + 谓词核验</dd></div>
+      <div><dt>边界约束</dt><dd>5D 编译 + 持股守恒 -&gt; 派发 Assignment -&gt; TeamVerifier GoalPredicate 核验</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-system-core/src/planners/workpiece.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-runtime-sequences-f0-drawer-seq_bus" class="diagram-drawer-panel" data-node-drawer="seq_bus" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">协同网格与设施通道</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">时序角色 3 · 总线与设施 · 互斥令牌 + WAL</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「协同网格与设施通道」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">协调多机公共通道通行权并完成工装物理状态推进。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>走廊互斥 + 离散设施网关</dd></div>
+      <div><dt>边界约束</dt><dd>授予/释放 ResourceToken；经 POST /commands WAL 驱动工装并返回 ready_to_pick</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-runtime/src/zenoh_mesh.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-runtime-sequences-f0-drawer-seq_p3" class="diagram-drawer-panel" data-node-drawer="seq_p3" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">task_agent (P3)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">时序角色 4 · 端侧代理 · 10 Hz 桥接</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「task_agent (P3)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">充当端侧边界桥接器，把强类型 Zenoh 任务转换为无锁共享内存命令。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>北向 Zenoh -&gt; 南向 SHM</dd></div>
+      <div><dt>边界约束</dt><dd>接收 ExecuteAssignment；写入 task_cmd_ring (64)；回收集齐 CapabilityResult</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-task-agent/src/main.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-runtime-sequences-f0-drawer-seq_p12" class="diagram-drawer-panel" data-node-drawer="seq_p12" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">perc &amp; plan (P1/P2)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">时序角色 5 · 定位规划 · 10 Hz ICP / 20 Hz IK</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「perc &amp; plan (P1/P2)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在独立进程内计算全局与局部轨迹，抖动不穿透 P0 伺服环。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>无锁状态槽生产</dd></div>
+      <div><dt>边界约束</dt><dd>VoxelICP 定位 -&gt; MPPI 或 49-Cand DLS IK -&gt; 写入带 epoch 的 motion_cmd/traj_slot</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-motion-plan/src/main.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/04-authority-and-handoff.html#s5-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-runtime-sequences-f0-drawer-seq_p0" class="diagram-drawer-panel" data-node-drawer="seq_p0" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">body_rt &amp; HAL (P0)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">时序角色 6 · 硬实时 · 200 Hz FIFO 回路</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「body_rt &amp; HAL (P0)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">执行确定性 5 ms 控制周期并将实际编码器回执与证据回报给上游。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 零分配实时回路</dd></div>
+      <div><dt>边界约束</dt><dd>采样 SalSample (1472 B) -&gt; 导纳/保护 -&gt; 下发 SalCommand (2052 B) 与 evidence_ring</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-body-rt/src/main.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-runtime-sequences", "title": "跨域控制与感知执行时序: W2 Portal -> SystemCore -> Zenoh -> TaskAgent -> BodyRT", "kicker": "ARCH 05 · END-TO-END RUNTIME SEQUENCE", "meta": "6 角色时序线 · 异步排空 · 200 Hz 物理闭环", "rankdir": "LR", "zones": [], "nodes": [{"id": "seq_ui", "title": "操作员与交互入口", "role_pill": "意图提交 / 态势只读", "layer": "时序角色 1 · 交互", "freq": "异步请求 / SSE 推流", "status": "I", "tone": "card", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "seq_sys", "title": "系统智能体与规划核", "role_pill": "任务图编译 / 独立核验", "layer": "时序角色 2 · 系统编排", "freq": "20 ms 排空消费", "status": "I", "tone": "terracotta", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "seq_bus", "title": "协同网格与设施通道", "role_pill": "代际派发 / 设施联锁", "layer": "时序角色 3 · 总线与设施", "freq": "互斥令牌 + WAL", "status": "I", "tone": "ochre", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "seq_p3", "title": "task_agent (P3)", "role_pill": "LocalTaskRuntime", "layer": "时序角色 4 · 端侧代理", "freq": "10 Hz 桥接", "status": "I", "tone": "card", "dashed": false, "zone": "", "flows": ["all", "command", "control", "verify"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "seq_p12", "title": "perc & plan (P1/P2)", "role_pill": "10 Hz / 20 Hz 协作", "layer": "时序角色 5 · 定位规划", "freq": "10 Hz ICP / 20 Hz IK", "status": "I", "tone": "slate", "dashed": false, "zone": "", "flows": ["all", "control"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": false}, {"id": "seq_p0", "title": "body_rt & HAL (P0)", "role_pill": "200 Hz iceoryx2", "layer": "时序角色 6 · 硬实时", "freq": "200 Hz FIFO 回路", "status": "I", "tone": "forest", "dashed": false, "zone": "", "flows": ["all", "control", "verify"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": false}], "edges": [{"source": "seq_ui", "target": "seq_sys", "label": "1. /api/say (Queue 32)", "flow": "command", "tone": "slate", "dashed": false, "both": false}, {"source": "seq_sys", "target": "seq_bus", "label": "2. 走廊令牌 + 工装 WAL", "flow": "command", "tone": "ochre", "dashed": false, "both": false}, {"source": "seq_bus", "target": "seq_sys", "label": "3. Token + ready_to_pick", "flow": "command", "tone": "ochre", "dashed": true, "both": false}, {"source": "seq_sys", "target": "seq_p3", "label": "4. Zenoh TaskAssignmentReq", "flow": "command", "tone": "ink", "dashed": false, "both": false}, {"source": "seq_p3", "target": "seq_p12", "label": "5. task_cmd_ring (64)", "flow": "control", "tone": "ink", "dashed": false, "both": false}, {"source": "seq_p12", "target": "seq_p0", "label": "6. motion_cmd & traj (epoch)", "flow": "control", "tone": "forest", "dashed": false, "both": false}, {"source": "seq_p0", "target": "seq_p3", "label": "7. evidence & receipt_ring", "flow": "verify", "tone": "forest", "dashed": true, "both": false}, {"source": "seq_p3", "target": "seq_sys", "label": "8. CapabilityResult (HalOrigin)", "flow": "verify", "tone": "ink", "dashed": true, "both": false}, {"source": "seq_sys", "target": "seq_bus", "label": "9. TeamVerifier 后释放令牌", "flow": "verify", "tone": "terracotta", "dashed": false, "both": false}, {"source": "seq_sys", "target": "seq_ui", "label": "10. SSE LiveHub 终态摘要", "flow": "verify", "tone": "slate", "dashed": true, "both": false}]}</script>
+</figure>
+<h3 id="一北向-http跨机-zenoh-与机内-iceoryx2-核心契约字典">一、北向
+HTTP、跨机 <code>Zenoh</code> 与机内 <code>iceoryx2</code>
+核心契约字典</h3>
+<p>北向 HTTP 端口、<code>Zenoh</code> 协同网格主题与本机
+<code>iceoryx2</code> 零拷贝共享内存槽位的总线映射关系如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-bus-port-shm-atlas" data-fig-uid="flow-bus-port-shm-atlas-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 7.7-1：第 7 部分工程速查总图——集中汇整宿主机 HTTP/WebSocket 服务端点、跨机 Zenoh 1.10.2 主题命名空间与单机内 iceoryx2 0.10.1 强类型共享内存服务。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-bus-port-shm-atlas-v0-drawer-ep_model" class="diagram-drawer-panel" data-node-drawer="ep_model" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">模型推理沙箱网关 (:18080)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Host Endpoint A · HTTP / SSE</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「模型推理沙箱网关 (:18080)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">统一认知模型接入端点。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>托管 ASR / VLM / LLM 多泳道配额池（主并发=2，全队列≤32）</dd></div>
+      <div><dt>边界约束</dt><dd>强制校验媒体 SHA-256 与 O_NOFOLLOW 沙箱路径</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/07-command-api-reference.html#s7-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-bus-port-shm-atlas-v0-drawer-ep_portal" class="diagram-drawer-panel" data-node-drawer="ep_portal" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">协作门户与只读 Studio (:18640)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Host Endpoint B · HTTP / WS</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「协作门户与只读 Studio (:18640)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">统一可视化与运维观测端点。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>提供三维态势门户、/studio/ 定制视口与只读 SSE 推流</dd></div>
+      <div><dt>边界约束</dt><dd>严格单向背压隔离，断开连接零控制环扰动</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/07-command-api-reference.html#s7-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-bus-port-shm-atlas-v0-drawer-ep_fac" class="diagram-drawer-panel" data-node-drawer="ep_fac" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">独立工装设施网关 (:18642+)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Host Endpoint C · Bearer + WAL</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「独立工装设施网关 (:18642+)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">产线与地勤设备安全事务边界。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>承载 13+1 标准工装事务动作与崩溃 UNKNOWN 恢复协议</dd></div>
+      <div><dt>边界约束</dt><dd>与机器人机内共享内存物理隔离，强制 ≥32 字符令牌鉴权</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/07-command-api-reference.html#s7-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-bus-port-shm-atlas-v0-drawer-bus_zenoh" class="diagram-drawer-panel" data-node-drawer="bus_zenoh" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Zenoh 1.10.2 跨节点协同网格</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Mesh Bus · L1/L3 · 强类型契约</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Zenoh 1.10.2 跨节点协同网格」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">系统核心与多机代理间的分布式神经网。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>承载任务契约派发、空间走廊互斥锁令牌与车队健康心跳</dd></div>
+      <div><dt>边界约束</dt><dd>按会话前缀硬隔离不同实验案例，杜绝跨会话串扰</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/07-command-api-reference.html#s7-7-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-bus-port-shm-atlas-v0-drawer-bus_iox2" class="diagram-drawer-panel" data-node-drawer="bus_iox2" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">iceoryx2 0.10.1 机内零拷贝总线</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Edge SHM · L0/L1 · 200 / 50 / 10 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「iceoryx2 0.10.1 机内零拷贝总线」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">单机硬实时多进程零拷贝脊柱。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>纯 Rust repr(C) 强类型共享内存发布订阅，零手写裸指针编解码</dd></div>
+      <div><dt>边界约束</dt><dd>facri-iox2-cli 支持在线无侵入探查频率、序列号与源时钟偏移</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/07-command-api-reference.html#s7-7-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-bus-port-shm-atlas", "kicker": "L0 ENGINEERING REFERENCE · PORTS, ZENOH KEYS & ICEORYX2 SHM ATLAS", "title": "全栈服务端口、跨机 Zenoh 键空间与机内 iceoryx2 零拷贝槽位速查总图", "meta": ":18080 推理沙箱 · :18640 协作门户 · :18642 设施事务 · iceoryx2 200 Hz", "rankdir": "LR", "nodes": [{"id": "ep_model", "title": "模型推理沙箱网关 (:18080)", "role_pill": "facri-model-gateway · 信号量限流", "layer": "Host Endpoint A", "freq": "HTTP / SSE", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "托管 ASR / VLM / LLM 多泳道配额池（主并发=2，全队列≤32）", "contracts": "强制校验媒体 SHA-256 与 O_NOFOLLOW 沙箱路径", "summary": "统一认知模型接入端点。", "target": "part7-engineering/07-command-api-reference.html#s7-7-2", "target_href": "../part7-engineering/07-command-api-reference.html#s7-7-2", "same_page": true}, {"id": "ep_portal", "title": "协作门户与只读 Studio (:18640)", "role_pill": "facri-collab-gateway + foxglove", "layer": "Host Endpoint B", "freq": "HTTP / WS", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "提供三维态势门户、/studio/ 定制视口与只读 SSE 推流", "contracts": "严格单向背压隔离，断开连接零控制环扰动", "summary": "统一可视化与运维观测端点。", "target": "part7-engineering/07-command-api-reference.html#s7-7-2", "target_href": "../part7-engineering/07-command-api-reference.html#s7-7-2", "same_page": true}, {"id": "ep_fac", "title": "独立工装设施网关 (:18642+)", "role_pill": "facri-facility-hal · AckJournal", "layer": "Host Endpoint C", "freq": "Bearer + WAL", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "承载 13+1 标准工装事务动作与崩溃 UNKNOWN 恢复协议", "contracts": "与机器人机内共享内存物理隔离，强制 ≥32 字符令牌鉴权", "summary": "产线与地勤设备安全事务边界。", "target": "part7-engineering/07-command-api-reference.html#s7-7-2", "target_href": "../part7-engineering/07-command-api-reference.html#s7-7-2", "same_page": true}, {"id": "bus_zenoh", "title": "Zenoh 1.10.2 跨节点协同网格", "role_pill": "facri/v4/<session>/<robot>/...", "layer": "Mesh Bus · L1/L3", "freq": "强类型契约", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "承载任务契约派发、空间走廊互斥锁令牌与车队健康心跳", "contracts": "按会话前缀硬隔离不同实验案例，杜绝跨会话串扰", "summary": "系统核心与多机代理间的分布式神经网。", "target": "part7-engineering/07-command-api-reference.html#s7-7-3", "target_href": "../part7-engineering/07-command-api-reference.html#s7-7-3", "same_page": true}, {"id": "bus_iox2", "title": "iceoryx2 0.10.1 机内零拷贝总线", "role_pill": "BodyState / ActuatorCmd / PointCloud", "layer": "Edge SHM · L0/L1", "freq": "200 / 50 / 10 Hz", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "纯 Rust repr(C) 强类型共享内存发布订阅，零手写裸指针编解码", "contracts": "facri-iox2-cli 支持在线无侵入探查频率、序列号与源时钟偏移", "summary": "单机硬实时多进程零拷贝脊柱。", "target": "part7-engineering/07-command-api-reference.html#s7-7-3", "target_href": "../part7-engineering/07-command-api-reference.html#s7-7-3", "same_page": true}], "edges": [{"source": "ep_model", "target": "bus_zenoh", "label": "结构化意图输入 SystemCore", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "bus_zenoh", "target": "ep_portal", "label": "只读态势与 MCAP 桥接", "tone": "slate", "flow": "all", "dashed": true, "both": false}, {"source": "bus_zenoh", "target": "ep_fac", "label": "独立工装幂等键调用", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}, {"source": "bus_zenoh", "target": "bus_iox2", "label": "facri-task-agent 桥接门禁", "tone": "forest", "flow": "all", "dashed": false, "both": true}]}</script>
+</figure>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>接口端点或二进制消息结构</th>
+<th>承载总线、默认端口与流向（生产方
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+消费方）</th>
+<th>关键载荷字段与国际单位制（SI）量纲</th>
+<th>核心状态码枚举与安全不变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/interaction/text</code></td>
+<td>HTTP <code>:18640</code> 反代
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>:18641</code> <code>SystemCoreApi</code></td>
+<td><code>{"text": "1..4000 chars"}</code>；响应
+<code>trace_id</code>、<code>intent</code>、<code>reply</code>、<code>planner_invoked</code></td>
+<td><strong>零副作用分流不变量</strong>：凡属
+<code>Chat / StatusQuery</code> 恒满足
+<code>planner_invoked == false</code>；槽位欠定挂起于
+<code>PendingPlanDraft</code></td>
+</tr>
+<tr>
+<td><code>POST /api/missions/{plan,start}</code></td>
+<td>HTTP <code>:18640</code> 反代
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>:18641</code> <code>TeamRuntime</code></td>
+<td><code>scene_id</code>（<code>factory\|c919</code>）、<code>skill_id</code>（领域模板或
+<code>dynamic-capability</code>）、<code>robots</code>、<code>goals</code></td>
+<td><code>plan</code> 纯只读干跑；二者均须通过
+<code>TeamPlan::validate_and_sort</code>
+无环与持物守恒核验；<code>start</code> 签发
+<code>mission_id = m_&lt;run_id&gt;</code></td>
+</tr>
+<tr>
+<td><code>POST /api/missions/{id}/robots/{rid}/{pause,resume,cancel}</code></td>
+<td>HTTP <code>:18640</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>:18641</code> <code>TeamRuntime</code></td>
+<td>URL 路径绑定任务标识与目标单机 <code>robot_id</code></td>
+<td><strong>单机爆炸半径封闭</strong>：递增目标机 <code>epoch</code>
+并仅作用于该机未完成节点，<code>session_stopped</code> 恒为
+<code>false</code>，持久保留未核销 <code>holding_context_ref</code></td>
+</tr>
+<tr>
+<td><code>POST /command</code>、<code>GET /receipt/{id}</code>、<code>GET /state</code></td>
+<td>HTTP <code>:18641</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>:18642</code> <code>FacilityHAL</code>（物理隔离进程）</td>
+<td><code>request_id</code>、<code>station_id</code>、<code>operation</code>（<code>13</code>
+项标准操作 + <code>stop</code>）、<code>object_id</code>（含批次后缀
+<code>.g&lt;N&gt;</code>）</td>
+<td>活跃态：<code>QUEUED / ARMED / PRESS_LATCHED / RUNNING</code>；终态：<code>SUCCEEDED / FAILED / CANCELED / UNKNOWN</code>（挂载
+<code>AckJournal</code> 预写账本按 <code>request_id</code> 幂等）</td>
+</tr>
+<tr>
+<td><code>TaskAssignmentReq</code> / <code>TaskReceiptResp</code></td>
+<td><code>Zenoh</code>（默认
+<code>:17447</code>）<code>facri/fleet/&lt;case_ns&gt;/{assign,receipt}/&lt;rid&gt;</code></td>
+<td><code>run_id</code>、<code>node_id</code>、<code>step_id</code>、<code>request_id</code>、<code>capability_id</code>（<code>14</code>
+项规范能力）、单调 <code>epoch</code></td>
+<td>端侧强制校验 <code>(run_id, request_id, epoch)</code>
+代际围栏与环形幂等表；拒绝与中止均回传结构化原因码</td>
+</tr>
+<tr>
+<td><code>WorldContactSupportMsg</code></td>
+<td><code>facri/&lt;case_ns&gt;/world/contact_support</code>（环境接触传感
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>TeamVerifier</code>）</td>
+<td><code>node_id</code>、<code>station_id</code>、<code>object_id</code>、<code>support_confirmed: bool</code>、<code>sim_time_ns</code></td>
+<td><code>TeamVerifier</code> 核销 <code>released</code>
+持物责任的<strong>正交物理证据</strong>（缺失必报
+<code>RELEASE_SUPPORT_UNVERIFIED</code> 否决）</td>
+</tr>
+<tr>
+<td><code>BodyStateSample</code>（<code>#[repr(C)]</code> 定长）</td>
+<td><code>iceoryx2</code> <code>/dev/shm</code>
+<code>body_state</code>（<code>SalClient / facri-hal-g1</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>body-rt / motion-plan / bag</code>）</td>
+<td><code>source_mono_ns</code>、<code>seq</code>、<code>epoch</code>、<code>q[MAX_DOFS]</code>（<code>rad</code>）、<code>dq</code>（<code>rad/s</code>）、<code>imu_quat</code>、<code>grasp_state_flags</code>、<code>holding_active</code>、<code>upper_inertia_snapshot_active</code></td>
+<td><code>200 Hz</code> 单写多读最新值覆盖；样本年龄
+<code>&gt; 40 ms</code> 或帧间隔 <code>&gt; 80 ms</code>
+撤销躯干静稳交权门禁</td>
+</tr>
+<tr>
+<td><code>ActuatorCommandSample</code>（<code>#[repr(C)]</code>
+定长）</td>
+<td><code>iceoryx2</code> <code>/dev/shm</code>
+<code>actuator_cmd</code>（<code>facri-body-rt</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>SalClient / facri-hal-g1</code>）</td>
+<td><code>active_dofs</code>、<code>q_ref</code>（<code>rad</code>）、<code>dq_ref</code>（<code>rad/s</code>）、<code>kp</code>、<code>kd</code>、<code>tau_ff</code>（<code>N·m</code>）、<code>base_twist</code>（<code>m/s, rad/s</code>）、<code>gripper_cmd</code>、<code>cmd_flags</code></td>
+<td>逐拍执行 <code>BodyGateway</code>
+全元素有限值断言（<code>is_finite</code>）；下肢 <code>0..12</code>
+轴保持策略直通，三轴腰部遵守 <code>facri-upper-joint-limits.json</code>
+硬限位</td>
+</tr>
+<tr>
+<td><code>SafetyFrameSample</code>（<strong><code>32 B</code>
+定长</strong>）&amp; <code>SafetyStatusSample</code></td>
+<td>旁路 UDP <code>:18749</code> &amp; <code>iceoryx2</code>
+<code>safety_frame</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>ProtectionRuntime</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>safety_status</code></td>
+<td><code>robot_slot: u16</code>、<code>mode: u8</code>、<code>clear_fault: u8</code>、<code>vx/vy/wz</code>（<code>f32</code>）、小端
+<code>crc32: u32</code></td>
+<td>按 <code>robot_slot</code> 单机隔离；<code>CRC32</code> 校验失败或
+<code>&gt; 250 ms</code> 心跳死区切入
+<code>SAFETY_STATE_FAIL_CLOSED_BRAKE</code>；清错复位要求实测静止
+<code>\|v\| &lt; 1e-3</code></td>
+</tr>
+<tr>
+<td><code>EvolutionCandidate</code></td>
+<td><code>:18641</code> <code>EvolutionManager</code> 离线演化台账</td>
+<td><code>candidate_id</code>、<code>target_skill_id</code>、<code>state</code>、<code>offline_report</code>（绑定
+<code>540</code> 项基线哈希）</td>
+<td>单向流转
+<code>Proposed -&gt; VerifiedOffline -&gt; Adopted \| RolledBack</code>；缺少锁定基线的全集回归报告不得晋升
+<code>Adopted</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s7-7-3">7.7.3 版本兼容与迁移索引</h2>
+<p>本节列出全栈第三方开源许可证隔离边界、交互静态手册构建管线，以及从早期研究原型与重构前
+<code>28</code> 页旧版文档迁移至
+<strong><code>风行·天枢 v4.0.0 Preview</code></strong> 的对照关系：</p>
+<h3
+id="一开源依赖许可证隔离与外部只读资产边界">一、开源依赖许可证隔离与外部只读资产边界</h3>
+<ol type="1">
+<li><strong>纯 Rust 核心工作区（<code>Cargo.lock</code>
+离线可验证锁定）</strong>：核心通信与运行时依赖包括
+<code>iceoryx2 0.10.1</code>（<code>Apache-2.0 OR MIT</code>）、<code>zenoh 1.10.2</code>（<code>EPL-2.0 OR Apache-2.0</code>）、<code>dust_dds 0.16.0</code>（<code>Apache-2.0</code>）以及
+<code>tokio</code> / <code>axum</code> / <code>serde</code> /
+<code>clap</code> / <code>nalgebra</code> /
+<code>ed25519-dalek</code>（均采用 <code>MIT / Apache-2.0</code>
+宽松许可）；离线源码包完整性由
+<code>python3 scripts/verify_sources.py</code> 自动核验。</li>
+<li><strong>Web
+协作门户、内嵌工作台与手册交互可视化包</strong>：<code>apps/collaboration_platform/web/</code>（门户态势前端）、同源独立托管的
+<code>/studio/</code>（<code>Lichtblick Studio</code>，其
+<code>MPL-2.0</code>
+衍生许可边界按独立前端静态资源目录隔离，不静态或动态链接入任何 Rust
+二进制）以及离线自包含打包的文档可视化运行时（<code>React Flow v12</code>
+<code>MIT</code>、<code>@dagrejs/dagre</code>
+<code>MIT</code>、<code>Three.js</code>
+<code>MIT</code>、<code>uPlot</code> <code>MIT</code>，由
+<code>tools/docs/build_viz.py</code> 编译为本地 IIFE 静态包，无外部 CDN
+依赖）。</li>
+<li><strong>只读外部模型权重、场景与 <code>&gt;= 2026-11-20</code>
+实录媒体</strong>：<code>configs/robots/{m20,rp1}/MODEL_LICENSE.txt</code>
+独立声明对应三维模型许可；工作站 <code>ov_world</code> <code>USD</code>
+舞台资产、<code>policy.onnx</code> 权重以及全站 <code>17</code> 段
+<code>media-v4.0</code> 实录视频（<strong>限定为 <code>2026-11-20</code>
+及之后采集的实验源</strong>）均作为独立外部只读数据按
+<code>SHA-256</code> 摘要引用。</li>
+</ol>
+<h3
+id="二离线交互文档构建与门禁管线维护者速查">二、离线交互文档构建与门禁管线（维护者速查）</h3>
+<p>公开技术手册遵循单一事实源（Single Source of Truth）构建架构： -
+<strong>内容与清单源</strong>：<code>docs/handbook/</code>（<code>1</code>
+篇总览首页 <code>index.md</code> + <code>7</code> 个部分共
+<code>50</code> 篇二级专章，每章固定 <code>3</code> 个稳定三级锚点
+<code>{#s&lt;p&gt;-&lt;c&gt;-&lt;k&gt;}</code>，合计
+<strong><code>51</code> 页 / <code>150</code> 个三级锚点</strong>）配合
+<code>docs/manifests/{navigation.yaml,architecture-map.json,requirements-traceability.json,diagram-nodes.json,diagram-graphs.json,viz-catalog.json,media-manifest.json,redirects.json}</code>；
+- <strong>标准构建与自检管线</strong>：
+<code>bash   python3 tools/docs/render_diagrams.py       # 1) 生成 39 幅零几何重叠矢量图与节点图拓扑 JSON   python3 tools/docs/generate_viz_catalog.py  # 2) 生成并核验 45 项三维/时序/曲线/流向可视化规格库   python3 tools/docs/build_viz.py             # 3) 离线打包 React Flow + Dagre + Three.js + uPlot 交互引擎   python3 tools/docs/check_architecture.py    # 4) 核验 21-Crate 单向分层与图表源码锚点 100% 可达   python3 tools/docs/check_docs.py            # 5) 核验 51 页排版术语规范、前六部分理论边界与路径存在性   python3 tools/docs/build.py --output artifacts/site</code>
+向外部静态托管仓同步成品时，将发布脚本中的旧页面数断言（原
+<code>28</code> 页）更新为 <code>51</code> 页并保留全部 <code>136</code>
+个自动重定向桩检查即可上线。</p>
+<h3
+id="三历史原型退役清单与旧版-28-页公开文档迁移去向表">三、历史原型退役清单与旧版
+<code>28</code> 页公开文档迁移去向表</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>历史版本或旧版文档目录分类</th>
+<th>历史技术状态与退役/保留边界说明</th>
+<th>在 <code>v4.0.0 Preview</code>（<code>51</code>
+页新体系）中的承接位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>2026-10 ~ 2026-11</code> 早期单机接触专题与旧
+<code>G1 AMO</code> 标定</strong></td>
+<td><code>MuJoCo 4.0.1</code> <code>510/510</code>
+双层柔顺指垫与导纳标定、<code>configs/manipulation/calibration/g1_amo_*</code>
+仅作历史机理对照保留；<strong>旧机型资格不自动转移给新 <code>31</code>
+轴 <code>FACRI</code> 本体</strong></td>
+<td>物理接触机理归入 <a
+href="../part2-world-twin/04-digital-twin-modeling.html">2.4
+数字孪生建模</a>；外部效度与资格非传递性定界载入 <a
+href="../part6-verification/05-verification-tiers.html">6.5
+验证层级与结论适用范围</a></td>
+</tr>
+<tr>
+<td><strong><code>v2.0.8</code> 已退役的混合原型栈</strong></td>
+<td><code>C++20 4+1</code>
+节点、<code>ROS 2 Humble</code>、<code>SalWire v2</code>、<code>6</code>
+个 <code>IHalDriver</code> 动态库、<code>FastDDS Domain 126</code>
+及手写裸 <code>/dev/shm/embodied_*</code> 已清零退役（由
+<code>xtask audit-legacy-zero</code> 校验）</td>
+<td>升级为 <code>21</code> 个纯 Rust
+Crate、<code>facri-supervisor</code> 原生进程组、<code>iceoryx2</code>
+零拷贝总线、<code>Zenoh</code> 协同网格、<code>dust_dds 0.16.0</code> 与
+<code>:18642</code> 独立 <code>FacilityHAL</code>，映射总表见 <a
+href="../part7-engineering/02-code-walkthrough.html">7.2
+跟着一个任务读源码</a></td>
+</tr>
+<tr>
+<td><strong>旧版 <code>guides/*</code>（快速开始、实验复现、UI
+操作指南）</strong></td>
+<td>原操作与概念混杂；现将三态视口只读理论与工程 CLI 操作解耦</td>
+<td>操作归入第 <code>7</code> 部分 <a
+href="../part7-engineering/01-quickstart.html">7.1</a>、<a
+href="../part7-engineering/03-reproduce-experiments.html">7.3</a>、<a
+href="../part7-engineering/04-run-custom-tasks.html">7.4</a>；只读观察者理论与里程碑锁步归入
+<a href="../part2-world-twin/05-sim2real-online-mapping.html">2.5</a> 与
+<a
+href="../part5-execution/05-cross-entity-coordination.html">5.5</a></td>
+</tr>
+<tr>
+<td><strong>旧版
+<code>architecture/*</code>（四平面、时钟隔离、故障主权）</strong></td>
+<td>移除散落的源码结构体罗列，提炼为系统架构公理与时序围栏推导</td>
+<td>重构入第 <code>1</code> 部分 <a
+href="../part1-overview/02-roles-and-boundaries.html">1.2–1.6</a> 以及第
+<code>5</code> 部分 <a
+href="../part5-execution/01-execution-contracts.html">5.1–5.3</a>、<a
+href="../part5-execution/06-fault-isolation-recovery.html">5.6</a></td>
+</tr>
+<tr>
+<td><strong>旧版
+<code>subsystems/*</code>（各子系统实现说明）</strong></td>
+<td>按「物理理论公理（第一至六部分）」与「21-Crate
+源码落点（第七部分）」剥离重组</td>
+<td>理论模型分载于 <a
+href="../part2-world-twin/04-digital-twin-modeling.html">2.4</a>、第
+<code>3</code> 部分 <a
+href="../part3-embodiment/01-embodiment-representation.html">3.1–3.7</a>、第
+<code>4</code> 部分 <a
+href="../part4-agent-decision/01-agent-authority.html">4.1–4.7</a>、<a
+href="../part5-execution/04-authority-and-handoff.html">5.4–5.5</a>、<a
+href="../part6-verification/02-independent-verification.html">6.2 /
+6.7</a>；代码实现收口至 <a
+href="../part7-engineering/02-code-walkthrough.html">7.2</a> 与 <a
+href="../part7-engineering/05-extend-data-capabilities.html">7.5</a></td>
+</tr>
+<tr>
+<td><strong>旧版
+<code>algorithms/*</code>（步态滤波、深腔逆解、步态滞后前馈、视觉超分）</strong></td>
+<td>移除大段内联源码，补充动力学方程、消融曲线与三维交互实验台</td>
+<td>空间滤波与视觉检验入 <a
+href="../part2-world-twin/02-multisource-alignment.html">2.2–2.3</a>；闭链零空间逆解与抗奇异导纳入
+<a
+href="../part3-embodiment/03-physical-constraints.html">3.3</a>；携物平衡与
+<code>0.31 s</code> 步态滞后前馈入 <a
+href="../part5-execution/02-multiscale-closed-loop.html">5.2</a></td>
+</tr>
+<tr>
+<td><strong>旧版 <code>evidence/*</code> &amp;
+<code>engineering/*</code>（验证报告、已知边界、排障速查）</strong></td>
+<td>视频素材全部更新为 <code>&gt;= 2026-11-20</code> 实录源；保留全部
+<code>136</code> 条旧 URL
+自动重定向桩（<code>docs/manifests/redirects.json</code>）</td>
+<td>V 模型总览与预览版边界入 <a
+href="../part1-overview/07-vmodel-verification.html">1.7–1.8</a>；四元证据图与
+<code>17</code> 段媒体总索引入 <a
+href="../part6-verification/03-evidence-chain.html">6.3</a>、<a
+href="../part6-verification/05-verification-tiers.html">6.5</a>；测试排障与命令接口总表收口于
+<a
+href="../part7-engineering/06-testing-and-troubleshooting.html">7.6</a>
+与本章 <code>7.7</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>离线运行说明</strong>：全部 <code>136</code>
+条旧版页面路径均已在 <code>artifacts/site/</code>
+中生成离线兼容的自动跳转桩；在离线 <code>file://</code>
+或内网环境下，全站单视图架构图、<code>Three.js</code>
+三维动力学实验台、<code>uPlot</code> 消融曲线与 <code>17</code>
+段实录视频均可无外部依赖运行。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part7-engineering/06-testing-and-troubleshooting.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">7.6 测试与故障排查</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s7-7-1" id="toc-s7-7-1">7.7.1 命令与配置索引</a>
+<ul>
+<li><a href="#一统一运维验证内省与文档构建-cli-速查表"
+id="toc-一统一运维验证内省与文档构建-cli-速查表">一、统一运维、验证、内省与文档构建
+CLI 速查表</a></li>
+<li><a href="#二核心配置文件与只读冻结基线路径速查"
+id="toc-二核心配置文件与只读冻结基线路径速查">二、核心配置文件与只读冻结基线路径速查</a></li>
+</ul></li>
+<li><a href="#s7-7-2" id="toc-s7-7-2">7.7.2 接口、消息与状态索引</a>
+<ul>
+<li><a href="#一北向-http跨机-zenoh-与机内-iceoryx2-核心契约字典"
+id="toc-一北向-http跨机-zenoh-与机内-iceoryx2-核心契约字典">一、北向
+HTTP、跨机 <code>Zenoh</code> 与机内 <code>iceoryx2</code>
+核心契约字典</a></li>
+</ul></li>
+<li><a href="#s7-7-3" id="toc-s7-7-3">7.7.3 版本兼容与迁移索引</a>
+<ul>
+<li><a href="#一开源依赖许可证隔离与外部只读资产边界"
+id="toc-一开源依赖许可证隔离与外部只读资产边界">一、开源依赖许可证隔离与外部只读资产边界</a></li>
+<li><a href="#二离线交互文档构建与门禁管线维护者速查"
+id="toc-二离线交互文档构建与门禁管线维护者速查">二、离线交互文档构建与门禁管线（维护者速查）</a></li>
+<li><a href="#三历史原型退役清单与旧版-28-页公开文档迁移去向表"
+id="toc-三历史原型退役清单与旧版-28-页公开文档迁移去向表">三、历史原型退役清单与旧版
+<code>28</code> 页公开文档迁移去向表</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

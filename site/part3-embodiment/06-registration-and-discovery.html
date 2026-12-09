@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="严格区分分布式网络中的通信端点发现、在线收敛能力发布与任务级候选提供者评分筛选三个阶段，建立兼顾硬物理淘汰与多维软代价权衡的候选评价函数，并演示带淘汰理由的可解释候选集输出。" />
+  <title>3.6
+能力注册、发现与比较 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html" aria-current="page">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 3 部分 · 具身本体与能力建模</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part3-embodiment/01-embodiment-representation.html">3.1 本体表征：怎样描述一个具身行动主体</a></li>
+        <li><a href="../part3-embodiment/02-capability-contracts.html">3.2 能力契约：怎样把「能做什么」说清楚</a></li>
+        <li><a href="../part3-embodiment/03-physical-constraints.html">3.3 物理约束与交互条件</a></li>
+        <li><a href="../part3-embodiment/04-capability-convergence.html">3.4 从声明能力到当前可用能力</a></li>
+        <li><a href="../part3-embodiment/05-embodiment-adaptation.html">3.5 本体适配：能力如何绑定到实际执行</a></li>
+        <li><a href="../part3-embodiment/06-registration-and-discovery.html" aria-current="page">3.6 能力注册、发现与比较</a></li>
+        <li><a href="../part3-embodiment/07-onboarding-and-qualification.html">3.7 新本体接入与能力资格</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+    <li><a href="../part3-embodiment/06-registration-and-discovery.html" aria-current="page">3.6 能力注册、发现与比较</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 3 部分 · 具身本体与能力建模</div>
+        <h1 class="title">3.6 能力注册、发现与比较</h1>
+        <p class="subtitle">通信可达性发现、动态能力集合发布与多目标约束下的可解释候选评分排序理论</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s3-6-1">3.6.1 系统怎样知道现场有哪些可用的能力提供者</h2>
+<p>在同时运行四台双足人形机器人或九台跨构型机场地面保障装备的分布式现场，机器人并非固定在线的静态节点：它们会分批上电自检，在穿行金属机柜遮挡区时经历短暂无线抖动，在抱起工装后临时占用抓取槽位，也会在单个夹爪过温时在线收窄可用技能。系统智能体在指派每项物理工序前，不能依赖静态名册直接派单，而需要依次确认三个层次的问题：</p>
+<ol type="1">
+<li><strong>网络连通层：谁在当前会话里真实存活（Endpoint
+Liveness）？</strong>
+跨轮次实验遗留进程或已断连超时的失效节点须立即识别隔离，同时不能丢失断连节点手中尚未核销的在途持物记录。</li>
+<li><strong>物理就绪层：存活节点此刻具备哪些可用能力（Converged
+Capability Readiness）？</strong>
+进程网络可达并不等于物理可执行：刚启动守护进程但尚未通过 <code>31</code>
+轴零位签名校验的节点，网络连接虽正常，物理可用能力集仍须保持为空集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⌀</mi><annotation encoding="application/x-tex">\varnothing</annotation></semantics></math>
+。</li>
+<li><strong>任务匹配层：在物理可行的候选中，谁综合代价更低且不引发改派抖动（Explainable
+Optimal Selection）？</strong> 当两台异构机器人（例如近处
+<code>18 kg</code> 额定载荷双足人形与远处 <code>35 kg</code>
+额定载荷全向轮式双臂车）都能合法抓取一件 <code>10 kg</code>
+航材箱时，系统需要定量权衡空间距离、载荷安全裕度与任务队列繁忙度，并在得分接近时抑制频繁改派振荡。</li>
+</ol>
+<h2 id="s3-6-2">3.6.2 能力发布、查询与候选匹配</h2>
+<p>风行·天枢将多智能体能力发现与优选组织为<strong>「硬可行性布尔剪枝
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+五维连续效用排序
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+字典序确定性破平」</strong>四阶漏斗管线。从在线注册池到确定性指派的筛选结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-discovery-5d-funnel" data-fig-uid="flow-discovery-5d-funnel-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 3.6-1：严禁用高效率加分掩盖安全或包络越界；候选本体必须依次通过能力契约匹配、空间包络准入与健康裕度三道硬筛，再进入五维连续代价函数确定性择优。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-discovery-5d-funnel-v0-drawer-f_pool" class="diagram-drawer-panel" data-node-drawer="f_pool" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">在线活跃本体注册池</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 0 · Fleet Pool · 动态在线集</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「在线活跃本体注册池」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">包含人形双臂、轮式操作与地面特种车辆等异构代理。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>汇聚实时单调收敛后的有效能力集</dd></div>
+      <div><dt>边界约束</dt><dd>离线或看门狗超时节点自动剔除</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/06-registration-and-discovery.html#s3-6-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-discovery-5d-funnel-v0-drawer-f_hard1" class="diagram-drawer-panel" data-node-drawer="f_hard1" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">硬筛一：能力签名与负载阈值</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 1 · Signature · 布尔硬剪枝</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「硬筛一：能力签名与负载阈值」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">过滤构型能力不匹配的候选代理。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>校验原子能力完备性与额定载荷</dd></div>
+      <div><dt>边界约束</dt><dd>右夹爪限流或单臂构型在此步被精确筛除双臂任务</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/06-registration-and-discovery.html#s3-6-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-discovery-5d-funnel-v0-drawer-f_hard2" class="diagram-drawer-panel" data-node-drawer="f_hard2" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">硬筛二：空间流形与窄道包络</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 2 · Manifold · 布尔硬剪枝</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「硬筛二：空间流形与窄道包络」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">杜绝跨非连通流形或几何超宽误派发。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>校验高程流形可达性与通道几何净距</dd></div>
+      <div><dt>边界约束</dt><dd>地面宽体车被 100% 阻隔于客舱 0.25 m 窄通道任务之外</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/06-registration-and-discovery.html#s3-6-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-discovery-5d-funnel-v0-drawer-f_5d" class="diagram-drawer-panel" data-node-drawer="f_5d" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">五维连续代价函数评分核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 3 · 5D Cost · 凸组合排序</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「五维连续代价函数评分核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在全部合法可行候选中量化全局协同效率与稳定性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>J = Σ w_k · φ_k(robot, task) 归一化评估</dd></div>
+      <div><dt>边界约束</dt><dd>权重冻结可审计，禁止无界启发式随机抖动</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/06-registration-and-discovery.html#s3-6-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-discovery-5d-funnel-v0-drawer-f_win" class="diagram-drawer-panel" data-node-drawer="f_win" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">字典序确定性破平与租约预锁</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Stage 4 · Dispatch · 幂等指派</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「字典序确定性破平与租约预锁」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">输出唯一确定、可回放复现的任务承接代理。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>消除近似同分引发的周期性派单乒乓振荡</dd></div>
+      <div><dt>边界约束</dt><dd>指派同时预扣任务队列水位防止并发瞬时过载</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/06-registration-and-discovery.html#s3-6-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-discovery-5d-funnel", "kicker": "L2 CAPABILITY ROUTING · HARD ADMISSIBILITY & 5D COST FUNNEL", "title": "多异构代理三阶硬可行性剪枝漏斗与五维连续代价优选流程", "meta": "硬约束一票否决在先 · 五维软评分排序在后", "rankdir": "LR", "nodes": [{"id": "f_pool", "title": "在线活跃本体注册池", "role_pill": "9 异构代理实时心跳", "layer": "Stage 0 · Fleet Pool", "freq": "动态在线集", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "汇聚实时单调收敛后的有效能力集", "contracts": "离线或看门狗超时节点自动剔除", "summary": "包含人形双臂、轮式操作与地面特种车辆等异构代理。", "target": "part3-embodiment/06-registration-and-discovery.html#s3-6-1", "target_href": "../part3-embodiment/06-registration-and-discovery.html#s3-6-1", "same_page": true}, {"id": "f_hard1", "title": "硬筛一：能力签名与负载阈值", "role_pill": "C_eff ⊇ C_req ∧ m_max ≥ m_wp", "layer": "Stage 1 · Signature", "freq": "布尔硬剪枝", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "校验原子能力完备性与额定载荷", "contracts": "右夹爪限流或单臂构型在此步被精确筛除双臂任务", "summary": "过滤构型能力不匹配的候选代理。", "target": "part3-embodiment/06-registration-and-discovery.html#s3-6-1", "target_href": "../part3-embodiment/06-registration-and-discovery.html#s3-6-1", "same_page": true}, {"id": "f_hard2", "title": "硬筛二：空间流形与窄道包络", "role_pill": "连通分量一致 ∧ r_env < w_aisle", "layer": "Stage 2 · Manifold", "freq": "布尔硬剪枝", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "校验高程流形可达性与通道几何净距", "contracts": "地面宽体车被 100% 阻隔于客舱 0.25 m 窄通道任务之外", "summary": "杜绝跨非连通流形或几何超宽误派发。", "target": "part3-embodiment/06-registration-and-discovery.html#s3-6-2", "target_href": "../part3-embodiment/06-registration-and-discovery.html#s3-6-2", "same_page": true}, {"id": "f_5d", "title": "五维连续代价函数评分核", "role_pill": "距离 + 队列 + 能耗 + 裕度 + 亲和", "layer": "Stage 3 · 5D Cost", "freq": "凸组合排序", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "J = Σ w_k · φ_k(robot, task) 归一化评估", "contracts": "权重冻结可审计，禁止无界启发式随机抖动", "summary": "在全部合法可行候选中量化全局协同效率与稳定性。", "target": "part3-embodiment/06-registration-and-discovery.html#s3-6-2", "target_href": "../part3-embodiment/06-registration-and-discovery.html#s3-6-2", "same_page": true}, {"id": "f_win", "title": "字典序确定性破平与租约预锁", "role_pill": "同分按稳定 ID 唯一裁决", "layer": "Stage 4 · Dispatch", "freq": "幂等指派", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "消除近似同分引发的周期性派单乒乓振荡", "contracts": "指派同时预扣任务队列水位防止并发瞬时过载", "summary": "输出唯一确定、可回放复现的任务承接代理。", "target": "part3-embodiment/06-registration-and-discovery.html#s3-6-3", "target_href": "../part3-embodiment/06-registration-and-discovery.html#s3-6-3", "same_page": true}], "edges": [{"source": "f_pool", "target": "f_hard1", "label": "枚举在线代理", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "f_hard1", "target": "f_hard2", "label": "通过能力签名", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "f_hard2", "target": "f_5d", "label": "可行候选子集", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "f_5d", "target": "f_win", "label": "最低综合代价排序", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一会话隔离心跳注册与三道布尔硬可行性剪枝hard-admissibility-sieve">一、会话隔离心跳注册与三道布尔硬可行性剪枝（Hard
+Admissibility Sieve）</h3>
+<p>所有属于当前活跃案例会话
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mtext mathvariant="normal">case</mtext></msub><annotation encoding="application/x-tex">s_{\text{case}}</annotation></semantics></math>
+的端侧代理按固定节拍在分布式协同网格发布携带单调版本号的能力心跳包
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒜</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><mi mathvariant="script">ℳ</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>r</mi><mtext mathvariant="normal">env</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̂</mo></mover><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>q</mi><mtext mathvariant="normal">busy</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>τ</mi><mtext mathvariant="normal">prov</mtext></msub><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\mathcal{A}_r(t) = \langle \mathcal{C}_{\text{live}}(r, t),\, \mathcal{M}(r),\, r_{\text{env}}(r),\, m_{\text{eff}}(r, t),\, \hat{\mathbf{p}}_r(t),\, q_{\text{busy}}(r, t),\, \tau_{\text{prov}} \rangle</annotation></semantics></math>
+。当待指派工序
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+要求原子能力
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>c</mi><mo>*</mo></msup><annotation encoding="application/x-tex">c^*</annotation></semantics></math>
+、目标所属空间流形
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℳ</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\mathcal{M}_g</annotation></semantics></math>
+、途经最窄走廊半宽
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mtext mathvariant="normal">corridor</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w_{\text{corridor}}(g)</annotation></semantics></math>
+、目标工件质量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>g</mi></msub><annotation encoding="application/x-tex">m_g</annotation></semantics></math>
+及目标类别
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">cls</mtext><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{cls}(g)</annotation></semantics></math>
+时，候选池首先经过不可被高分抵消的三道布尔硬剪枝门：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℛ</mi><mtext mathvariant="normal">feas</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">{</mo><mspace width="0.167em"></mspace><mi>r</mi><mo>∈</mo><msub><mi mathvariant="script">ℛ</mi><mtext mathvariant="normal">alive</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mtext mathvariant="normal">case</mtext></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">|</mo><mspace width="0.278em"></mspace><munder><munder><mrow><msup><mi>c</mi><mo>*</mo></msup><mo>∈</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">硬门 1：实时收敛能力匹配</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mi mathvariant="script">ℳ</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="script">ℳ</mi><mi>g</mi></msub><mo>∧</mo><msub><mi>r</mi><mtext mathvariant="normal">env</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>δ</mi><mtext mathvariant="normal">safe</mtext></msub><mo>≤</mo><msub><mi>w</mi><mtext mathvariant="normal">corridor</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">硬门 2：拓扑流形连通与窄道几何包络</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><msub><mi>m</mi><mi>g</mi></msub><mo>∧</mo><mtext mathvariant="normal">cls</mtext><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mo>∉</mo><msub><mi mathvariant="script">𝒟</mi><mtext mathvariant="normal">forbid</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">硬门 3：有效载荷非负裕度与禁触白名单</mtext></munder><mspace width="0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{R}_{\text{feas}}(g) = \Big\{\, r \in \mathcal{R}_{\text{alive}}(s_{\text{case}}) \;\Big|\; \underbrace{c^* \in \mathcal{C}_{\text{live}}(r, t)}_{\text{硬门 1：实时收敛能力匹配}} \;\land\; \underbrace{\mathcal{M}(r) = \mathcal{M}_g \land r_{\text{env}}(r) + \delta_{\text{safe}} \le w_{\text{corridor}}(g)}_{\text{硬门 2：拓扑流形连通与窄道几何包络}} \;\land\; \underbrace{m_{\text{eff}}(r, t) \ge m_g \land \text{cls}(g) \notin \mathcal{D}_{\text{forbid}}(r)}_{\text{硬门 3：有效载荷非负裕度与禁触白名单}} \,\Big\}</annotation></semantics></math></p>
+<p>只要任一硬门为假，候选实例立即进入淘汰账本并记录具体违反子句；若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℛ</mi><mtext mathvariant="normal">feas</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>⌀</mi></mrow><annotation encoding="application/x-tex">\mathcal{R}_{\text{feas}}(g) = \varnothing</annotation></semantics></math>
+，规划器直接挂起或上报「当前无满足物理约束的在线提供者」，不退而向超载或跨流形机器强行派单。</p>
+<h3
+id="二五维有界连续评分函数与字典序确定性破平">二、五维有界连续评分函数与字典序确定性破平</h3>
+<p>对于通过全部三道硬门的合法候选子集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>∈</mo><msub><mi mathvariant="script">ℛ</mi><mtext mathvariant="normal">feas</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r \in \mathcal{R}_{\text{feas}}(g)</annotation></semantics></math>
+，路由器采用冻结权重的五维评价函数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(r, g)</annotation></semantics></math>
+综合评估能力完备基础分、流形亲和度、封顶载荷裕度激励、在途队列拥塞惩罚与空间行进距离代价：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>w</mi><mtext mathvariant="normal">cap</mtext></msub><mo>+</mo><msub><mi>w</mi><mtext mathvariant="normal">surf</mtext></msub><mo>+</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><msub><mi>β</mi><mi>m</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>m</mi><mi>g</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>S</mi><mrow><mi>m</mi><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo>−</mo><msub><mi>P</mi><mtext mathvariant="normal">busy</mtext></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mtext mathvariant="normal">busy</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><msub><mi>β</mi><mi>d</mi></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̂</mo></mover><mi>r</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">𝒑</mi><mi>g</mi></msub><msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">S(r, g) = w_{\text{cap}} + w_{\text{surf}} + \min\!\Big(\beta_m\big(m_{\text{eff}}(r) - m_g\big),\; S_{m,\max}\Big) - P_{\text{busy}}\big(q_{\text{busy}}(r)\big) - \beta_d\,\big\|\hat{\mathbf{p}}_r - \mathbf{p}_g\big\|_2</annotation></semantics></math></p>
+<p>各项系数的调度设计作用如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>五维评分分量</th>
+<th>数学项与典型冻结参数</th>
+<th>物理与调度设计意图</th>
+<th>缺失该项或参数失当的反例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 能力契约完备基数</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msub><mi>w</mi><mtext mathvariant="normal">cap</mtext></msub></mrow><annotation encoding="application/x-tex">+w_{\text{cap}}</annotation></semantics></math>（如
+<code>+100.0</code>）</td>
+<td>锚定可行候选基准正区间，便于审计总分构成</td>
+<td>负距离惩罚使远距合法候选总分跌成负数被误判异常</td>
+</tr>
+<tr>
+<td><strong>2. 同流形驻留亲和度</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msub><mi>w</mi><mtext mathvariant="normal">surf</mtext></msub></mrow><annotation encoding="application/x-tex">+w_{\text{surf}}</annotation></semantics></math>（如
+<code>+100.0</code>）</td>
+<td>优先复用已在当前作业子区/高程流形就位的代理</td>
+<td>跨区长距调度横穿主干走廊，加剧空间锁争用</td>
+</tr>
+<tr>
+<td><strong>3. 封顶载荷安全裕度奖励</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>β</mi><mi>m</mi></msub><mi mathvariant="normal">Δ</mi><mi>m</mi><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>S</mi><mrow><mi>m</mi><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">+\min(\beta_m \Delta m,\, S_{m,\max})</annotation></semantics></math>（如
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>m</mi></msub><mo>=</mo><mn>1.0</mn><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>S</mi><mrow><mi>m</mi><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><mo>=</mo><mn>25.0</mn></mrow><annotation encoding="application/x-tex">\beta_m = 1.0,\; S_{m,\max} = 25.0</annotation></semantics></math>）</td>
+<td>在安全范围内适度偏向载荷余量更充裕的机体；通过上限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>m</mi><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><annotation encoding="application/x-tex">S_{m,\max}</annotation></semantics></math>
+约束加分幅度</td>
+<td>若无封顶上限，远处 <code>1000 kg</code> 重载叉车会凭巨大
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">\Delta m</annotation></semantics></math>
+抢走近处双臂人形面前的轻小零件任务</td>
+</tr>
+<tr>
+<td><strong>4. 在途忙碌与锁排队惩罚</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>P</mi><mtext mathvariant="normal">busy</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-P_{\text{busy}}(r)</annotation></semantics></math>（空闲
+<code>0.0</code> ，正忙高惩罚）</td>
+<td>实现多机负载均衡，避免近距单机积压长队而旁侧空闲机闲置</td>
+<td>所有邻近任务集中派给离上料台最近的一号机，其余三机空转等待</td>
+</tr>
+<tr>
+<td><strong>5. 欧氏/流形行进距离代价</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>β</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">∥</mo><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̂</mo></mover><mi>r</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">𝒑</mi><mi>g</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">-\beta_d \|\hat{\mathbf{p}}_r - \mathbf{p}_g\|_2</annotation></semantics></math>（如
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>d</mi></msub><mo>=</mo><mn>2.0</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\beta_d = 2.0\text{ m}^{-1}</annotation></semantics></math>）</td>
+<td>缩短空驶路程、能耗与窄走廊占用时长</td>
+<td>舍近求远引发多机交叉对穿阻塞</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>确定性破平与防抖滞回（Deterministic
+Tie-Breaking）</strong>：当两台对称位置的空闲机器人得分差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="normal">Δ</mi><mi>S</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><msub><mi>ϵ</mi><mtext mathvariant="normal">tie</mtext></msub></mrow><annotation encoding="application/x-tex">|\Delta S| &lt; \epsilon_{\text{tie}}</annotation></semantics></math>
+时，按稳定实例标识字典序
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">EntityID</mtext><annotation encoding="application/x-tex">\text{EntityID}</annotation></semantics></math>
+唯一破平（对已在途锁定目标附加维持黏性偏置
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msub><mi>δ</mi><mtext mathvariant="normal">stick</mtext></msub></mrow><annotation encoding="application/x-tex">+\delta_{\text{stick}}</annotation></semantics></math>），使相同输入快照下的指派结果
+<code>100%</code>
+可确定性回放复现，抑制由毫米级定位噪声触发的周期性改派。</p>
+<h2 id="s3-6-3">3.6.3 为规划器提供一个可以解释的候选集合</h2>
+<p>每次能力匹配都会同步生成一份<strong>可解释候选审计单（Explainable
+Candidate Audit
+Sheet）</strong>，同时记录中选者的五维得分构成与落选者未通过的具体物理不等式。</p>
+<p>下面通过 C919
+机坪与客舱混合现场的两组对比任务（<strong>工况甲：<code>10.0 kg</code>
+航材箱抓取</strong>与<strong>工况乙：<code>22.0 kg</code>
+备件箱抓取</strong>，目标均位于机坪地面流形
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1.0</mn><mo>,</mo><mn>0.0</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">(1.0, 0.0)\text{ m}</annotation></semantics></math>
+处），展示五维漏斗的定量分流过程：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>候选在线实例与实时状态</th>
+<th>硬门 1–3 准入核查（工况甲 <code>10 kg</code> / 工况乙
+<code>22 kg</code>）</th>
+<th>工况甲（<code>10.0 kg</code>）五维得分明细</th>
+<th>工况乙（<code>22.0 kg</code>）五维得分明细</th>
+<th>跨工况可解释调度结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>R_Biped_01</code> 机坪双足人形</strong>（地面
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.0</mn><mo>,</mo><mn>0.0</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">(0.0, 0.0)\text{ m}</annotation></semantics></math>
+，双臂抓取，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mn>18.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\text{eff}} = 18.0\text{ kg}</annotation></semantics></math>
+，空闲）</td>
+<td>工况甲：<strong>通过</strong>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>m</mi><mo>=</mo><mi>+</mi><mn>8</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta m = +8\text{ kg}</annotation></semantics></math>）；工况乙：<strong>硬门
+3
+淘汰</strong>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>m</mi><mo>=</mo><mi>−</mi><mn>4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta m = -4\text{ kg} &lt; 0</annotation></semantics></math>）</td>
+<td><code>100 + 100 + min(8, 25) - 0 - 2×1.0</code> =
+<strong><code>206.0</code>（第 1 中选）</strong></td>
+<td><strong>硬淘汰</strong>（<code>PAYLOAD_MARGIN_NEGATIVE: -4.0 kg</code>）</td>
+<td><code>10 kg</code> 时凭 <code>1.0 m</code>
+近距优势优先于远处轮式车；增至 <code>22 kg</code>
+时由硬门禁直接拦截</td>
+</tr>
+<tr>
+<td><strong><code>R_Wheel_01</code> 全向轮式双臂车</strong>（地面
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>12.0</mn><mo>,</mo><mn>0.0</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">(12.0, 0.0)\text{ m}</annotation></semantics></math>
+，双臂抓取，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mn>35.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\text{eff}} = 35.0\text{ kg}</annotation></semantics></math>
+，空闲）</td>
+<td>工况甲：<strong>通过</strong>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>m</mi><mo>=</mo><mi>+</mi><mn>25</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta m = +25\text{ kg}</annotation></semantics></math>）；工况乙：<strong>通过</strong>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>m</mi><mo>=</mo><mi>+</mi><mn>13</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta m = +13\text{ kg}</annotation></semantics></math>）</td>
+<td><code>100 + 100 + min(25, 25) - 0 - 2×11.0</code> =
+<strong><code>203.0</code>（第 2 备选）</strong></td>
+<td><code>100 + 100 + min(13, 25) - 0 - 2×11.0</code> =
+<strong><code>191.0</code>（唯一中选）</strong></td>
+<td><code>10 kg</code> 时因 <code>11 m</code>
+空驶扣分居次席；<code>22 kg</code> 时成为全场唯一满足约束的执行者</td>
+</tr>
+<tr>
+<td><strong><code>R_Cabin_02</code> 客舱服务双足</strong>（客舱
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>3.47</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=3.47\text{ m}</annotation></semantics></math>
+，双臂抓取，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mn>3.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\text{eff}} = 3.0\text{ kg}</annotation></semantics></math>
+，空闲）</td>
+<td>两种工况均触发 <strong>硬门 2 与硬门 3 双重否决</strong></td>
+<td><strong>硬淘汰</strong>（流形不连通 <code>CABIN ≠ APRON</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+载荷超限 <code>-7.0 kg</code>）</td>
+<td><strong>硬淘汰</strong>（流形不连通
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+载荷超限 <code>-19.0 kg</code>）</td>
+<td>从拓扑与载荷两层阻断客舱轻载机型被误调往机坪重载任务</td>
+</tr>
+<tr>
+<td><strong><code>R_Shuttle_01</code> 机坪无人摆渡车</strong>（地面
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2.0</mn><mo>,</mo><mn>0.0</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">(2.0, 0.0)\text{ m}</annotation></semantics></math>
+，仅含地面导航，无机械臂）</td>
+<td>两种工况均触发 <strong>硬门 1 能力签名否决</strong></td>
+<td><strong>硬淘汰</strong>（<code>MISSING_CAPABILITY: bimanual_grasp ∉ C_live</code>）</td>
+<td><strong>硬淘汰</strong>（<code>MISSING_CAPABILITY: bimanual_grasp ∉ C_live</code>）</td>
+<td>虽距目标仅 <code>1.0 m</code>
+，因无抓取机构在第一级硬门即被淘汰</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>决策拐点的解析可解释性</strong>：观察工况甲中
+<code>R_Biped_01</code>（<code>206.0</code> 分）与
+<code>R_Wheel_01</code>（<code>203.0</code> 分）的 <code>3.0</code>
+分差距，当两者水平距离差超过
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msup><mi>d</mi><mo>*</mo></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>25.0</mn><mo>−</mo><mn>8.0</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2.0</mn><mo>=</mo><mn>8.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta d^* = (25.0 - 8.0) / 2.0 = 8.5\text{ m}</annotation></semantics></math>
+时，近处双足人形的距离优势便超过远处重载轮式车的裕度加分上限。每一处指派切换拐点均对应显式的物理量纲关系。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part3-embodiment/05-embodiment-adaptation.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">3.5 本体适配：能力如何绑定到实际执行</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part3-embodiment/07-onboarding-and-qualification.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">3.7 新本体接入与能力资格</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s3-6-1" id="toc-s3-6-1">3.6.1
+系统怎样知道现场有哪些可用的能力提供者</a></li>
+<li><a href="#s3-6-2" id="toc-s3-6-2">3.6.2 能力发布、查询与候选匹配</a>
+<ul>
+<li><a
+href="#一会话隔离心跳注册与三道布尔硬可行性剪枝hard-admissibility-sieve"
+id="toc-一会话隔离心跳注册与三道布尔硬可行性剪枝hard-admissibility-sieve">一、会话隔离心跳注册与三道布尔硬可行性剪枝（Hard
+Admissibility Sieve）</a></li>
+<li><a href="#二五维有界连续评分函数与字典序确定性破平"
+id="toc-二五维有界连续评分函数与字典序确定性破平">二、五维有界连续评分函数与字典序确定性破平</a></li>
+</ul></li>
+<li><a href="#s3-6-3" id="toc-s3-6-3">3.6.3
+为规划器提供一个可以解释的候选集合</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

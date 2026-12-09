@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="揭示同一物理目标在双足移动与腰臂运动下产生空间错位的几何与时间机理，推导动态关节外参链传递、曝光源时刻历史插值与
+1.3 Hz 步态横摆陷波滤波公式，并给出对齐前后误差压缩的定量评估。" />
+  <title>2.2
+多源感知与时空对齐 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html" aria-current="page">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 2 部分 · 世界感知与数字孪生</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part2-world-twin/01-world-representation.html">2.1 世界表征：系统需要知道什么</a></li>
+        <li><a href="../part2-world-twin/02-multisource-alignment.html" aria-current="page">2.2 多源感知与时空对齐</a></li>
+        <li><a href="../part2-world-twin/03-usable-world-state.html">2.3 从观测到可用的世界状态</a></li>
+        <li><a href="../part2-world-twin/04-digital-twin-modeling.html">2.4 数字孪生建模：形、物理与行为</a></li>
+        <li><a href="../part2-world-twin/05-sim2real-online-mapping.html">2.5 虚实映射与在线运行</a></li>
+        <li><a href="../part2-world-twin/06-rollout-replay-transfer.html">2.6 推演、回放与虚实迁移</a></li>
+        <li><a href="../part2-world-twin/07-state-credibility.html">2.7 世界状态的可信度与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+    <li><a href="../part2-world-twin/02-multisource-alignment.html" aria-current="page">2.2 多源感知与时空对齐</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 2 部分 · 世界感知与数字孪生</div>
+        <h1 class="title">2.2 多源感知与时空对齐</h1>
+        <p class="subtitle">动态运动学外参链传递、曝光时刻回溯补偿、双足步态横摆滤波与对齐残余不确定度分析</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s2-2-1">2.2.1 为什么同一对象会出现在不同的位置和时刻</h2>
+<p>在传统刚性轮式自动导引车（AGV）或固定底座机械臂系统中，激光雷达与相机固连在刚性车架或龙门架上，传感器相对于基座的刚体变换矩阵
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>B</mi><mo>←</mo><mi>S</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{T}_{B \leftarrow S}</annotation></semantics></math>
+一经离线标定即可视作时间不变量。但在 <code>31</code>
+自由度双足双臂人形机器人上，这一定常外参假设不再成立：头部深度相机与躯干三维激光雷达位于骨盆浮动基座上方，中间串联着实时参与全身动量平衡与深腔弯腰前探的<strong>腰部三自由度关节链</strong>（偏航
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><msup><mn>40</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\pm 40^\circ</annotation></semantics></math>
+、横滚
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><msup><mn>25</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\pm 25^\circ</annotation></semantics></math>
+、俯仰前倾最高
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msup><mn>30</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">+30^\circ</annotation></semantics></math>
+/ 后仰
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mn>10</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">-10^\circ</annotation></semantics></math>）；同时双足交替支撑迈步又在全身叠加了步频约
+<code>1.3 Hz</code> 的周期性横摆与俯仰振荡。</p>
+<p>如果不做动态运动学回溯与频域解耦，直接将异构传感器观测投向世界坐标系，静止在车间地面的同一座工位机柜会在感知层分裂成相差十余厘米的多个错位重影。造成多源时空错位的四项物理误差源定量拆解如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>物理错位机理</th>
+<th>误差主导航向与数学近似</th>
+<th>典型工况参数设定</th>
+<th>未补偿时的空间错位量级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 动态腰部三轴俯仰/横滚外参时变</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">extr</mtext></msub><mo>≈</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>L</mi><mtext mathvariant="normal">torso</mtext></msub><mo>+</mo><msub><mi>D</mi><mtext mathvariant="normal">target</mtext></msub><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Δ</mi><msub><mi>q</mi><mtext mathvariant="normal">pitch</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta \mathbf{p}_{\text{extr}} \approx (L_{\text{torso}} + D_{\text{target}})\sin(\Delta q_{\text{pitch}})</annotation></semantics></math></td>
+<td>腰俯仰前倾
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>18</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">18^\circ</annotation></semantics></math>
+，躯干臂长 <code>0.55 m</code> ，目标距 <code>2.4 m</code></td>
+<td><strong><code>170–750 mm</code>
+垂直/纵向倾角投影失真</strong>（墙面斜插入地面）</td>
+</tr>
+<tr>
+<td><strong>2. 慢速视觉推理与移动基座曝光时差</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">delay</mtext></msub><mo>=</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>B</mi></msub><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝝎</mi><mi>B</mi></msub><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>×</mo><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">rel</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta \mathbf{p}_{\text{delay}} = \mathbf{v}_B \Delta t_{\text{infer}} + (\boldsymbol{\omega}_B \Delta t_{\text{infer}}) \times \mathbf{p}_{\text{rel}}</annotation></semantics></math></td>
+<td>行进速度 <code>0.8 m/s</code> ，角速度 <code>0.5 rad/s</code>
+，推理延迟 <code>400 ms</code></td>
+<td><strong><code>320–560 mm</code>
+沿航向滞后拖影</strong>（易擦碰门框立柱）</td>
+</tr>
+<tr>
+<td><strong>3. 连续旋转/扫描激光帧内运动畸变</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">skew</mtext></msub><mo>≈</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mn>0</mn></mrow></msub><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mi>N</mi></mrow></msub></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>B</mi></msub><mo>+</mo><msub><mi mathvariant="bold-italic">𝝎</mi><mi>T</mi></msub><mo>×</mo><mi mathvariant="bold-italic">𝒓</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">\Delta \mathbf{p}_{\text{skew}} \approx \int_{t_{s,0}}^{t_{s,N}} (\mathbf{v}_B + \boldsymbol{\omega}_T \times \mathbf{r})\,\mathrm{d}\tau</annotation></semantics></math></td>
+<td>单帧扫描周期 <code>100 ms</code> ，腰与躯干耦合角速度
+<code>0.8 rad/s</code></td>
+<td><strong><code>40–120 mm</code>
+平面走廊扭曲与双层墙体伪影</strong></td>
+</tr>
+<tr>
+<td><strong>4. 双足 <code>1.3 Hz</code>
+交替迈步重心横摆混叠</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mtext mathvariant="normal">sway</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>A</mi><mi>y</mi></msub><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>g</mi></msub><mi>t</mi><mo>+</mo><msub><mi>ϕ</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y_{\text{sway}}(t) = A_y \sin(2\pi f_g t + \phi_0)</annotation></semantics></math></td>
+<td>标称步频
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>g</mi></msub><mo>≈</mo><mn>1.3</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> Hz</mtext></mrow></mrow><annotation encoding="application/x-tex">f_g \approx 1.3\text{ Hz}</annotation></semantics></math>
+，路线中心等效横摆均方根
+<code>8.545 mm</code>（躯干峰值摆幅数厘米）</td>
+<td><strong>路径跟踪控制器误把正常迈步当偏航，反向纠偏诱发蛇行摆动</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>下方三维物理实验台 <code>3D-02</code>
+支持调节腰部俯仰角（Pitch）与横滚角（Roll），对比源时刻动态外参回溯与静态刚体外参假设下的前方点云配准残差：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="3d" data-viz-id="bipedal-waist-extrinsic" data-fig-uid="bipedal-waist-extrinsic-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">三维交互实验台 3D-02：拖动腰部俯仰/横滚角并切换「源时刻动态外参」与「静态外参反例」，实时观测三维点云几何倾斜残差及 1.3 Hz 横摆中心线解耦包络。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "3d", "sceneId": "bipedal-waist-extrinsic", "kicker": "3D LAB 02 · DYNAMIC WAIST EXTRINSIC & GAIT SWAY", "title": "双足三轴腰部动态外参回溯 T_B←T(q_w) 与 1.3 Hz 步态双流解耦三维实验台"}</script>
+</figure>
+<h2 id="s2-2-2">2.2.2 坐标变换、时钟映射与观测关联</h2>
+<p>针对上述四项时空误差，系统从几何流形插值、频域双通道分离与协方差统计关联三个层面建立对齐管线：</p>
+<h3
+id="一锚定源曝光时刻-t_s-的李群测地插值与动态腰部正运动学链">一、锚定源曝光时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+的李群测地插值与动态腰部正运动学链</h3>
+<p>设传感器
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+在源采样时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+捕获局部三维观测点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mi>S</mi></msup><mi mathvariant="bold-italic">𝒑</mi></mrow><annotation encoding="application/x-tex">{}^{S}\mathbf{p}</annotation></semantics></math>
+。机载高频状态估计环在零拷贝环形缓冲区内维护过去
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">1.5\text{ s}</annotation></semantics></math>
+窗口内以 <code>200 Hz</code> 采样的骨盆位姿序列
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>W</mi><mo>←</mo><mi>B</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\mathbf{T}_{W \leftarrow B}(t_k)\}</annotation></semantics></math>
+与腰部三轴实测编码器序列
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\mathbf{q}_w(t_k)\}</annotation></semantics></math>
+。当慢速感知结果在滞后时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>r</mi></msub><mo>=</mo><msub><mi>t</mi><mi>s</mi></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">t_r = t_s + \Delta t</annotation></semantics></math>
+产出时，对齐算子不读取当前时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>r</mi></msub><annotation encoding="application/x-tex">t_r</annotation></semantics></math>
+的姿态，而是在环形缓冲区内定位包裹
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+的相邻采样拍
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>k</mi></msub><mo>≤</mo><msub><mi>t</mi><mi>s</mi></msub><mo>≤</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">t_k \le t_s \le t_{k+1}</annotation></semantics></math>
+，按归一化插值系数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>−</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\alpha = (t_s - t_k)/(t_{k+1} - t_k) \in [0, 1]</annotation></semantics></math>
+在特殊欧氏群
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SE</mtext><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{SE}(3)</annotation></semantics></math>
+上执行测地插值：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑹</mi><mrow><mi>W</mi><mo>←</mo><mi>B</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="bold-italic">𝑹</mi><mi>k</mi></msub><mo>⋅</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mi>α</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi mathvariant="bold-italic">𝑹</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi mathvariant="bold-italic">𝑹</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="bold-italic">𝒕</mi><mrow><mi>W</mi><mo>←</mo><mi>B</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><msub><mi mathvariant="bold-italic">𝒕</mi><mi>k</mi></msub><mo>+</mo><mi>α</mi><msub><mi mathvariant="bold-italic">𝒕</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{R}_{W \leftarrow B}(t_s) = \mathbf{R}_k \cdot \exp\!\Big(\alpha \log\big(\mathbf{R}_k^\top \mathbf{R}_{k+1}\big)\Big), \qquad \mathbf{t}_{W \leftarrow B}(t_s) = (1 - \alpha)\mathbf{t}_k + \alpha \mathbf{t}_{k+1}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>α</mi><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>B</mi><mo>←</mo><mi>T</mi></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">[</mo><msub><mover><mi mathvariant="bold-italic">𝝃</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">yaw</mtext></msub><mo stretchy="false" form="postfix">]</mo><mspace width="0.167em"></mspace><msub><mi>q</mi><mrow><mi>w</mi><mo>,</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">[</mo><msub><mover><mi mathvariant="bold-italic">𝝃</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">roll</mtext></msub><mo stretchy="false" form="postfix">]</mo><mspace width="0.167em"></mspace><msub><mi>q</mi><mrow><mi>w</mi><mo>,</mo><mn>2</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">[</mo><msub><mover><mi mathvariant="bold-italic">𝝃</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">pitch</mtext></msub><mo stretchy="false" form="postfix">]</mo><mspace width="0.167em"></mspace><msub><mi>q</mi><mrow><mi>w</mi><mo>,</mo><mn>3</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}_w(t_s) = (1 - \alpha)\mathbf{q}_w(t_k) + \alpha \mathbf{q}_w(t_{k+1}), \qquad \mathbf{T}_{B \leftarrow T}\!\left(\mathbf{q}_w(t_s)\right) = \exp([\hat{\boldsymbol{\xi}}_{\text{yaw}}]\,q_{w,1}) \exp([\hat{\boldsymbol{\xi}}_{\text{roll}}]\,q_{w,2}) \exp([\hat{\boldsymbol{\xi}}_{\text{pitch}}]\,q_{w,3})</annotation></semantics></math></p>
+<p>由此合成传感器在曝光瞬间的世界位姿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>W</mi><mo>←</mo><mi>S</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>W</mi><mo>←</mo><mi>B</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>B</mi><mo>←</mo><mi>T</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>T</mi><mo>←</mo><mi>S</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{T}_{W \leftarrow S}(t_s) = \mathbf{T}_{W \leftarrow B}(t_s)\,\mathbf{T}_{B \leftarrow T}(\mathbf{q}_w(t_s))\,\mathbf{T}_{T \leftarrow S}</annotation></semantics></math>
+。对于一帧含数万个子采样时间戳
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mtext mathvariant="normal">end</mtext></mrow></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">t_{s,i} \in [t_{s,0}, t_{s,\text{end}}]</annotation></semantics></math>
+的连续扫描激光点云，每个点先通过相对变换
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mtext mathvariant="normal">end</mtext></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>←</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>=</mo><msubsup><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>W</mi><mo>←</mo><mi>S</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mtext mathvariant="normal">end</mtext></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>W</mi><mo>←</mo><mi>S</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{T}_{S(t_{s,\text{end}}) \leftarrow S(t_{s,i})} = \mathbf{T}_{W \leftarrow S}^{-1}(t_{s,\text{end}})\,\mathbf{T}_{W \leftarrow S}(t_{s,i})</annotation></semantics></math>
+去畸变归算至帧尾瞬时，再参与紧耦合点面迭代最近点（Point-to-Plane
+ICP）地图配准：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-spatial-waist-icp" data-fig-uid="algo-spatial-waist-icp-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-spatial-waist-icp.svg" alt="动态腰部 FK 水平还原与 VoxelIcpLocalizer 10 Hz 定位流" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">动态腰部 FK 水平还原与 VoxelIcpLocalizer 10 Hz 定位流</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-spatial-waist-icp-f0-drawer-lidar_raw" class="diagram-drawer-panel" data-node-drawer="lidar_raw" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">SalLidarWire 原始点云</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Ingress · 传感输入 · 10 Hz 零拷贝</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「SalLidarWire 原始点云」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">获取未经任何坐标倾斜修正的雷达本体三维扫描帧。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>定长共享内存输入</dd></div>
+      <div><dt>边界约束</dt><dd>接收 96068 B SalLidarWire，核验 sim_time_ns 与 epoch 一致性</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-spatial-waist-icp-f0-drawer-imu_deskew" class="diagram-drawer-panel" data-node-drawer="imu_deskew" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ImuDeskewBuffer 去畸变</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Rust · 运动去畸变 · 按点时间戳插值</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ImuDeskewBuffer 去畸变」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把运动拖尾点云校正到统一参考帧时刻。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 环形时序插值缓冲</dd></div>
+      <div><dt>边界约束</dt><dd>依据 IMU 旋转积分消除单帧扫描周期内的机器人行进与转向畸变</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-spatial-waist-icp-f0-drawer-waist_fk" class="diagram-drawer-panel" data-node-drawer="waist_fk" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">compensate_waist_for_livox</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Python · 腰部补偿 · 10 Hz 齐次变换</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「compensate_waist_for_livox」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">解决双足操作弯腰 30° 时地面雷达点云上翘或下扎导致定位飞跳的根因。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-IV Python 领域几何算子</dd></div>
+      <div><dt>边界约束</dt><dd>读取腰部 pitch/roll 实测角正向运动学，将倾斜点云反旋至水平底座平面</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-spatial-waist-icp-f0-drawer-voxel_icp" class="diagram-drawer-panel" data-node-drawer="voxel_icp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">VoxelIcpLocalizer</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Rust · 点云匹配 · 10 Hz · Rust 核</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「VoxelIcpLocalizer」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">高速收敛输出全局 6-DOF 位姿并实时评估匹配置信度。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 原生 Rust 定位核</dd></div>
+      <div><dt>边界约束</dt><dd>在 0.20 m 体素栅格内执行点面 ICP，抗动态人员/工装局部遮挡</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-spatial-waist-icp-f0-drawer-pose_pod" class="diagram-drawer-panel" data-node-drawer="pose_pod" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">SpatialPosePod 输出</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 -&gt; P2/P3 · 状态槽 · 写入 spatial_pose.shm</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「SpatialPosePod 输出」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为下游规划与机身补偿提供高可信、低延迟的局部位姿与净空参照。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>SeqLock 无锁状态发布</dd></div>
+      <div><dt>边界约束</dt><dd>同时输出 tracking_score、周边最近障碍净距与 map_version 标识</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-spatial-waist-icp-f0-drawer-reloc_srv" class="diagram-drawer-panel" data-node-drawer="reloc_srv" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">地图版本隔离与重定位</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Spatial · 地图切换 · 作业面切换边沿</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「地图版本隔离与重定位」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保证跨高度或跨工区转移时检索与定位不会发生坐标错配。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>多地图版本隔离键</dd></div>
+      <div><dt>边界约束</dt><dd>严格区分 map_apron、map_cabin 与产线地图版本，重定位时清除旧地图先验</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-nav-relay-pipeline">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-spatial-waist-icp", "title": "动态腰部 FK 水平还原与 VoxelIcpLocalizer 10 Hz 定位流", "kicker": "L4 ALGO 02A · WAIST-COMPENSATED LIDAR & VOXEL ICP", "meta": "compensate_waist_for_livox · 0.20 m 体素 · <=2 ms TF", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "INGRESS & DESKEW", "title": "零拷贝扫描接入与运动去畸变", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "WAIST FK LEVELING & VOXEL ICP", "title": "弯腰俯仰角反旋与点面体素配准", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "POSE POD & MAP ISOLATION", "title": "定位输出与多高度地图隔离", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "lidar_raw", "title": "SalLidarWire 原始点云", "role_pill": "6000 点 · <=500 ms 龄", "layer": "P1 Ingress · 传感输入", "freq": "10 Hz 零拷贝", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "deskew"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": true}, {"id": "imu_deskew", "title": "ImuDeskewBuffer 去畸变", "role_pill": "<=2 ms IMU/TF 插值", "layer": "P1 Rust · 运动去畸变", "freq": "按点时间戳插值", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "deskew"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": true}, {"id": "waist_fk", "title": "compensate_waist_for_livox", "role_pill": "弯腰齐次水平还原", "layer": "P1 Python · 腰部补偿", "freq": "10 Hz 齐次变换", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "deskew", "icp"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": true}, {"id": "voxel_icp", "title": "VoxelIcpLocalizer", "role_pill": "0.20 m 体素配准", "layer": "P1 Rust · 点云匹配", "freq": "10 Hz · Rust 核", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "icp"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": true}, {"id": "pose_pod", "title": "SpatialPosePod 输出", "role_pill": "tracking 0..100 + 净距", "layer": "P1 -> P2/P3 · 状态槽", "freq": "写入 spatial_pose.shm", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "icp"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-2", "same_page": false}, {"id": "reloc_srv", "title": "地图版本隔离与重定位", "role_pill": "apron != cabin 隔离", "layer": "P1 Spatial · 地图切换", "freq": "作业面切换边沿", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "icp"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": false}], "edges": [{"source": "lidar_raw", "target": "imu_deskew", "label": "<=500ms", "flow": "deskew", "tone": "slate", "dashed": false, "both": false}, {"source": "imu_deskew", "target": "waist_fk", "label": "去畸变", "flow": "deskew", "tone": "ochre", "dashed": false, "both": false}, {"source": "waist_fk", "target": "voxel_icp", "label": "水平点云", "flow": "icp", "tone": "forest", "dashed": false, "both": false}, {"source": "voxel_icp", "target": "pose_pod", "label": "0.20m ICP", "flow": "icp", "tone": "forest", "dashed": false, "both": false}, {"source": "pose_pod", "target": "reloc_srv", "label": "地图版本", "flow": "icp", "tone": "terracotta", "dashed": true, "both": false}]}</script>
+</figure>
+<h3
+id="二航向引导中心线与防撞真实外包络的频域双流解耦">二、航向引导中心线与防撞真实外包络的频域双流解耦</h3>
+<p>对于双足行走固有的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>g</mi></msub><mo>≈</mo><mn>1.3</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> Hz</mtext></mrow></mrow><annotation encoding="application/x-tex">f_g \approx 1.3\text{ Hz}</annotation></semantics></math>
+周期性重心横摆，路径跟踪控制器与碰撞安全守卫对同一身体位姿有着不同的几何需求：若用强低通滤波把身体位姿平滑掉，防撞模块会低估躯干向两侧摆出的瞬时极值而擦碰机柜立柱；若不经滤波直接输入导航控制器，底盘角速度指令便会同频振荡。</p>
+<p>为此，空间感知层将实时位姿解耦为两条并行通道：<strong>步态陷波航向引导流
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">guide</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{p}_{\text{guide}}(t)</annotation></semantics></math></strong>
+与<strong>未削峰防撞包络流
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">collision</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{B}_{\text{collision}}(t)</annotation></semantics></math></strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mtext mathvariant="normal">notch</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>ω</mi><mi>g</mi><mn>2</mn></msubsup></mrow><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>ω</mi><mi>g</mi></msub><mi>/</mi><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>s</mi><mo>+</mo><msubsup><mi>ω</mi><mi>g</mi><mn>2</mn></msubsup></mrow></mfrac><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>ω</mi><mi>g</mi></msub><mo>=</mo><mn>2</mn><mi>π</mi><mo>⋅</mo><mn>1.3</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">guide</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">notch</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">raw</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mo>→</mo><mtext mathvariant="normal">供全局/局部航向跟踪</mtext></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">collision</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="bold-italic">𝑻</mi><mtext mathvariant="normal">raw</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>⊕</mo><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">caps</mtext></msub><mo>→</mo><mtext mathvariant="normal">供实时净空防撞检测</mtext></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">H_{\text{notch}}(s) = \frac{s^2 + \omega_g^2}{s^2 + (\omega_g / Q)\,s + \omega_g^2} \quad (\omega_g = 2\pi \cdot 1.3\text{ rad/s}), \qquad \begin{cases} \mathbf{p}_{\text{guide}}(t) = \mathcal{F}_{\text{notch}}\!\left[\mathbf{p}_{\text{raw}}(t)\right] \longrightarrow \text{供全局/局部航向跟踪} \\ \mathcal{B}_{\text{collision}}(t) = \mathbf{T}_{\text{raw}}(t) \oplus \mathcal{B}_{\text{caps}} \longrightarrow \text{供实时净空防撞检测} \end{cases}</annotation></semantics></math></p>
+<p>下方定量实测曲线 <code>C-02</code> 与 <code>2026-11-24</code>
+实录视口 <code>MED-SPATIAL-01</code> 记录了双流解耦将路线中心横摆抖动由
+<code>8.545 mm</code> 压降至 <code>0.234 mm</code> 的响应过程：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="chart" data-viz-id="chart-gait-sway-notch" data-fig-uid="chart-gait-sway-notch-v1">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">定量曲线 C-02：步态相位陷波将导航航向参考的等效横摆抖动压缩 97.3%（8.545 mm → 0.234 mm），同时向碰撞检测保留完整外包络。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "chart", "id": "chart-gait-sway-notch", "kicker": "QUANTITATIVE CURVE 02 · 1.3 HZ BIPEDAL SWAY NOTCH DECOUPLING", "title": "双足 1.3 Hz 步态周期性横摆原始轨迹 (8.545 mm) 与相位解耦航向中心线 (0.234 mm)", "xLabel": "行走时间", "xUnit": "s", "yLabel": "横向航向偏移", "yUnit": "mm", "xValues": [0.0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.48, 0.56, 0.64, 0.72, 0.8, 0.88, 0.96, 1.04, 1.12, 1.2, 1.28, 1.36, 1.44, 1.52, 1.6, 1.68, 1.76, 1.84, 1.92, 2.0, 2.08, 2.16, 2.24, 2.32, 2.4, 2.48, 2.56, 2.64, 2.72, 2.8, 2.88, 2.96, 3.04, 3.12, 3.2, 3.28, 3.36, 3.44, 3.52, 3.6, 3.68, 3.76, 3.84, 3.92, 4.0], "series": [{"label": "原始躯干横摆观测 (RMS 8.545 mm)", "tone": "ochre", "dashed": true, "values": [0.4, 5.534, 8.423, 7.861, 4.055, -1.448, -6.395, -8.748, -7.528, -3.216, 2.435, 7.116, 8.907, 7.067, 2.338, -3.353, -7.685, -8.889, -6.472, -1.423, 4.198, 8.098, 8.691, 5.744, 0.472, -4.968, -8.355, -8.317, -4.887, 0.513, 5.665, 8.464, 7.778, 3.914, -1.524, -6.291, -8.436, -7.094, -2.841, 2.55, 6.848, 8.285, 6.285, 1.694, -3.575, -7.333, -8.027, -5.379, -0.5, 4.579, 7.742]}, {"label": "步态解耦平滑航向中心线 (0.234 mm)", "tone": "forest", "width": 2.5, "values": [0.091, 0.203, 0.232, 0.165, 0.03, -0.117, -0.216, -0.226, -0.143, -0.0, 0.142, 0.226, 0.217, 0.118, -0.029, -0.164, -0.232, -0.204, -0.092, 0.058, 0.184, 0.234, 0.188, 0.064, -0.086, -0.2, -0.233, -0.169, -0.036, 0.112, 0.214, 0.227, 0.147, 0.006, -0.137, -0.224, -0.219, -0.123, 0.023, 0.16, 0.231, 0.207, 0.097, -0.052, -0.18, -0.234, -0.191, -0.07, 0.08, 0.197, 0.233]}], "thresholds": [{"value": 0.5, "label": "终端精停航向稳定带 (±0.5 mm)", "tone": "slate"}]}</script>
+</figure>
+<figure class="doc-video" data-media-id="MED-SPATIAL-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-SPATIAL-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-bipedal-sway-notch-filter-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>双足 1.3 Hz 步态横摆滤波与引导避障双流解耦（2026-11-24 · 1x · 15.0
+s · FACTORY-20261124T135216-a706 · SHA256:b8bd2fd13c）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<h3
+id="三传递外参雅可比的不确定度合成与马氏距离关联门">三、传递外参雅可比的不确定度合成与马氏距离关联门</h3>
+<p>对齐后的世界坐标点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒛</mi><mi>W</mi></msub><mo>=</mo><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>W</mi><mo>←</mo><mi>S</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝒛</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{z}_W = \mathbf{T}_{W \leftarrow S}(t_s)\,\mathbf{z}_S</annotation></semantics></math>
+仍带有残余不确定度，其协方差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold">𝚺</mi><mi>W</mi></msub><annotation encoding="application/x-tex">\mathbf{\Sigma}_{W}</annotation></semantics></math>
+由传感器测量噪声
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold">𝚺</mi><mi>S</mi></msub><annotation encoding="application/x-tex">\mathbf{\Sigma}_S</annotation></semantics></math>
+、腰部编码器角度误差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold">𝚺</mi><msub><mi>q</mi><mi>w</mi></msub></msub><annotation encoding="application/x-tex">\mathbf{\Sigma}_{q_w}</annotation></semantics></math>
+与基座定位协方差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold">𝚺</mi><mi>B</mi></msub><annotation encoding="application/x-tex">\mathbf{\Sigma}_B</annotation></semantics></math>
+经一阶雅可比线性传播合成：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">𝚺</mi><mi>W</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="bold-italic">𝑹</mi><mrow><mi>W</mi><mo>←</mo><mi>S</mi></mrow></msub><msub><mi mathvariant="bold">𝚺</mi><mi>S</mi></msub><msubsup><mi mathvariant="bold-italic">𝑹</mi><mrow><mi>W</mi><mo>←</mo><mi>S</mi></mrow><mi>⊤</mi></msubsup><mo>+</mo><msub><mi mathvariant="bold-italic">𝑱</mi><msub><mi>q</mi><mi>w</mi></msub></msub><msub><mi mathvariant="bold">𝚺</mi><msub><mi>q</mi><mi>w</mi></msub></msub><msubsup><mi mathvariant="bold-italic">𝑱</mi><msub><mi>q</mi><mi>w</mi></msub><mi>⊤</mi></msubsup><mo>+</mo><msub><mi mathvariant="bold-italic">𝑱</mi><mi>B</mi></msub><msub><mi mathvariant="bold">𝚺</mi><mi>B</mi></msub><msubsup><mi mathvariant="bold-italic">𝑱</mi><mi>B</mi><mi>⊤</mi></msubsup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̇</mo></mover><mi>W</mi></msub><msub><mi>σ</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̇</mo></mover><mi>W</mi></msub><msub><mi>σ</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{\Sigma}_{W}(t_s) = \mathbf{R}_{W \leftarrow S}\mathbf{\Sigma}_S \mathbf{R}_{W \leftarrow S}^\top + \mathbf{J}_{q_w}\mathbf{\Sigma}_{q_w}\mathbf{J}_{q_w}^\top + \mathbf{J}_{B}\mathbf{\Sigma}_{B}\mathbf{J}_{B}^\top + (\dot{\mathbf{p}}_W \sigma_{\Delta t})(\dot{\mathbf{p}}_W \sigma_{\Delta t})^\top</annotation></semantics></math></p>
+<p>多源观测与已有世界实体
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><annotation encoding="application/x-tex">\hat{\mathbf{p}}_j</annotation></semantics></math>
+执行数据关联时，统一检验马氏距离平方
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mi>M</mi><mn>2</mn></msubsup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒛</mi><mi>W</mi></msub><mo>−</mo><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold">𝚺</mi><mi>W</mi></msub><mo>+</mo><msub><mi mathvariant="bold">𝚺</mi><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒛</mi><mi>W</mi></msub><mo>−</mo><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msubsup><mi>χ</mi><mrow><mn>3</mn><mo>,</mo><mn>0.99</mn></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">d_M^2 = (\mathbf{z}_W - \hat{\mathbf{p}}_j)^\top (\mathbf{\Sigma}_W + \mathbf{\Sigma}_j)^{-1}(\mathbf{z}_W - \hat{\mathbf{p}}_j) \le \chi^2_{3, 0.99}</annotation></semantics></math>
+，剔除远距金属镜面多径反射噪点。</p>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+2.2（引导平滑与防撞保真双流分离公理）</strong>：针对双足周期步态摆动的频域平滑或陷波算子，仅作用于路径跟踪参考中心线通道，严禁作用于近场碰撞检测几何包络通道；前者用于稳定航向跟踪，后者保留瞬时摆幅极值以防擦碰。</p>
+  
+</aside>
+<h2 id="s2-2-3">2.2.3 如何判断对齐改善了多少</h2>
+<p>评估多源时空对齐算法是否达标，不能只看静态站立下的点云重合度，还须在边走边转、腰部大俯仰与异步慢推理延迟激励下执行消融对照评测，并界定对齐后的残余物理误差下界及下游补偿分工：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>评测工况与考核维度</th>
+<th>消融基线（静态外参 / 到达时刻对齐 / 无陷波）</th>
+<th>完整时空与频域对齐管线实测指标</th>
+<th>残余不确定性物理下界与下游接力措施</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 双足连续行走航向中心线抖动</strong>（同组
+<code>10 Hz</code> 轨迹输入对照）</td>
+<td>受 <code>1.3 Hz</code> 重心转移影响，路线中心横向均方根摆幅
+<strong><code>8.545 mm</code></strong> ，角速度指令同频振荡</td>
+<td>定向步态陷波解耦后，中心线横向残差压降至
+<strong><code>0.234 mm</code>（压缩
+<code>97.3%</code>）</strong>，防撞包络 <code>100%</code>
+保留真实外廓</td>
+<td>起步与急停非周期过渡拍仍存数毫米瞬态相位差，上肢精细抓取不在行走态直接发力</td>
+</tr>
+<tr>
+<td><strong>2. 腰部前倾 <code>+18°~+28°</code>
+动态点云配准</strong>（扫描近场机柜门框与厂房立柱）</td>
+<td>静态外参假设导致近场门框点云垂直错位 <code>&gt; 120 mm</code>
+，走廊墙面分层重影</td>
+<td>按源时刻实测
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}_w(t_s)</annotation></semantics></math>
+动态正运动学补偿后，门框与立柱配准残差收敛至
+<strong><code>&lt; 5 mm</code></strong></td>
+<td>支架装配公差（<code>±0.15°</code>）在 <code>3 m</code>
+外仍会放大至约 <code>8 mm</code> ，进站后须在 <code>≤ 0.8 m</code>
+近场静态复核</td>
+</tr>
+<tr>
+<td><strong>3. 异步慢推理视觉位姿回溯</strong>（<code>400 ms</code>
+推理耗时 + <code>0.8 m/s</code> 移动基座）</td>
+<td>用接收时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>r</mi></msub><annotation encoding="application/x-tex">t_r</annotation></semantics></math>
+位姿投影产生 <code>&gt; 320 mm</code> 系统性滞后偏移</td>
+<td>锚定硬件曝光源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+测地插值后，一阶匀速滞后误差消除，动态残差
+<strong><code>&lt; 12 mm</code></strong></td>
+<td>加减速段卷帘快门与微秒时钟抖动仍有毫米级残差，亚毫米质检与窄门逆解设立停稳门控</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>标定与运行边界</strong>：动态外参回溯公式
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>B</mi><mo>←</mo><mi>T</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{T}_{B \leftarrow T}(\mathbf{q}_w(t_s))</annotation></semantics></math>
+依赖腰部三轴编码器零位与正方向手性的准确一致。若硬件维护后腰横滚轴方向正负号接反，补偿算子反而会将点云倾斜误差放大至两倍（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">Δ</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">2\Delta q</annotation></semantics></math>）。因此，南向硬件抽象层在每次上电握手时强制核验关节轴序与限位签名哈希，失配时直接阻断启动。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part2-world-twin/01-world-representation.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">2.1 世界表征：系统需要知道什么</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part2-world-twin/03-usable-world-state.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">2.3 从观测到可用的世界状态</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s2-2-1" id="toc-s2-2-1">2.2.1
+为什么同一对象会出现在不同的位置和时刻</a></li>
+<li><a href="#s2-2-2" id="toc-s2-2-2">2.2.2
+坐标变换、时钟映射与观测关联</a>
+<ul>
+<li><a href="#一锚定源曝光时刻-t_s-的李群测地插值与动态腰部正运动学链"
+id="toc-一锚定源曝光时刻-t_s-的李群测地插值与动态腰部正运动学链">一、锚定源曝光时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+的李群测地插值与动态腰部正运动学链</a></li>
+<li><a href="#二航向引导中心线与防撞真实外包络的频域双流解耦"
+id="toc-二航向引导中心线与防撞真实外包络的频域双流解耦">二、航向引导中心线与防撞真实外包络的频域双流解耦</a></li>
+<li><a href="#三传递外参雅可比的不确定度合成与马氏距离关联门"
+id="toc-三传递外参雅可比的不确定度合成与马氏距离关联门">三、传递外参雅可比的不确定度合成与马氏距离关联门</a></li>
+</ul></li>
+<li><a href="#s2-2-3" id="toc-s2-2-3">2.2.3
+如何判断对齐改善了多少</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

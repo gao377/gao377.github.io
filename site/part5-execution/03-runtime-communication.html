@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="比较周期状态采样、离散边界事件与执行器控制指令在时延、丢包与重复容忍度上的根本对立，建立机内零拷贝共享内存、跨机协同网格与底层设备总线的信道语义分类学，并推导乱序、重复与断线重连后的数据有效性辨认算法。" />
+  <title>5.3
+运行通信与数据时效 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html" aria-current="page">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 5 部分 · 实时执行与系统协同</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part5-execution/01-execution-contracts.html">5.1 从任务计划到执行契约</a></li>
+        <li><a href="../part5-execution/02-multiscale-closed-loop.html">5.2 多时间尺度与本体闭环控制</a></li>
+        <li><a href="../part5-execution/03-runtime-communication.html" aria-current="page">5.3 运行通信与数据时效</a></li>
+        <li><a href="../part5-execution/04-authority-and-handoff.html">5.4 控制权、模式切换与动作衔接</a></li>
+        <li><a href="../part5-execution/05-cross-entity-coordination.html">5.5 跨本体、设施与人的协同</a></li>
+        <li><a href="../part5-execution/06-fault-isolation-recovery.html">5.6 异常隔离、干预与恢复</a></li>
+        <li><a href="../part5-execution/07-observability-timing-diag.html">5.7 运行观测与时序诊断</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+    <li><a href="../part5-execution/03-runtime-communication.html" aria-current="page">5.3 运行通信与数据时效</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 5 部分 · 实时执行与系统协同</div>
+        <h1 class="title">5.3 运行通信与数据时效</h1>
+        <p class="subtitle">周期状态流、离散因果事件与控制指令的三类信道公理及乱序重连下的消息有效性判据</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s5-3-1">5.3.1
+一帧状态、一次事件和一条命令能否用同一种方式传递</h2>
+<p>在机器人软件设计中，一种常见做法是用同一种可靠有序字节流或长缓冲消息队列（如通用阻塞式
+TCP
+队列）统一承载系统内的全部通信流量。这种做法虽简化了传输接口，却容易忽视控制环与离散事件状态机在时效要求上的根本差异。</p>
+<p>具身机器人运行期并发传输的三类信息——<strong>高频周期物理状态流、离散因果边界事件与物理执行控制指令</strong>——在排队延迟惩罚、单帧丢失容忍度以及旧帧重传风险三个维度上遵循不同的信道约束：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>信息形态分类</th>
+<th>典型物理载荷实例</th>
+<th>排队积压（队头阻塞）的控制代价</th>
+<th>偶发单帧丢失的系统影响</th>
+<th>传输层自动重传旧帧的风险</th>
+<th>匹配的信道投递语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>一、高频周期连续状态流（Periodic State
+Stream）</strong></td>
+<td><code>200 Hz</code> 全关节编码器与惯导姿态、<code>10 Hz</code>
+激光点云与相机帧</td>
+<td><strong>相位裕度侵蚀</strong>：队列积压
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">\Delta L</annotation></semantics></math>
+引入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>ω</mi><mi mathvariant="normal">Δ</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">-\omega \Delta L</annotation></semantics></math>
+相位滞后，易诱发高频闭环振荡</td>
+<td><strong>可容忍</strong>：<code>5 ms</code>
+后即有新的物理世界采样帧自然覆盖</td>
+<td><strong>有害</strong>：为重传 <code>80 ms</code>
+前丢失的旧姿态而阻塞最新姿态（队头阻塞），相当于向控制器输入过期状态</td>
+<td><strong>无锁单写多读最新值覆盖（Latest-Wins / Zero-Queue
+Overwrite）</strong>：容量恒为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+的原子双缓冲槽位</td>
+</tr>
+<tr>
+<td><strong>二、离散因果边界事件（Causal Edge Event）</strong></td>
+<td>「按钮物理按压回弹到位」「台面法向支撑建立」「工序核验闭合」</td>
+<td><strong>中等容忍</strong>（数十至百毫秒级传输延迟不破坏离散偏序）</td>
+<td><strong>不可静默丢失</strong>：遗漏一次状态跃迁边会导致下游有向无环图节点长期挂起</td>
+<td><strong>允许重传但须消费端幂等</strong>：传输层重传可弥补丢包，但状态机不得将同一次完工事件重复计件</td>
+<td><strong>单调序号持久化与主键幂等确认（Ordered &amp; Idempotent Event
+Stream）</strong></td>
+</tr>
+<tr>
+<td><strong>三、实时力矩与任务控制命令（Actuation &amp; Contract
+Command）</strong></td>
+<td><code>200 Hz</code>
+关节阻抗参考帧、旁路急停心跳、跨网任务分派契约</td>
+<td><strong>不允许过时生效</strong>：超出时效窗口的运动指令已偏离本体当前动力学状态</td>
+<td><strong>断流须故障闭锁（Fail-Closed）</strong>：立即闩锁安全保持姿态，不沿历史趋势开环外推</td>
+<td><strong>跨代迟到重放风险高</strong>：重连瞬间涌入的断线前旧运动命令会干扰当前接触动作或人工排障驻留</td>
+<td><strong>代数代际围栏加单调到期看门狗（Epoch-Fenced &amp;
+Deadline-Guarded）</strong>：过期即弃、断流即锁</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>以排队关系估算用可靠长队列传递高频状态的后果：设状态产生率为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>200</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> Hz</mtext></mrow></mrow><annotation encoding="application/x-tex">\lambda = 200\text{ Hz}</annotation></semantics></math>
+，当无线抖动或下游瞬时阻塞引起传输层重传暂停
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">stall</mtext></msub><mo>=</mo><mn>120</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta t_{\text{stall}} = 120\text{ ms}</annotation></semantics></math>
+时，可靠队列中会积压
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">backlog</mtext></msub><mo>=</mo><mi>λ</mi><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">stall</mtext></msub><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">N_{\text{backlog}} = \lambda \Delta t_{\text{stall}} = 24</annotation></semantics></math>
+帧历史陈旧状态；若消费者按先进先出顺序逐拍读取，即便网络已恢复，控制器在恢复窗口内读取的仍是滞后逾百毫秒的历史姿态。</p>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>信道语义分离公理
+5.3（三信道分离公理）</strong>：高频连续状态流须采用<strong>零队列最新值覆盖语义</strong>以消除队头阻塞；离散因果事件须采用<strong>有序确认加主键幂等语义</strong>以保持拓扑活性；物理控制指令须采用<strong>单调代际围栏加时效看门狗闭锁语义</strong>以阻断迟到串扰。禁止将三类流量混入同一无区分缓冲队列。</p>
+  
+</aside>
+<h2 id="s5-3-2">5.3.2 消息语义、传输范围与会话身份</h2>
+<p>遵循三信道分离公理，风行·天枢按物理空间耦合紧密程度，将运行期通信划分为<strong>机内微秒级零拷贝共享内存域、机间会话隔离协同网格域与南向物理防腐设备总线域</strong>三层结构。单机多进程内部高频状态槽位、控制命令槽位与独立旁路安全心跳通道的解耦拓扑如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-robot-shm-channels" data-fig-uid="sub-robot-shm-channels-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-robot-shm-channels.svg" alt="端侧无锁交换原语: P0 进程内总线、ShmSeqSlot 与 SPSC ShmRingQueue" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">端侧无锁交换原语: P0 进程内总线、ShmSeqSlot 与 SPSC ShmRingQueue</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-robot-shm-channels-f0-drawer-p0_bus" class="diagram-drawer-panel" data-node-drawer="p0_bus" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">BodyRtBus 进程内总线</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Intra-P0 · 进程内 · 200 Hz 零拷贝</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「BodyRtBus 进程内总线」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在 P0 五个线程间实现亚微秒级状态分发，避免互斥锁优先级反转。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>进程内单写无锁槽位</dd></div>
+      <div><dt>边界约束</dt><dd>连接 sensor_adapters -&gt; state_estimation -&gt; action_executor -&gt; body_gateway</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-shm-channels-f0-drawer-slot_spec" class="diagram-drawer-panel" data-node-drawer="slot_spec" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">embodiment_spec.shm</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">ShmSeqSlot · 启动配置 · 一次写入全局共享</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「embodiment_spec.shm」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">让四个工作进程对自由度切片、构型分类与走廊围栏保持唯一认知。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>不可变 POD 配置槽</dd></div>
+      <div><dt>边界约束</dt><dd>由 supervisor 合成并写入，P0–P3 启动校验 CRC32 后只读映射</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/06-fault-isolation-recovery.html#s5-6-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-shm-channels-f0-drawer-slot_state" class="diagram-drawer-panel" data-node-drawer="slot_state" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">body_state &amp; safety_status</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">ShmSeqSlot · 实时遥测 · 200 Hz 发布</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「body_state &amp; safety_status」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">向定位、规划与任务代理广播本机当前关节状态、TCP 位姿与安全保护状态。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>最新值覆盖无锁槽</dd></div>
+      <div><dt>边界约束</dt><dd>同时分发 proc_health.shm 与 health_&lt;proc&gt;.shm 供监管巡检</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/06-fault-isolation-recovery.html#s5-6-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-shm-channels-f0-drawer-slot_perc" class="diagram-drawer-panel" data-node-drawer="slot_perc" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">spatial_pose &amp; perception</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">ShmSeqSlot · 空间感知 · 10 Hz 覆盖更新</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「spatial_pose &amp; perception」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为导航与操作规划提供无锁最新定位与工件坐标快照。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>带 sim_time_ns 观测槽</dd></div>
+      <div><dt>边界约束</dt><dd>传递 SpatialPosePod (含 tracking_score 与净距) 及目标 6D 识别结果</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-shm-channels-f0-drawer-slot_motion" class="diagram-drawer-panel" data-node-drawer="slot_motion" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">motion_cmd &amp; traj_slot</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">ShmSeqSlot · 运动参考 · 50/20 Hz 写入</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「motion_cmd &amp; traj_slot」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">安全地将 P2 规划器生成的分段轨迹移交给 P0 200 Hz 插值执行器。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>带 epoch 防串包参考槽</dd></div>
+      <div><dt>边界约束</dt><dd>traj_slot.shm 最多容纳 128 路点与 32 轴控制组；epoch 不符即丢弃</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-shm-channels-f0-drawer-seqlock_op" class="diagram-drawer-panel" data-node-drawer="seqlock_op" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">16 次自旋顺序锁原语</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Core Primitive · SeqLock · 无锁原子序列</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「16 次自旋顺序锁原语」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保高频发布者永不被慢速读者阻塞，同时读者绝不会读到撕裂结构体。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II SeqLock&lt;PodT&gt;</dd></div>
+      <div><dt>边界约束</dt><dd>写端递增奇数版本号写入后再置偶数；读端前后核对序列号，最多重试 16 次</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-shm-channels-f0-drawer-ring_task" class="diagram-drawer-panel" data-node-drawer="ring_task" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">task_cmd &amp; receipt_ring</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">ShmRingQueue · 任务流 · 无丢弃 FIFO 队列</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「task_cmd &amp; receipt_ring」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">避免任务命令和完成回执因覆盖写而丢失。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II SPSC 无锁环形队列</dd></div>
+      <div><dt>边界约束</dt><dd>在 P3 与 P2 之间传递不可丢失的能力步下发载荷与终态回执</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/06-fault-isolation-recovery.html#s5-6-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-shm-channels-f0-drawer-ring_evid" class="diagram-drawer-panel" data-node-drawer="ring_evid" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">evidence_ring_&lt;proc&gt;</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">ShmRingQueue · 审计环 · P0/P1/P2 -&gt; P3</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「evidence_ring_&lt;proc&gt;」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">让 P0 硬实时进程无需触碰磁盘即可留下完整执行与保护事件记录。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>分进程独占写端防冲突</dd></div>
+      <div><dt>边界约束</dt><dd>各子进程独占独立 evidence_ring_&lt;proc&gt;.shm (N=256)，由 P3 统一批量写 JSONL</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="sub-robot-4plus1-topology">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-robot-shm-channels", "title": "端侧无锁交换原语: P0 进程内总线、ShmSeqSlot 与 SPSC ShmRingQueue", "kicker": "L3 SUBSYSTEM 04B · LOCK-FREE IPC & SHM CHANNELS", "meta": "facri/<case_ns>/<robot_id>/* · iceoryx2 0.10.1 零拷贝通道", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "INTRA-P0 & PRIMITIVES", "title": "P0 内部总线与 16 次自旋顺序锁原语", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "SHMSEQSLOT<PODT> (9 槽)", "title": "最新状态覆盖无锁槽", "tone": "forest", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "SHMRINGQUEUE<PODT, N> (3 环)", "title": "单写单读无丢弃事件流", "tone": "slate", "dashed": false, "note": ""}], "nodes": [{"id": "p0_bus", "title": "BodyRtBus 进程内总线", "role_pill": "P0 线程间 SeqLock", "layer": "Intra-P0 · 进程内", "freq": "200 Hz 零拷贝", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "intra_p0", "ring", "seqslot"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": true}, {"id": "seqlock_op", "title": "16 次自旋顺序锁原语", "role_pill": "奇写偶读 · 写端不阻塞", "layer": "Core Primitive · SeqLock", "freq": "无锁原子序列", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "seqslot"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": true}, {"id": "slot_spec", "title": "embodiment_spec.shm", "role_pill": "0x454D4553 · 只读契约", "layer": "ShmSeqSlot · 启动配置", "freq": "一次写入全局共享", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "seqslot"], "target_href": "../part5-execution/06-fault-isolation-recovery.html#s5-6-2", "same_page": false}, {"id": "slot_state", "title": "body_state & safety_status", "role_pill": "P0 -> P1/P2/P3 状态", "layer": "ShmSeqSlot · 实时遥测", "freq": "200 Hz 发布", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "intra_p0", "seqslot"], "target_href": "../part5-execution/06-fault-isolation-recovery.html#s5-6-2", "same_page": false}, {"id": "slot_perc", "title": "spatial_pose & perception", "role_pill": "P1 -> P2/P3 观测", "layer": "ShmSeqSlot · 空间感知", "freq": "10 Hz 覆盖更新", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "seqslot"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": true}, {"id": "slot_motion", "title": "motion_cmd & traj_slot", "role_pill": "P2 -> P0 · <=128 点", "layer": "ShmSeqSlot · 运动参考", "freq": "50/20 Hz 写入", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "ring", "seqslot"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": true}, {"id": "ring_task", "title": "task_cmd & receipt_ring", "role_pill": "SPSC N=64 · <=3584 B", "layer": "ShmRingQueue · 任务流", "freq": "无丢弃 FIFO 队列", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_03", "flows": ["all", "ring"], "target_href": "../part5-execution/06-fault-isolation-recovery.html#s5-6-2", "same_page": false}, {"id": "ring_evid", "title": "evidence_ring_<proc>", "role_pill": "SPSC N=256 · 分进程", "layer": "ShmRingQueue · 审计环", "freq": "P0/P1/P2 -> P3", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_03", "flows": ["all", "ring"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": false}], "edges": [{"source": "p0_bus", "target": "slot_state", "label": "发布", "flow": "intra_p0", "tone": "forest", "dashed": false, "both": false}, {"source": "slot_motion", "target": "p0_bus", "label": "epoch 消费", "flow": "seqslot", "tone": "forest", "dashed": false, "both": false}, {"source": "seqlock_op", "target": "slot_perc", "label": "16 自旋", "flow": "seqslot", "tone": "terracotta", "dashed": true, "both": false}, {"source": "slot_spec", "target": "slot_state", "label": "只读约束", "flow": "seqslot", "tone": "ink", "dashed": true, "both": false}, {"source": "ring_task", "target": "slot_motion", "label": "能力步", "flow": "ring", "tone": "slate", "dashed": false, "both": false}, {"source": "p0_bus", "target": "ring_evid", "label": "分进程审计", "flow": "ring", "tone": "ochre", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一三层通信空间域的定长帧契约与带宽时延预算">一、三层通信空间域的定长帧契约与带宽时延预算</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>通信空间域与作用边界</th>
+<th>承载的核心通道与方向</th>
+<th>帧结构与内存契约设计</th>
+<th>典型刷新率与有效窗口预算</th>
+<th>跨会话与跨机隔离边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 同机零拷贝共享内存域（Intra-Node SHM）</strong></td>
+<td>本体状态槽、关节阻抗命令槽、导航速度槽、点云切片槽及<strong>独立旁路安全帧</strong></td>
+<td>编译期对齐的定长二进制值布局（零堆内存分配、零序列化拷贝），头部嵌魔数、版本、会话哈希、代际
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+、序号
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+、双时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t_s, t_{\text{mono}})</annotation></semantics></math>
+与循环冗余校验码</td>
+<td>控制/状态 <code>200 Hz</code>（有效窗
+<code>25 ~ 250 ms</code>）；步态 <code>50 Hz</code> ；导航
+<code>20 Hz</code> ；旁路安全心跳独立高频直通</td>
+<td>共享内存路径按「会话标识加机器人实例标识」命名空间隔离，不跨宿主机暴露裸指针</td>
+</tr>
+<tr>
+<td><strong>2. 跨节点机群协同网格域（Inter-Node Coordination
+Mesh）</strong></td>
+<td>全局任务契约分派/回执、机群降频遥测摘要、走廊互斥锁协商、定向暂停取消</td>
+<td>离散契约带唯一
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+、代际
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+与环形幂等回执表；高频态势遥测施加节流门与感兴趣区域（ROI）投影裁剪，禁止裸推原始多路高清视频流</td>
+<td>态势心跳 <code>5 ~ 20 Hz</code>（跨网失联闭锁窗
+<code>1000 ms</code>）；契约请求按事件驱动带显式
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">deadline</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{deadline}}</annotation></semantics></math></td>
+<td>路由主题统一冠以会话级隔离前缀
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Namespace</mtext><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Namespace}(\text{ID}_{\text{session}})</annotation></semantics></math>
+，同网多实验案例互不可见</td>
+</tr>
+<tr>
+<td><strong>3. 南向物理驱动与设施事务域（Southbound Bus）</strong></td>
+<td>端侧防腐适配层至动力学引擎/伺服总线；独立设施网关至现场工位控制器</td>
+<td>在边界防腐层完成端序归一化、轴序标定签名核验与源采样时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+锚定；设施通道挂载预写事务账本（WAL）</td>
+<td>机器人伺服总线 <code>200 Hz</code>
+同步节拍；设施事务按工艺周期异步握手，与 <code>200 Hz</code>
+环物理隔离</td>
+<td>外部工位设施慢速轮询或断线超时不耦合机器人机载共享内存，不阻塞关节实时环</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二独立旁路安全帧out-of-band-safety-heartbeat的非阻塞优先权">二、独立旁路安全帧（Out-of-Band
+Safety Heartbeat）的非阻塞优先权</h3>
+<p>在机内共享内存域中，急停标志、保护看门狗心跳与电源驱动健康位不附着在大体积感知点云或高层规划状态包中传输，而是独占一块数十字节定长的<strong>旁路安全状态槽位</strong>。即使高吞吐三维点云处理或视觉裁剪子进程处于高负载状态，底层
+<code>200 Hz</code>
+全身保护网关仍可在微秒级无锁读取安全心跳，保障人工急停与失联闭锁的响应优先级不受业务流量影响。</p>
+<h2 id="s5-3-3">5.3.3 在迟到、重复与重连条件下辨认有效数据</h2>
+<p>在工业车间运行中，多径无线闪断重连、子进程故障隔离重启与操作系统调度抖动均可能发生。从网卡套接字或共享内存槽位刚读出的一帧二进制报文
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+，可能是半写撕裂的残损帧、相邻实验会话串入的异源帧、断线前滞留管道的跨代旧指令、乱序倒退的过期采样，或是在队列中滞留过久的陈旧帧。</p>
+<p>为此，系统在数据消费者入口部署了无分支回溯的<strong>五门序贯有效性判别筛（Five-Gate
+Sequential Validity Sieve）</strong>。到达消息
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+需依次通过全部五道正交布尔门禁，方可送入状态估计或控制律：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Valid</mtext><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>⇔</mo><msubsup><mi>G</mi><mn>1</mn><mtext mathvariant="normal">crc</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msubsup><mi>G</mi><mn>2</mn><mtext mathvariant="normal">session</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msubsup><mi>G</mi><mn>3</mn><mtext mathvariant="normal">epoch</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msubsup><mi>G</mi><mn>4</mn><mtext mathvariant="normal">seq/idem</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msubsup><mi>G</mi><mn>5</mn><mtext mathvariant="normal">fresh</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Valid}(m) \iff G_1^{\text{crc}}(m) \;\land\; G_2^{\text{session}}(m) \;\land\; G_3^{\text{epoch}}(m) \;\land\; G_4^{\text{seq/idem}}(m) \;\land\; G_5^{\text{fresh}}(m)</annotation></semantics></math></p>
+<p>五道判别门的代数判据、分流计数与状态/命令差异化拦截路径如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-five-gate-sieve" data-fig-uid="flow-five-gate-sieve-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 5.3-1：任何高层或规划进程发往实时执行环的指令帧，必须在每个周期依次穿过五道无状态/单调确定性门禁，绝无特权旁路。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-five-gate-sieve-v0-drawer-g1_epoch" class="diagram-drawer-panel" data-node-drawer="g1_epoch" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">门禁一：双时钟与纪元围栏</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gate 1 · Clock &amp; Epoch · 代数防陈旧</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「门禁一：双时钟与纪元围栏」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">消灭跨阶段幽灵指令。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>校验逻辑纪元单调性与源物理时钟新鲜度</dd></div>
+      <div><dt>边界约束</dt><dd>拦截网络重传包与已取消任务的迟到尾包</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-five-gate-sieve-v0-drawer-g2_lease" class="diagram-drawer-panel" data-node-drawer="g2_lease" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">门禁二：单写者租约归属核验</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gate 2 · Single Writer · 防并发混写</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「门禁二：单写者租约归属核验」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保证关节指令源唯一性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>核对当前自由度组的唯一合法控制写者令牌</dd></div>
+      <div><dt>边界约束</dt><dd>阻断导航与上肢操作器同时覆写腰部或下肢</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/04-authority-and-handoff.html#s5-4-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-five-gate-sieve-v0-drawer-g3_env" class="diagram-drawer-panel" data-node-drawer="g3_env" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">门禁三：限位与全序列无碰撞核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gate 3 · Kinematic Gate · 几何防刮擦</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「门禁三：限位与全序列无碰撞核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">守住机械结构与环境防撞底线。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>校验腰部非对称硬限位与胶囊碰撞净距</dd></div>
+      <div><dt>边界约束</dt><dd>操作轨迹未全序列通过则整段拒止，不发残缺前缀</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-five-gate-sieve-v0-drawer-g4_slew" class="diagram-drawer-panel" data-node-drawer="g4_slew" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">门禁四：质心稳定与非对称斜率</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gate 4 · Dynamic Shaping · C1 力矩平滑</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「门禁四：质心稳定与非对称斜率」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保欠驱动双足平滑过渡。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>施加非对称加速/制动斜率限幅与大倾角增益衰减</dd></div>
+      <div><dt>边界约束</dt><dd>抑制高频踝关节颤振与突加阶跃冲击力矩</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-five-gate-sieve-v0-drawer-g5_wdog" class="diagram-drawer-panel" data-node-drawer="g5_wdog" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">门禁五：250 ms 硬件心跳看门狗</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gate 5 · Watchdog Reflex · 最后防线</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「门禁五：250 ms 硬件心跳看门狗」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保任何上层进程崩溃都不会导致飞车。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>监测上游进程存活与控制拍连续性</dd></div>
+      <div><dt>边界约束</dt><dd>超 250 ms 未刷新自动平滑清零主动刚度转安全保持</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/06-fault-isolation-recovery.html#s5-6-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-five-gate-sieve", "kicker": "L2 DETERMINISTIC EXECUTION SIEVE · FIVE SEQUENTIAL ADMISSION GATES", "title": "端侧控制指令写入关节驱动环前的五道序贯确定性门禁筛", "meta": "五门全通方可发力 · 任一失守毫秒级转安全保持", "rankdir": "LR", "nodes": [{"id": "g1_epoch", "title": "门禁一：双时钟与纪元围栏", "role_pill": "e_cmd ≥ e_active ∧ Δt ≤ TTL", "layer": "Gate 1 · Clock & Epoch", "freq": "代数防陈旧", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "校验逻辑纪元单调性与源物理时钟新鲜度", "contracts": "拦截网络重传包与已取消任务的迟到尾包", "summary": "消灭跨阶段幽灵指令。", "target": "part5-execution/03-runtime-communication.html#s5-3-3", "target_href": "../part5-execution/03-runtime-communication.html#s5-3-3", "same_page": true}, {"id": "g2_lease", "title": "门禁二：单写者租约归属核验", "role_pill": "writer_id == lease_holder", "layer": "Gate 2 · Single Writer", "freq": "防并发混写", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "核对当前自由度组的唯一合法控制写者令牌", "contracts": "阻断导航与上肢操作器同时覆写腰部或下肢", "summary": "保证关节指令源唯一性。", "target": "part5-execution/04-authority-and-handoff.html#s5-4-1", "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-1", "same_page": false}, {"id": "g3_env", "title": "门禁三：限位与全序列无碰撞核", "role_pill": "q ∈ [q_min, q_max] ∧ 零穿刺", "layer": "Gate 3 · Kinematic Gate", "freq": "几何防刮擦", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "校验腰部非对称硬限位与胶囊碰撞净距", "contracts": "操作轨迹未全序列通过则整段拒止，不发残缺前缀", "summary": "守住机械结构与环境防撞底线。", "target": "part5-execution/03-runtime-communication.html#s5-3-3", "target_href": "../part5-execution/03-runtime-communication.html#s5-3-3", "same_page": true}, {"id": "g4_slew", "title": "门禁四：质心稳定与非对称斜率", "role_pill": "|Δq/Δt| ≤ v_slew ∧ 倾角衰减", "layer": "Gate 4 · Dynamic Shaping", "freq": "C1 力矩平滑", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "施加非对称加速/制动斜率限幅与大倾角增益衰减", "contracts": "抑制高频踝关节颤振与突加阶跃冲击力矩", "summary": "确保欠驱动双足平滑过渡。", "target": "part5-execution/02-multiscale-closed-loop.html#s5-2-2", "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": false}, {"id": "g5_wdog", "title": "门禁五：250 ms 硬件心跳看门狗", "role_pill": "上游断流即刻转被动阻尼", "layer": "Gate 5 · Watchdog Reflex", "freq": "最后防线", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "监测上游进程存活与控制拍连续性", "contracts": "超 250 ms 未刷新自动平滑清零主动刚度转安全保持", "summary": "确保任何上层进程崩溃都不会导致飞车。", "target": "part5-execution/06-fault-isolation-recovery.html#s5-6-1", "target_href": "../part5-execution/06-fault-isolation-recovery.html#s5-6-1", "same_page": false}], "edges": [{"source": "g1_epoch", "target": "g2_lease", "label": "新鲜当前拍", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "g2_lease", "target": "g3_env", "label": "合法唯一写者", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "g3_env", "target": "g4_slew", "label": "几何范围合法", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "g4_slew", "target": "g5_wdog", "label": "平滑力矩整形", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一五门序贯判别筛的形式化不等式与异常处置明细">一、五门序贯判别筛的形式化不等式与异常处置明细</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>判别门序号与名称</th>
+<th>核验的形式化代数谓词</th>
+<th>拦截的通信与并发异常</th>
+<th>拦截后的处置与可观测计数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gate 1：字节完整性与协议版本门
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>G</mi><mn>1</mn><mtext mathvariant="normal">crc</mtext></msubsup><annotation encoding="application/x-tex">G_1^{\text{crc}}</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Magic</mtext><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mtext mathvariant="normal">M</mtext><mn>0</mn></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Ver</mtext><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>V</mi><mn>0</mn></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">CRC32</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mtext mathvariant="normal">payload</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>m</mi><mi>.</mi><mtext mathvariant="normal">crc</mtext></mrow><annotation encoding="application/x-tex">\text{Magic}(m) = \text{M}_0 \;\land\; \text{Ver}(m) = V_0 \;\land\; \text{CRC32}(m_{\text{payload}}) = m.\text{crc}</annotation></semantics></math></td>
+<td>进程异常退出时的共享内存半写撕裂帧、无线传输位翻转畸形包、新旧二进制结构版本失配</td>
+<td>反序列化前直接丢弃，递增 <code>corrupt_frame_count</code>
+；连续超限触发通道健康降级告警</td>
+</tr>
+<tr>
+<td><strong>Gate 2：会话与目标实体归属门
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>G</mi><mn>2</mn><mtext mathvariant="normal">session</mtext></msubsup><annotation encoding="application/x-tex">G_2^{\text{session}}</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>.</mi><mtext mathvariant="normal">session_hash</mtext><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mi>m</mi><mi>.</mi><mtext mathvariant="normal">target_id</mtext><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">SelfID</mtext><mo>,</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">Broadcast</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">m.\text{session\_hash} = H(\text{ID}_{\text{session}}) \;\land\; m.\text{target\_id} \in \{\text{SelfID},\, \text{Broadcast}\}</annotation></semantics></math></td>
+<td>上一轮残留进程报文、同局域网多案例并行测试串扰、邻机定向指令误投</td>
+<td>静默丢弃并递增 <code>foreign_session_drop_count</code>
+，不修改本机当前控制租约与状态机</td>
+</tr>
+<tr>
+<td><strong>Gate 3：单调控制代际围栏门
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>G</mi><mn>3</mn><mtext mathvariant="normal">epoch</mtext></msubsup><annotation encoding="application/x-tex">G_3^{\text{epoch}}</annotation></semantics></math></strong></td>
+<td>对控制与契约流：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>.</mi><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><mo>=</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub></mrow><annotation encoding="application/x-tex">m.e_{\text{epoch}} = e_{\text{active}}</annotation></semantics></math>（收到权威高代际取消帧则先推进本机代际）</td>
+<td>断线期间本机已触发 <code>LOCAL_HOLD</code>
+并递增代际，网络恢复瞬间涌入的断线前在途运动旧包</td>
+<td>零力矩改动直接拦截，递增 <code>stale_epoch_fenced_count</code>
+并回执代际过期码，消除重连瞬间的姿态跳变</td>
+</tr>
+<tr>
+<td><strong>Gate 4：单调序列与主键幂等门
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>G</mi><mn>4</mn><mtext mathvariant="normal">seq/idem</mtext></msubsup><annotation encoding="application/x-tex">G_4^{\text{seq/idem}}</annotation></semantics></math></strong></td>
+<td>状态流：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>.</mi><msub><mi>k</mi><mtext mathvariant="normal">seq</mtext></msub><mo>&gt;</mo><msub><mi>k</mi><mtext mathvariant="normal">last</mtext></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mi>m</mi><mi>.</mi><msub><mi>t</mi><mi>s</mi></msub><mo>&gt;</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mtext mathvariant="normal">last</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">m.k_{\text{seq}} &gt; k_{\text{last}} \;\land\; m.t_s &gt; t_{s,\text{last}}</annotation></semantics></math>
+；离散契约流：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>.</mi><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo>∉</mo><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">idem</mtext></msub></mrow><annotation encoding="application/x-tex">m.\text{ID}_{\text{req}} \notin \mathcal{T}_{\text{idem}}</annotation></semantics></math></td>
+<td>多路径路由引发的状态包乱序时间回退；回程确认丢包引发的编排器重复请求投递</td>
+<td>乱序旧状态直接丢弃（维持最新值单调性）；重复契约请求<strong>零物理动作</strong>直接回放
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">idem</mtext></msub><annotation encoding="application/x-tex">\mathcal{T}_{\text{idem}}</annotation></semantics></math>
+中封存的原始回执</td>
+</tr>
+<tr>
+<td><strong>Gate 5：本机单调时钟新鲜度门
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>G</mi><mn>5</mn><mtext mathvariant="normal">fresh</mtext></msubsup><annotation encoding="application/x-tex">G_5^{\text{fresh}}</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub><mo>=</mo><msubsup><mi>t</mi><mtext mathvariant="normal">now</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>−</mo><mi>m</mi><mi>.</mi><msubsup><mi>t</mi><mtext mathvariant="normal">pub</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>≤</mo><msub><mi>τ</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">channel</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}} = t_{\text{now}}^{\text{mono}} - m.t_{\text{pub}}^{\text{mono}} \le \tau_{\max}(\text{channel})</annotation></semantics></math>（禁止用可回拨的墙上时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">wall</mtext></msub><annotation encoding="application/x-tex">t_{\text{wall}}</annotation></semantics></math>
+计算）</td>
+<td>消息虽未乱序也未跨代，但在发送队列或无线重传中滞留过久，超出闭环相位裕度预算</td>
+<td>拒绝送入控制律并递增 <code>expired_sample_count</code>
+；连续超时越过看门狗上限时，平滑触发本层零速驻留闭锁</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>单调时钟基准约束</strong>：在第 <code>5</code>
+道新鲜度门禁
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>G</mi><mn>5</mn><mtext mathvariant="normal">fresh</mtext></msubsup><annotation encoding="application/x-tex">G_5^{\text{fresh}}</annotation></semantics></math>
+中，样本年龄须基于不受网络授时跳变干扰的<strong>单调递增硬件时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mtext mathvariant="normal">mono</mtext></msup><annotation encoding="application/x-tex">t^{\text{mono}}</annotation></semantics></math></strong>
+计算。若误用系统墙上日历时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mtext mathvariant="normal">wall</mtext></msup><annotation encoding="application/x-tex">t^{\text{wall}}</annotation></semantics></math>
+，一旦后台时间同步守护进程发生 <code>-300 ms</code>
+的时钟回拨修正，新鲜样本会计算出负年龄，而已过期的旧指令则可能被误判为有效帧而绕过看门狗闭锁。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part5-execution/02-multiscale-closed-loop.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">5.2 多时间尺度与本体闭环控制</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part5-execution/04-authority-and-handoff.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">5.4 控制权、模式切换与动作衔接</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s5-3-1" id="toc-s5-3-1">5.3.1
+一帧状态、一次事件和一条命令能否用同一种方式传递</a></li>
+<li><a href="#s5-3-2" id="toc-s5-3-2">5.3.2
+消息语义、传输范围与会话身份</a>
+<ul>
+<li><a href="#一三层通信空间域的定长帧契约与带宽时延预算"
+id="toc-一三层通信空间域的定长帧契约与带宽时延预算">一、三层通信空间域的定长帧契约与带宽时延预算</a></li>
+<li><a
+href="#二独立旁路安全帧out-of-band-safety-heartbeat的非阻塞优先权"
+id="toc-二独立旁路安全帧out-of-band-safety-heartbeat的非阻塞优先权">二、独立旁路安全帧（Out-of-Band
+Safety Heartbeat）的非阻塞优先权</a></li>
+</ul></li>
+<li><a href="#s5-3-3" id="toc-s5-3-3">5.3.3
+在迟到、重复与重连条件下辨认有效数据</a>
+<ul>
+<li><a href="#一五门序贯判别筛的形式化不等式与异常处置明细"
+id="toc-一五门序贯判别筛的形式化不等式与异常处置明细">一、五门序贯判别筛的形式化不等式与异常处置明细</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

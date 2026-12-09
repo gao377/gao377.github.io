@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="interactive-arch-svg" data-diagram-id="sub-robot-4plus1-topology" viewBox="0 0 1200 590" width="1200" height="590" role="group" aria-labelledby="sub-robot-4plus1-topology-title" aria-describedby="sub-robot-4plus1-topology-desc">
-  <title id="sub-robot-4plus1-topology-title">robot_supervisor 硬件核组探测与 P0–P3 进程隔离墙</title>
+  <title id="sub-robot-4plus1-topology-title">facri-supervisor POSIX 进程组监护与端侧多进程隔离墙</title>
   <desc id="sub-robot-4plus1-topology-desc">剥离冗长 SHM 文件清单后，专注呈现拓扑探测、比例核组分配、P0 不静默重启策略及 P0–P3 实时边界。</desc>
   <defs>
     <pattern id="sub-robot-4plus1-topology-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -28,20 +28,22 @@
   <rect x="0" y="0" width="1200" height="590" fill="url(#sub-robot-4plus1-topology-dot-grid)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="588.5" fill="none" stroke="#D8D3C8" stroke-width="1.5"/>
   <rect x="36.0" y="86.0" width="1128.0" height="134.0" rx="3.0" fill="#F3F0E8" stroke="#D8D3C8" stroke-width="1.35"/>
-  <text x="50.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">+1 SUPERVISOR · src/robot_app/supervisor/</text>
-  <text x="50.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">拓扑探测、比例分配与 25 ms 心跳监管</text>
+  <text x="50.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">PROCESS GROUP SUPERVISOR</text>
+  <text x="50.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">拓扑探测、独立进程组监护与零孤儿确定性回收</text>
   <rect x="36.0" y="234.0" width="1128.0" height="304.0" rx="3.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.35"/>
-  <text x="50.0" y="253.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">4 ISOLATED WORKER PROCESSES · C++20</text>
-  <text x="50.0" y="270.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">P0–P3 独立进程与统一模块生命周期契约</text>
+  <text x="50.0" y="250.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">ISOLATED EDGE PROCESSES</text>
+  <text x="50.0" y="265.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">200 Hz 实时控制 / 10 Hz 空间感知 / 20 Hz 运动规划 / 端侧代理隔离运行</text>
   <g class="arch-edge" data-from="sup_probe" data-to="sup_alloc" data-flow="supervision">
     <path d="M 398.0 170.0 L 430.0 170.0" fill="none" stroke="#16181D" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sub-robot-4plus1-topology-arrow-ink)"/>
-    <rect x="393.2" y="161.0" width="41.7" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
-    <text x="414.0" y="173.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">核拓扑</text>
+    <line x1="414.0" y1="170.0" x2="414.0" y2="124.0" stroke="#16181D" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="393.2" y="115.0" width="41.7" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
+    <text x="414.0" y="127.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">核拓扑</text>
   </g>
   <g class="arch-edge" data-from="sup_alloc" data-to="sup_rt" data-flow="supervision">
     <path d="M 770.0 170.0 L 802.0 170.0" fill="none" stroke="#16181D" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sub-robot-4plus1-topology-arrow-ink)"/>
-    <rect x="765.2" y="161.0" width="41.7" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
-    <text x="786.0" y="173.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">绑核表</text>
+    <line x1="786.0" y1="170.0" x2="786.0" y2="124.0" stroke="#16181D" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="765.2" y="115.0" width="41.7" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
+    <text x="786.0" y="127.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">进程组</text>
   </g>
   <g class="arch-edge" data-from="sup_rt" data-to="proc_p0" data-flow="supervision">
     <path d="M 900.0 204.0 L 900.0 243.0 Q 900.0 248.0 895.0 248.0 L 192.0 248.0 Q 187.0 248.0 187.0 253.0 L 187.0 286.0" fill="none" stroke="#B04A1A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sub-robot-4plus1-topology-arrow-terracotta)"/>
@@ -77,7 +79,7 @@
       <text class="arch-node-title" x="70.0" y="161.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">TopologyProbe</text>
       <text class="arch-node-role" x="70.0" y="190.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">CPU / SMT / IRQ 探测</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#flow" aria-label="前往「TopologyProbe」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「TopologyProbe」对应章节">
       <rect x="370.0" y="140.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="382.0" y="156.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -88,7 +90,7 @@
       <text class="arch-node-title" x="442.0" y="161.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">ProportionalAllocator</text>
       <text class="arch-node-role" x="442.0" y="190.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">0.35 / 0.25 / 0.30 / 0.10</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#principles" aria-label="前往「ProportionalAllocator」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「ProportionalAllocator」对应章节">
       <rect x="742.0" y="140.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="754.0" y="156.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -99,7 +101,7 @@
       <text class="arch-node-title" x="814.0" y="161.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">SupervisorRuntime</text>
       <text class="arch-node-role" x="814.0" y="190.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">25ms 心跳 · 80ms 退避</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#paradigm" aria-label="前往「SupervisorRuntime」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/02-multiscale-closed-loop.html#s5-2-1" aria-label="前往「SupervisorRuntime」对应章节">
       <rect x="1114.0" y="140.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="1126.0" y="156.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
@@ -110,7 +112,7 @@
       <text class="arch-node-title" x="70.0" y="311.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">P0 · robot_body_rt</text>
       <text class="arch-node-role" x="70.0" y="348.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">200 Hz FIFO · mlockall</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#flow" aria-label="前往「P0 · robot_body_rt」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「P0 · robot_body_rt」对应章节">
       <rect x="288.0" y="290.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="300.0" y="306.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -121,7 +123,7 @@
       <text class="arch-node-title" x="348.0" y="311.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">P1 · robot_spatial_perc</text>
       <text class="arch-node-role" x="348.0" y="348.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">10 Hz · nice=-5 大核</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#flow" aria-label="前往「P1 · robot_spatial_perc」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「P1 · robot_spatial_perc」对应章节">
       <rect x="566.0" y="290.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="578.0" y="306.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -132,18 +134,18 @@
       <text class="arch-node-title" x="626.0" y="311.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">P2 · robot_motion_plan</text>
       <text class="arch-node-role" x="626.0" y="348.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#8A5A19">50/20 Hz 规划协调</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#flow" aria-label="前往「P2 · robot_motion_plan」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「P2 · robot_motion_plan」对应章节">
       <rect x="844.0" y="290.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#8A5A19" stroke-width="0.85"/>
       <text x="856.0" y="306.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#8A5A19" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="proc_p3">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="proc_p3" data-flows="all,workers" aria-expanded="false" aria-label="P3 · robot_task_agent（10 Hz · ROS 2 边界）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="proc_p3" data-flows="all,workers" aria-expanded="false" aria-label="P3 · robot_task_agent（10 Hz · Zenoh 边界）">
       <rect class="arch-node-box" x="892.0" y="286.0" width="250.0" height="76.0" rx="3.0" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.35"/>
       <text class="arch-node-title" x="904.0" y="311.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">P3 · robot_task_agent</text>
-      <text class="arch-node-role" x="904.0" y="348.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">10 Hz · ROS 2 边界</text>
+      <text class="arch-node-role" x="904.0" y="348.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">10 Hz · Zenoh 边界</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#flow" aria-label="前往「P3 · robot_task_agent」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「P3 · robot_task_agent」对应章节">
       <rect x="1114.0" y="290.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="1126.0" y="306.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -154,7 +156,7 @@
       <text class="arch-node-title" x="292.0" y="443.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">IModuleThread 模板方法</text>
       <text class="arch-node-role" x="292.0" y="472.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#16181D">configure-&gt;start-&gt;step</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#paradigm" aria-label="前往「IModuleThread 模板方法」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/02-multiscale-closed-loop.html#s5-2-1" aria-label="前往「IModuleThread 模板方法」对应章节">
       <rect x="892.0" y="422.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="904.0" y="438.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -170,8 +172,8 @@
   <rect x="571.7" y="557.0" width="14.0" height="12.0" rx="2.0" fill="#FDF3EE" stroke="#B04A1A" stroke-width="1.20"/>
   <text x="593.7" y="567.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="10.5" font-weight="500" fill="#434853">监管心跳与安全制动</text>
   <text x="1164.0" y="567.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="500" fill="#6B707B" text-anchor="end">跨进程无锁共享内存槽位与环形队列结构见本页下一幅《SHM 无锁通信信道》专图</text>
-  <text x="36.0" y="30.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="700" fill="#B04A1A" letter-spacing="0.08em">L3 SUBSYSTEM 04A · C++20 4+1 TOPOLOGY &amp; CORE BINDING</text>
-  <text x="36.0" y="56.0" font-family="&quot;Noto Serif SC&quot;, &quot;Source Han Serif SC&quot;, Georgia, serif" font-size="19.5" font-weight="700" fill="#16181D">robot_supervisor 硬件核组探测与 P0–P3 进程隔离墙</text>
+  <text x="36.0" y="30.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="700" fill="#B04A1A" letter-spacing="0.08em">L3 SUBSYSTEM 04A · RUST SUPERVISOR &amp; PROCESS ISOLATION</text>
+  <text x="36.0" y="56.0" font-family="&quot;Noto Serif SC&quot;, &quot;Source Han Serif SC&quot;, Georgia, serif" font-size="19.5" font-weight="700" fill="#16181D">facri-supervisor POSIX 进程组监护与端侧多进程隔离墙</text>
   <text x="1164.0" y="54.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#6B707B" text-anchor="end">1 Supervisor + 4 Workers · IModuleThread 模板方法</text>
   <line x1="36.0" y1="70.0" x2="1164.0" y2="70.0" stroke="#D8D3C8" stroke-width="1.20"/>
 </svg>

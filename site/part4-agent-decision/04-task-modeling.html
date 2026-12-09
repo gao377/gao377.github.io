@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="揭示仅给出期望终态为何不足以安全驱动多步具身执行，形式化构建融合结果谓词、拓扑依赖边、物理使能联锁、跨步骤空间互斥区间与线性持物守恒令牌的有向无环任务图理论，并通过正反两份计划对比阐明结构合法与物理可验的本质区别。" />
+  <title>4.4
+任务建模：从目标到可执行计划 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html" aria-current="page">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 4 部分 · 智能体与任务决策</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part4-agent-decision/01-agent-authority.html">4.1 智能体的职责与决策权</a></li>
+        <li><a href="../part4-agent-decision/02-intent-to-goal.html">4.2 从人的意图到可判定的任务目标</a></li>
+        <li><a href="../part4-agent-decision/03-decision-context.html">4.3 决策上下文：智能体依据什么作判断</a></li>
+        <li><a href="../part4-agent-decision/04-task-modeling.html" aria-current="page">4.4 任务建模：从目标到可执行计划</a></li>
+        <li><a href="../part4-agent-decision/05-planning-methods.html">4.5 规划方法与选择依据</a></li>
+        <li><a href="../part4-agent-decision/06-allocation-and-coordination.html">4.6 任务分配与多智能体协商边界</a></li>
+        <li><a href="../part4-agent-decision/07-feedback-and-revision.html">4.7 执行反馈与计划修订</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+    <li><a href="../part4-agent-decision/04-task-modeling.html" aria-current="page">4.4 任务建模：从目标到可执行计划</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 4 部分 · 智能体与任务决策</div>
+        <h1 class="title">4.4 任务建模：从目标到可执行计划</h1>
+        <p class="subtitle">有向无环任务图的拓扑偏序、物理就绪联锁边、跨步骤空间互斥区间与持物线性守恒定律</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s4-4-1">4.4.1 目标描述期望结果，执行还需要一条路径</h2>
+<p>将自然语言意图归约为形式化终态谓词集合
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑮</mi><annotation encoding="application/x-tex">\mathbf{G}</annotation></semantics></math>
+后，仍不能直接将
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑮</mi><annotation encoding="application/x-tex">\mathbf{G}</annotation></semantics></math>
+下发给各台机器人各自寻路执行。终态谓词只给出了状态空间中的目标点，而初态与目标点之间的可行路径受到非凸几何障碍、不可逆机电联锁与多机共享瓶颈的共同约束：</p>
+<ol type="1">
+<li><strong>物理使能与空间退避的因果偏序（Irreversible Causal &amp;
+Clearance
+Ordering）</strong>：在闭门加工工位上，「工件放入舱内」与「启动机床」之间必须显式包含<strong>「双臂沿原关节前缀逆序倒放退回安全门外」</strong>；若未将退手清场设为机床闭门启动的前置条件，闭合的防护门便可能夹撞尚未撤出的机械臂。</li>
+<li><strong>跨越连续多步的空间独占生命周期（Multi-Step Spanning
+Exclusion
+Intervals）</strong>：传统工作流引擎常将资源锁绑定在单个节点上（节点开始加锁、节点结束释锁）。但在物理窄门工位前，机器人需依次执行「驶入操作位（节点
+1）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+按压使能按钮（节点
+2）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+双臂深腔取件（节点
+3）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+倒放退手并驶出窄道（节点 4）」。若节点 1
+进站停稳后即释放走廊空间锁，相邻友机便可能在节点 3
+伸臂期间驶入身后窄走廊，导致两机阻塞在瓶颈内。</li>
+<li><strong>物理工件的线性质量与所有权守恒（Linear Conservation of
+Physical
+Matter）</strong>：软件变量可以复制（<code>b = a</code>）或覆写（<code>a = null</code>），但
+<code>4.5 kg</code> 的铝合金工装遵循物质守恒：一旦由 <code>pick</code>
+节点提离上料台，便占据机器人的双掌，直至被对应的 <code>place</code>
+节点落台核销。出现「空手直接放件」「持物状态再去抓第二件」或「任务结束时工装仍悬在手中」的计划在物理上均不合法。</li>
+</ol>
+<p>采集于 <code>2026-11-23</code> 的系统编排实录视口
+<code>MED-INT-01</code>
+记录了口语指令经语义安全边界编译为多机有向无环任务图（DAG）并驱动受控执行的过程：</p>
+<figure class="doc-video" data-media-id="MED-INT-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-INT-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-voice-intent-to-task-dag-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>口语指令经语义安全边界编译为标准有向无环任务图（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:831e7c9ed8）</span><span
+class="doc-media-badge">SYSTEM_ORCHESTRATION_UI</span>
+</figcaption>
+</figure>
+<h2 id="s4-4-2">4.4.2 用目标条件、技能、依赖与资源描述任务</h2>
+<p>风行·天枢将可执行多智能体计划建模为<strong>受线性持物守恒与跨步空间互斥区间约束的有向无环任务图（Conservation-
+&amp; Interval-Constrained Task DAG）</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒢</mi><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">⟨</mo><mi>V</mi><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>E</mi><mtext mathvariant="normal">dep</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>E</mi><mtext mathvariant="normal">arm</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">mutex</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="normal">Δ</mi><mi mathvariant="bold-italic">𝒉</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\mathcal{G} = \big\langle V,\; E_{\text{dep}},\; E_{\text{arm}},\; \mathcal{I}_{\text{mutex}},\; \Delta \mathbf{h} \big\rangle</annotation></semantics></math></p>
+<p>全局在线任务图编排与派发管线的架构结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-system-online-dag" data-fig-uid="sub-system-online-dag-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-system-online-dag.svg" alt="SystemApp 在线编排流: 五维输入 -&amp;gt; TeamPlanner -&amp;gt; TeamRuntime -&amp;gt; TeamVerifier" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">SystemApp 在线编排流: 五维输入 -&gt; TeamPlanner -&gt; TeamRuntime -&gt; TeamVerifier</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-system-online-dag-f0-drawer-cap_reg" class="diagram-drawer-panel" data-node-drawer="cap_reg" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">capability_registry</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 能力目录 · 只读模板加载</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「capability_registry」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为规划器提供合法技能词汇表与约束边界，防止非法参数编译进入任务图。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-I 六层整洁架构 + 单真源注册表</dd></div>
+      <div><dt>边界约束</dt><dd>维护多机实例目录与 configs/skills/* 技能前置条件及参数绑定规则</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-online-dag-f0-drawer-know_mem" class="diagram-drawer-panel" data-node-drawer="know_mem" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">knowledge_memory</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 持久记忆 · 按地图版本隔离检索</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「knowledge_memory」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">向语义规划注入工位几何与历史流程记忆，支持多用户与多地图隔离。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>Repository 适配器 (SQLite/FTS5)</dd></div>
+      <div><dt>边界约束</dt><dd>分 spatial / procedure / episode / kw 四域表；静态种子包注入工位几何</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-online-dag-f0-drawer-ctx_store" class="diagram-drawer-panel" data-node-drawer="ctx_store" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">context_store</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 状态聚合 · 原子快照读写</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「context_store」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保规划器基于真实最新上下文做决策，而不是凭过期状态盲目派单。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>来源与时效标签聚合</dd></div>
+      <div><dt>边界约束</dt><dd>按 robot_id 聚合实时位姿、持物状态与健康度，带来源和捕获时间戳</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-online-dag-f0-drawer-team_plan" class="diagram-drawer-panel" data-node-drawer="team_plan" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">TeamPlanner (5D)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 动态规划 · 请求驱动编译</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「TeamPlanner (5D)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">融合五维上下文生成带跨机替补与走廊互斥窗口的任务图，模糊意图触发反问。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>门面 + 互斥锁 + 32 项有界缓存</dd></div>
+      <div><dt>边界约束</dt><dd>输出 NEEDS_CLARIFICATION | MACRO | COMPOSITE_DAG；编译期校验持股守恒</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-online-dag-f0-drawer-team_rt" class="diagram-drawer-panel" data-node-drawer="team_rt" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">TeamRuntime + Bus</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 编排执行 · 异步状态推进</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「TeamRuntime + Bus」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">推进任务图节点至 端侧 Rust 运行时 Zenoh 端点与设备代理，支持任务级取消。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>幂等协调器 + 令牌锁</dd></div>
+      <div><dt>边界约束</dt><dd>匹配 assignment/run/instance 三元身份；持 ResourceToken 防死锁；单机失败隔离</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-online-dag-f0-drawer-equip_rt" class="diagram-drawer-panel" data-node-drawer="equip_rt" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">设施状态与事务协调器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 外设协作 · 有界轮询</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「设施状态与事务协调器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">严守「设备完成不等于工件已被取走」，把物理交接责任清晰划归后续步骤。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>异步网关客户端</dd></div>
+      <div><dt>边界约束</dt><dd>调用 FacilityHAL 执行 13 项标准动作并轮询 ready_to_pick 等终态回执</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-online-dag-f0-drawer-team_ver" class="diagram-drawer-panel" data-node-drawer="team_ver" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">TeamVerifier</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 独立核验 · 无副作用断言</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「TeamVerifier」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">独立于规划与执行器，返回 SATISFIED / UNSATISFIED / UNKNOWN 三值结论。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>纯函数谓词引擎</dd></div>
+      <div><dt>边界约束</dt><dd>核验 HalOrigin 同源、地图归属、selected_arms 与持股守恒；防虚假通过</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-online-dag-f0-drawer-evid_st" class="diagram-drawer-panel" data-node-drawer="evid_st" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">evidence_store</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 审计留痕 · 追加持久化写入</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「evidence_store」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为每次协作作业建立不可篡改证据账本，支撑事后反思与合规审计。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>审计日志仓储</dd></div>
+      <div><dt>边界约束</dt><dd>完整存储成功与失败步骤包、case_id 与原因码，供离线 RSI 消费</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="sub-system-offline-rsi">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part6-verification/07-constrained-evolution.html#s6-7-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-system-online-dag", "title": "SystemApp 在线编排流: 五维输入 -> TeamPlanner -> TeamRuntime -> TeamVerifier", "kicker": "L3 SUBSYSTEM 01A · SYSTEMAPP ONLINE DAG", "meta": "P-I 六层整洁架构 · 持股守恒 · GoalPredicate 核验", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "CONTEXT & CATALOG", "title": "上下文与权威目录", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "ONLINE ORCHESTRATION DAG", "title": "规划编译 -> 互斥派发 -> 独立核验", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "cap_reg", "title": "capability_registry", "role_pill": "SkillCatalog 唯一契约", "layer": "facri-system-core · 能力目录", "freq": "只读模板加载", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "plan"], "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-2", "same_page": true}, {"id": "know_mem", "title": "knowledge_memory", "role_pill": "SQLite + FTS5 记忆", "layer": "facri-system-core · 持久记忆", "freq": "按地图版本隔离检索", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "plan"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "ctx_store", "title": "context_store", "role_pill": "低频上下文快照", "layer": "facri-system-core · 状态聚合", "freq": "原子快照读写", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "plan"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "team_plan", "title": "TeamPlanner (5D)", "role_pill": "DAG 编译 · 持股守恒", "layer": "facri-system-core · 动态规划", "freq": "请求驱动编译", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "dispatch", "plan"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "team_rt", "title": "TeamRuntime + Bus", "role_pill": "幂等派发 · 互斥锁", "layer": "facri-system-core · 编排执行", "freq": "异步状态推进", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "dispatch", "verify"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "equip_rt", "title": "设施状态与事务协调器", "role_pill": "离散使能与完工回读", "layer": "facri-system-core · 外设协作", "freq": "有界轮询", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "dispatch", "verify"], "target_href": "../part6-verification/02-independent-verification.html#s6-2-2", "same_page": false}, {"id": "team_ver", "title": "TeamVerifier", "role_pill": "GoalPredicate 纯谓词", "layer": "facri-system-core · 独立核验", "freq": "无副作用断言", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "verify"], "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-2", "same_page": true}, {"id": "evid_st", "title": "evidence_store", "role_pill": "JSONL 不可变证据", "layer": "facri-system-core · 审计留痕", "freq": "追加持久化写入", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "verify"], "target_href": "../part6-verification/07-constrained-evolution.html#s6-7-2", "same_page": false}], "edges": [{"source": "cap_reg", "target": "team_plan", "label": "契约", "flow": "plan", "tone": "slate", "dashed": false, "both": false}, {"source": "know_mem", "target": "team_plan", "label": "FTS5", "flow": "plan", "tone": "slate", "dashed": false, "both": false}, {"source": "ctx_store", "target": "team_plan", "label": "快照", "flow": "plan", "tone": "slate", "dashed": false, "both": false}, {"source": "team_plan", "target": "team_rt", "label": "DAG", "flow": "dispatch", "tone": "ink", "dashed": false, "both": false}, {"source": "team_rt", "target": "equip_rt", "label": "工装", "flow": "dispatch", "tone": "ochre", "dashed": false, "both": false}, {"source": "team_rt", "target": "team_ver", "label": "完整回执", "flow": "verify", "tone": "forest", "dashed": false, "both": false}, {"source": "equip_rt", "target": "team_ver", "label": "设备态", "flow": "verify", "tone": "ochre", "dashed": true, "both": false}, {"source": "team_ver", "target": "evid_st", "label": "JSONL", "flow": "verify", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="候选任务图上线派发前的五项静态代数核验定理">候选任务图上线派发前的五项静态代数核验定理</h3>
+<p>由工艺模板编译器或动态规划器产出的候选图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒢</mi><annotation encoding="application/x-tex">\mathcal{G}</annotation></semantics></math>
+，在向消息网格发出首条派发报文前，须通过确定性图核验器（Static DAG
+Verifier）的五项多项式时间静态检查：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>静态核验不变量</th>
+<th>形式化数学判据</th>
+<th>算法复杂度</th>
+<th>静态拦截的物理现场隐患</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 拓扑严格无环性</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∄</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> directed cycle in </mtext><mspace width="0.333em"></mspace></mrow><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>E</mi><mtext mathvariant="normal">dep</mtext></msub><mo>∪</mo><msub><mi>E</mi><mtext mathvariant="normal">arm</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\nexists\text{ directed cycle in } (V,\, E_{\text{dep}} \cup E_{\text{arm}})</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>V</mi><mo stretchy="false" form="postfix">∥</mo><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mi>E</mi><mo stretchy="false" form="postfix">∥</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\|V\| + \|E\|)</annotation></semantics></math>
+卡恩拓扑排序</td>
+<td>工序互为前提导致的逻辑死锁挂起</td>
+</tr>
+<tr>
+<td><strong>2. 霍尔前后置类型衔接</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>→</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>E</mi><mtext mathvariant="normal">dep</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>⊢</mo><msubsup><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext><mtext mathvariant="normal">static</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\forall (u \to v) \in E_{\text{dep}},\; \Phi_{\text{post}}(u) \vdash \Psi_{\text{pre}}^{\text{static}}(v)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>E</mi><mo stretchy="false" form="postfix">∥</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\|E\|)</annotation></semantics></math>
+谓词蕴含检查</td>
+<td>未进站精停即调用伸臂、未开舱门即调用放件</td>
+</tr>
+<tr>
+<td><strong>3. 近场使能与退手清场联锁</strong></td>
+<td>任意设施闭门启动节点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mtext mathvariant="normal">run</mtext></msub><annotation encoding="application/x-tex">v_{\text{run}}</annotation></semantics></math>
+必有前驱边
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mtext mathvariant="normal">retract</mtext></msub><mo>→</mo><msub><mi>v</mi><mtext mathvariant="normal">run</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>E</mi><mtext mathvariant="normal">arm</mtext></msub></mrow><annotation encoding="application/x-tex">(v_{\text{retract}} \to v_{\text{run}}) \in E_{\text{arm}}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><msub><mi>V</mi><mtext mathvariant="normal">fac</mtext></msub><mo stretchy="false" form="postfix">∥</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\|V_{\text{fac}}\|)</annotation></semantics></math>
+模式核查</td>
+<td>机械臂尚在加工腔内时误触发舱门闭合</td>
+</tr>
+<tr>
+<td><strong>4. 跨步空间锁区间良定与全序</strong></td>
+<td>锁区间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>v</mi><mtext mathvariant="normal">acq</mtext></msub><mo>,</mo><msub><mi>v</mi><mtext mathvariant="normal">rel</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[v_{\text{acq}}, v_{\text{rel}}]</annotation></semantics></math>
+满足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mtext mathvariant="normal">acq</mtext></msub><msub><mo>≺</mo><mtext mathvariant="normal">topo</mtext></msub><msub><mi>v</mi><mtext mathvariant="normal">rel</mtext></msub></mrow><annotation encoding="application/x-tex">v_{\text{acq}} \prec_{\text{topo}} v_{\text{rel}}</annotation></semantics></math>
+且每条路径必经
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mtext mathvariant="normal">rel</mtext></msub><annotation encoding="application/x-tex">v_{\text{rel}}</annotation></semantics></math>
+；多锁并发申领遵循资源全局字典序
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>ℓ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\ell_1 &lt; \ell_2</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>V</mi><mo stretchy="false" form="postfix">∥</mo><mi>⋅</mi><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">mutex</mtext></msub><mo stretchy="false" form="postfix">∥</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\|V\| \cdot \|\mathcal{I}_{\text{mutex}}\|)</annotation></semantics></math>
+支配树检查</td>
+<td>进站后遗漏释锁长期封锁走廊，或交叉持锁引发循环等待死锁</td>
+</tr>
+<tr>
+<td><strong>5. 线性逻辑持物守恒律</strong></td>
+<td>对每台本体
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+的有序节点链
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>≺</mo><mi>…</mi><mo>≺</mo><msub><mi>v</mi><mi>K</mi></msub></mrow><annotation encoding="application/x-tex">v_1 \prec \dots \prec v_K</annotation></semantics></math>
+，定义持物净变
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>+</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\Delta h(v) \in \{+1, 0, -1\}</annotation></semantics></math>
+：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>k</mi><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>h</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></msubsup><mi mathvariant="normal">Δ</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msub><mi>h</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></msubsup><mi mathvariant="normal">Δ</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\forall k,\; h_0(r) + \sum_{i=1}^{k} \Delta h(v_i) \in \{0, 1\} \;\land\; h_0(r) + \sum_{i=1}^{K} \Delta h(v_i) = 0</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>V</mi><mo stretchy="false" form="postfix">∥</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\|V\|)</annotation></semantics></math>
+前缀和扫描</td>
+<td>重复抓取、持物抢抓第二件，或任务完结时零件仍悬空未安放</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>单次工位交互子图中的线性持物守恒（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum \Delta h = 0</annotation></semantics></math>）与跨步空间区间锁包络关系如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-linear-holding-dag" data-fig-uid="flow-linear-holding-dag-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 4.4-1：受限任务图在单次工位交互子图上同时施加「线性逻辑持物守恒 h ∈ {0,1}」与「从进站直至倒放退手清场的跨步空间独占区间锁」。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-linear-holding-dag-v0-drawer-st_buf" class="diagram-drawer-panel" data-node-drawer="st_buf" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">开阔缓冲区就位并申领区间锁</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 1 · Buffer &amp; Lock · 区间锁起点</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「开阔缓冲区就位并申领区间锁」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">建立无死锁进站前提。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>在瓶颈走廊外安全区一次性锁定目标工位走廊</dd></div>
+      <div><dt>边界约束</dt><dd>未获锁则静稳驻留，绝不提前挤入窄道</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-linear-holding-dag-v0-drawer-st_nav" class="diagram-drawer-panel" data-node-drawer="st_nav" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">受限走廊进站与终端精停</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 2 · Approach · ≤ 25 mm 判稳</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「受限走廊进站与终端精停」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为精细操作提供静稳基座。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>沿无碰撞走廊抵达操作位并等待俯仰衰减</dd></div>
+      <div><dt>边界约束</dt><dd>全程维持工位区间锁不被他机抢占</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-linear-holding-dag-v0-drawer-st_grasp" class="diagram-drawer-panel" data-node-drawer="st_grasp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">双臂闭链夹持与工装释放事务</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 3 · Grasp &amp; Unlatch · 线性资源生产</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「双臂闭链夹持与工装释放事务」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">完成工件所有权从工装向机器人的守恒转移。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>先确认双掌夹紧力 ≥ 2.45 N，再触发工装松开</dd></div>
+      <div><dt>边界约束</dt><dd>严禁未夹稳先松夹具；持物态原子翻转为 h = 1</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-linear-holding-dag-v0-drawer-st_retract" class="diagram-drawer-panel" data-node-drawer="st_retract" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">原轨迹前缀倒放退手清场</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 4 · Prefix Retract · 区间锁终点</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「原轨迹前缀倒放退手清场」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">消除退手重求逆解失败卡死在工位内的风险。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>携带工件沿已验证进手关节序列逆序退出窄门</dd></div>
+      <div><dt>边界约束</dt><dd>退回安全走廊确认清场后方可释放 Lock_B2</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-linear-holding-dag-v0-drawer-st_place" class="diagram-drawer-panel" data-node-drawer="st_place" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">下游工位柔顺安放与脱手核验</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 5 · Admittance Place · 线性资源消费</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「下游工位柔顺安放与脱手核验」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">闭合整条搬运链的物理质量与所有权守恒。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>监测台面支撑反力达标后张开双爪并退手</dd></div>
+      <div><dt>边界约束</dt><dd>终态强制静态核验 ΣΔh = 0，禁止悬空遗留持物</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-linear-holding-dag", "kicker": "L2 TASK GRAPH ALGEBRA · LINEAR HOLDING CONSERVATION & SPANNING MUTEX", "title": "工位作业子图线性持物守恒 (ΣΔh = 0) 与跨步空间独占锁区间 DAG", "meta": "物理工件既不可凭空克隆，亦不可半空湮灭", "rankdir": "LR", "nodes": [{"id": "st_buf", "title": "开阔缓冲区就位并申领区间锁", "role_pill": "h = 0 · Acquire(Lock_B2)", "layer": "Step 1 · Buffer & Lock", "freq": "区间锁起点", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "在瓶颈走廊外安全区一次性锁定目标工位走廊", "contracts": "未获锁则静稳驻留，绝不提前挤入窄道", "summary": "建立无死锁进站前提。", "target": "part4-agent-decision/04-task-modeling.html#s4-4-3", "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-3", "same_page": true}, {"id": "st_nav", "title": "受限走廊进站与终端精停", "role_pill": "h = 0 · Hold(Lock_B2)", "layer": "Step 2 · Approach", "freq": "≤ 25 mm 判稳", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "沿无碰撞走廊抵达操作位并等待俯仰衰减", "contracts": "全程维持工位区间锁不被他机抢占", "summary": "为精细操作提供静稳基座。", "target": "part4-agent-decision/04-task-modeling.html#s4-4-1", "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-1", "same_page": true}, {"id": "st_grasp", "title": "双臂闭链夹持与工装释放事务", "role_pill": "Δh = +1 (h: 0 → 1)", "layer": "Step 3 · Grasp & Unlatch", "freq": "线性资源生产", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "先确认双掌夹紧力 ≥ 2.45 N，再触发工装松开", "contracts": "严禁未夹稳先松夹具；持物态原子翻转为 h = 1", "summary": "完成工件所有权从工装向机器人的守恒转移。", "target": "part4-agent-decision/04-task-modeling.html#s4-4-2", "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-2", "same_page": true}, {"id": "st_retract", "title": "原轨迹前缀倒放退手清场", "role_pill": "h = 1 · Release(Lock_B2)", "layer": "Step 4 · Prefix Retract", "freq": "区间锁终点", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "携带工件沿已验证进手关节序列逆序退出窄门", "contracts": "退回安全走廊确认清场后方可释放 Lock_B2", "summary": "消除退手重求逆解失败卡死在工位内的风险。", "target": "part4-agent-decision/04-task-modeling.html#s4-4-3", "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-3", "same_page": true}, {"id": "st_place", "title": "下游工位柔顺安放与脱手核验", "role_pill": "Δh = -1 (h: 1 → 0)", "layer": "Step 5 · Admittance Place", "freq": "线性资源消费", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "监测台面支撑反力达标后张开双爪并退手", "contracts": "终态强制静态核验 ΣΔh = 0，禁止悬空遗留持物", "summary": "闭合整条搬运链的物理质量与所有权守恒。", "target": "part4-agent-decision/04-task-modeling.html#s4-4-2", "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-2", "same_page": true}], "edges": [{"source": "st_buf", "target": "st_nav", "label": "持锁进入瓶颈区", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "st_nav", "target": "st_grasp", "label": "基座静稳 h=0", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "st_grasp", "target": "st_retract", "label": "持物 h=1 跨步保锁", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "st_retract", "target": "st_place", "label": "清场释锁转运", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<p>在航空制造四区连续协同基准场景中，单台双足机器人的 <code>9</code>
+项业务目标展开为 <code>13</code>
+个原子契约节点；四台双足机器人并发流转时，整张任务图由
+<strong><code>76</code>
+个受上述五项不变量约束的有序节点</strong>构成。</p>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>任务图代数公理
+4.4（跨步区间锁不可碎片化公理）</strong>：凡在几何上无法容纳两台机器人并排错车的盲端工位或单行窄走廊，其空间互斥令牌的作用域须覆盖从「离开开阔缓冲区进入瓶颈（<code>Acquire</code>）」经「按钮、取放、前缀倒放退手」直至「整机完全退出瓶颈回到开阔区（<code>Release</code>）」的完整连通子图闭区间，禁止在工位内部中间停顿拍拆锁释放。</p>
+  
+</aside>
+<h2 id="s4-4-3">4.4.3 用两份计划检验同一个目标</h2>
+<p>针对同一目标<strong>「令四号机从上料台 <code>A4</code>
+提取工装送入加工站 <code>B4</code> 启动加工，随后前往充电桩
+<code>CH4</code>」</strong>，下面对比大模型直出的线性脚本草稿与受限编译器生成的任务图在静态核验器下的审查结果：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>审查维度</th>
+<th>草稿甲：大模型直出的朴素线性脚本</th>
+<th>草稿乙：本系统编译的受约束可核验 DAG</th>
+<th>核验器对草稿甲的静态驳回诊断码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>节点序列拓扑</strong></td>
+<td><code>1. 去 A4 -&gt; 2. 抓工装 -&gt; 3. 去 B4 -&gt; 4. 放工装并启动机床 -&gt; 5. 去 CH4</code></td>
+<td><code>1. 缓冲区申领 Lock_A4 -&gt; 2. 精停 A4 -&gt; 3. 闭链抓工装 (Δh=+1) &amp; 倒放退手 -&gt; 4. 清场释 Lock_A4 -&gt; 5. 缓冲区申领 Lock_B4 &amp; 复核 B4 空闲 -&gt; 6. 精停 B4 -&gt; 7. 柔顺放件支撑核验 (Δh=-1) -&gt; 8. 倒放退手出舱 -&gt; 9. 双阶按压启动 B4 -&gt; 10. 清场释 Lock_B4 &amp; 导航精停 CH4</code></td>
+<td><code>MISSING_RETRACT_BEFORE_FACILITY_START</code>（第 4
+步放件与启动机床间缺少退手清场联锁边）</td>
+</tr>
+<tr>
+<td><strong>持物前缀和曲线
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h(t)</annotation></semantics></math></strong></td>
+<td>若第 4
+步放件无独立支撑核验或异常跳过，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+残留为 <code>+1</code> 直接前往充电桩</td>
+<td>前缀和沿
+<code>0 -&gt; 0 -&gt; +1 -&gt; +1 -&gt; +1 -&gt; +1 -&gt; 0 -&gt; 0 -&gt; 0 -&gt; 0</code>
+闭合，且 <code>0 -&gt; +1 -&gt; 0</code> 翻转绑定异源物理支撑谓词</td>
+<td><code>UNVERIFIED_HOLDING_LIQUIDATION</code>（缺乏异源支撑核销谓词）</td>
+</tr>
+<tr>
+<td><strong>空间锁区间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">mutex</mtext></msub><annotation encoding="application/x-tex">\mathcal{I}_{\text{mutex}}</annotation></semantics></math></strong></td>
+<td>无跨步区间锁，仅隐含单步路径点</td>
+<td>显式闭合 <code>[Step 1, Step 4]</code> 对 <code>Lock_A4</code> 与
+<code>[Step 5, Step 10]</code> 对 <code>Lock_B4</code>
+两个无嵌套交错的跨步独占区间</td>
+<td><code>UNPROTECTED_CONFINED_WORKSPACE</code>（窄工位操作期存在他机闯入窗口）</td>
+</tr>
+<tr>
+<td><strong>下游忙碌容错分支</strong></td>
+<td>假设 <code>B4</code> 始终空闲，若忙则碰撞舱门或报错退出</td>
+<td>在 <code>Step 5</code> 内置三值守卫：若 <code>B4</code>
+忙或未知，在开阔缓冲区持物静稳驻留并周期复查，不提前占用主干过道</td>
+<td><code>MISSING_PRECONDITION_GUARD</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong><code>D</code>
+区终态归位路由细节</strong>：在制造产线最后一个工区（<code>D</code>
+区按钮归档工序）完成后，任务图编译器遵循冻结空间路由规则，直接编排
+<code>translate@D* -&gt; navigate@CH*</code>
+平滑撤出并驶向与主地面齐平的充电泊位（精停判据
+<code>0.025 m / 0.04 rad</code>），不再绕返中间操作位，以缩短尾部清场路径并减少折返交会。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part4-agent-decision/03-decision-context.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">4.3 决策上下文：智能体依据什么作判断</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part4-agent-decision/05-planning-methods.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">4.5 规划方法与选择依据</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s4-4-1" id="toc-s4-4-1">4.4.1
+目标描述期望结果，执行还需要一条路径</a></li>
+<li><a href="#s4-4-2" id="toc-s4-4-2">4.4.2
+用目标条件、技能、依赖与资源描述任务</a>
+<ul>
+<li><a href="#候选任务图上线派发前的五项静态代数核验定理"
+id="toc-候选任务图上线派发前的五项静态代数核验定理">候选任务图上线派发前的五项静态代数核验定理</a></li>
+</ul></li>
+<li><a href="#s4-4-3" id="toc-s4-4-3">4.4.3
+用两份计划检验同一个目标</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

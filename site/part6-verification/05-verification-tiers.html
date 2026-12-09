@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="剖析一项实验通过记录为何随版本、构型与环境改变而丧失外部效度，按对称
+V 模型逐层界定 T0 至 T4
+证据所能支撑的科学结论边界，并为同一核心能力示范分列软件集成、物理仿真与现场真机三层状态的规范结论写法。" />
+  <title>6.5
+验证层级与结论适用范围 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 6 部分 · 结果验证、运行证据与演化</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part6-verification/01-goal-predicates.html">6.1 目标与成功判据</a></li>
+        <li><a href="../part6-verification/02-independent-verification.html">6.2 独立核验与结果判定</a></li>
+        <li><a href="../part6-verification/03-evidence-chain.html">6.3 运行证据的记录与关联</a></li>
+        <li><a href="../part6-verification/04-replay-and-causality.html">6.4 回放、重建与因果分析</a></li>
+        <li><a href="../part6-verification/05-verification-tiers.html" aria-current="page">6.5 验证层级与结论适用范围</a></li>
+        <li><a href="../part6-verification/06-failure-diagnosis.html">6.6 失败诊断与经验沉淀</a></li>
+        <li><a href="../part6-verification/07-constrained-evolution.html">6.7 受约束演化与改进验证</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+    <li><a href="../part6-verification/05-verification-tiers.html" aria-current="page">6.5 验证层级与结论适用范围</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 6 部分 · 结果验证、运行证据与演化</div>
+        <h1 class="title">6.5 验证层级与结论适用范围</h1>
+        <p class="subtitle">验证证据的外部效度衰减规律、V
+模型各层级认识论证明边界及带前置条件的能力结论写法</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s6-5-1">6.5.1 为什么一项通过记录不能覆盖所有运行条件</h2>
+<p>在系统工程与实验验证中，一份「测试通过（<code>PASS</code>）」记录在逻辑上并非无条件成立的绝对命题，而是<strong>绑定在特定运行包络之上的条件蕴涵式</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ValidEvidence</mtext><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>≡</mo><mspace width="0.278em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">CodeHash</mtext><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Morphology</mtext><mo>=</mo><msub><mi mathvariant="script">ℳ</mi><mn>0</mn></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">PhysicsSolver</mtext><mo>=</mo><msub><mi mathvariant="script">𝒫</mi><mn>0</mn></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">EnvDomain</mtext><mo>⊆</mo><msub><mi mathvariant="script">𝒟</mi><mn>0</mn></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo>⟹</mo><mtext mathvariant="normal">CapabilityHolds</mtext><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{ValidEvidence}\!\left(E\right) \;\equiv\; \Big(\text{CodeHash} = H_0 \;\land\; \text{Morphology} = \mathcal{M}_0 \;\land\; \text{PhysicsSolver} = \mathcal{P}_0 \;\land\; \text{EnvDomain} \subseteq \mathcal{D}_0\Big) \implies \text{CapabilityHolds}(C)</annotation></semantics></math></p>
+<p>当前件括号中的任一锚定维度发生未经重验的变更，若仍用旧的
+<code>PASS</code>
+标签直接背书新条件下的运行资格，验证证据的<strong>外部效度（External
+Validity）</strong>便会失效：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>外部效度衰减维度</th>
+<th>发生变更的物理或工程因素</th>
+<th>原通过记录失去担保效力的原因</th>
+<th>禁止跨界套用的边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 机械构型与动力学代际变更</strong></td>
+<td>前代 <code>29</code> 轴双足原型机与新一代 <code>31</code>
+轴双足双臂本体（连杆臂长、腕旋偏置、躯干转动惯量与平行指垫刚度重构）</td>
+<td>逆运动学奇异流形、全身合成质心前移量与指垫接触压力分布在动力学方程上不一致</td>
+<td><strong>禁止跨代转授</strong>：前代机型的历史全身控制资格不自动继承给新一代构型，新构型须独立完成准入阶梯</td>
+</tr>
+<tr>
+<td><strong>2. 物理接触求解保真度差异</strong></td>
+<td>轻量纯运动学积分、开启虚拟焊点吸附的简化仿真与<strong>零虚拟吸附连续刚柔纯摩擦动力学</strong></td>
+<td>运动学仅核查几何无碰撞，虚拟吸附掩盖了夹持滑移与重力扭矩；纯摩擦接触才真实考核法向夹紧力与微滑移</td>
+<td>禁止以纯运动学跑通的多机编排案例宣称「已验证刚体接触抓取稳定性」</td>
+</tr>
+<tr>
+<td><strong>3. 传感光学与声学环境域偏移</strong></td>
+<td>均匀漫反射渲染光照 / 安静录音室与<strong>金属高光加夹爪斜黑影台架 /
+强噪声多人串音车间</strong></td>
+<td>阴影边缘梯度易干扰几何孔边提取，车间噪声与旁人交谈会干扰无声纹门控的通用语音转写</td>
+<td>仿真干净图像与安静录音的识别率不替代实体光学台架与抗噪语音基线核验</td>
+</tr>
+<tr>
+<td><strong>4. 代码、参数与精修显示资产演进</strong></td>
+<td>微调速度斜率上限、新鲜度超时窗口，或更新高精度外观三维网格</td>
+<td>控制相位裕度可能随数毫秒时延变化而改变；精修视觉网格也不得未经碰撞审计混入物理碰撞层</td>
+<td>代码变更须重跑受影响回归层；新精修显示模型仅只读服务于视觉渲染，不自动改变物理碰撞资格</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>四维外部效度边界与越界变更触发重新核签的流向如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-validity-decay-boundary" data-fig-uid="flow-validity-decay-boundary-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 6.5-1：每一验证层级仅能证伪其建模范围内的特定缺陷类；跨越「运动学 → 接触动力学 → 真机非理想硬件」两道鸿沟时设立硬性禁止外推墙。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-validity-decay-boundary-v0-drawer-v_t01" class="diagram-drawer-panel" data-node-drawer="v_t01" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">T0–T1 静态契约与纯算法单测</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Scope 1 · Logic &amp; Math · 秒级全自动</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「T0–T1 静态契约与纯算法单测」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">代码合入的第一道逻辑门槛。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>锁定 21 模块分层、契约内存布局与单函数边界</dd></div>
+      <div><dt>边界约束</dt><dd>盲区：无法反映多进程并发时序与物理接触</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-validity-decay-boundary-v0-drawer-v_t2" class="diagram-drawer-panel" data-node-drawer="v_t2" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">T2 组件级无物理运动学预演</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Scope 2 · Kinematic Stub · 十秒级</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「T2 组件级无物理运动学预演」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">跨越至物理仿真前的组件冒烟关。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>在桩环境下检验规划管线与防腐层状态流转</dd></div>
+      <div><dt>边界约束</dt><dd>严禁外推：零摩擦滑移与零欠驱动倾覆效应</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-validity-decay-boundary-v0-drawer-v_t34s" class="diagram-drawer-panel" data-node-drawer="v_t34s" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">T3/T4-Sim 多进程纯接触物理仿真</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Scope 3 · Pure Contact Sim · 零虚拟吸附</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「T3/T4-Sim 多进程纯接触物理仿真」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">当前 Preview 版四机协同与双臂操作的核心实证层。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>真实运行全套多进程二进制与双层柔顺指垫摩擦求解</dd></div>
+      <div><dt>边界约束</dt><dd>严禁外推：未覆盖真实电机齿隙温漂、地面油污与无线突发丢包</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-validity-decay-boundary-v0-drawer-v_real" class="diagram-drawer-panel" data-node-drawer="v_real" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">T4-Real (M6) 物理真机现场验证</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">Scope 4 · Physical Field · 当前挂牌待执行</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「T4-Real (M6) 物理真机现场验证」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">通往生产现场签发的唯一终极证据。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>在目标物理本体与真实工装现场执行端到端闭环验收</dd></div>
+      <div><dt>边界约束</dt><dd>未实测通过前公开标注 PENDING，绝不借用旧代机型历史结论</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-validity-decay-boundary", "kicker": "L2 EXTERNAL VALIDITY · EVIDENCE SCOPE & NON-EXTRAPOLATION FIREWALL", "title": "T0–T4 各级验证产物的证据效力范围与禁止跨层外推防火墙", "meta": "下层通过是上层准入的必要条件，但绝非上层免检的充分条件", "rankdir": "LR", "nodes": [{"id": "v_t01", "title": "T0–T1 静态契约与纯算法单测", "role_pill": "证伪：类型错配 / 依赖倒置 / 数值溢出", "layer": "Scope 1 · Logic & Math", "freq": "秒级全自动", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "锁定 21 模块分层、契约内存布局与单函数边界", "contracts": "盲区：无法反映多进程并发时序与物理接触", "summary": "代码合入的第一道逻辑门槛。", "target": "part6-verification/05-verification-tiers.html#s6-5-1", "target_href": "../part6-verification/05-verification-tiers.html#s6-5-1", "same_page": true}, {"id": "v_t2", "title": "T2 组件级无物理运动学预演", "role_pill": "证伪：状态机死锁 / 逆解不可达", "layer": "Scope 2 · Kinematic Stub", "freq": "十秒级", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "在桩环境下检验规划管线与防腐层状态流转", "contracts": "严禁外推：零摩擦滑移与零欠驱动倾覆效应", "summary": "跨越至物理仿真前的组件冒烟关。", "target": "part6-verification/05-verification-tiers.html#s6-5-1", "target_href": "../part6-verification/05-verification-tiers.html#s6-5-1", "same_page": true}, {"id": "v_t34s", "title": "T3/T4-Sim 多进程纯接触物理仿真", "role_pill": "证伪：接触滑脱 / 步态失稳 / 走廊死锁", "layer": "Scope 3 · Pure Contact Sim", "freq": "零虚拟吸附", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "真实运行全套多进程二进制与双层柔顺指垫摩擦求解", "contracts": "严禁外推：未覆盖真实电机齿隙温漂、地面油污与无线突发丢包", "summary": "当前 Preview 版四机协同与双臂操作的核心实证层。", "target": "part6-verification/05-verification-tiers.html#s6-5-2", "target_href": "../part6-verification/05-verification-tiers.html#s6-5-2", "same_page": true}, {"id": "v_real", "title": "T4-Real (M6) 物理真机现场验证", "role_pill": "证伪：传感器外参温漂 / 线束干涉 / 真机通信", "layer": "Scope 4 · Physical Field", "freq": "当前挂牌待执行", "tone": "terracotta", "status": "P", "dashed": true, "flows": ["all"], "pattern": "在目标物理本体与真实工装现场执行端到端闭环验收", "contracts": "未实测通过前公开标注 PENDING，绝不借用旧代机型历史结论", "summary": "通往生产现场签发的唯一终极证据。", "target": "part6-verification/05-verification-tiers.html#s6-5-3", "target_href": "../part6-verification/05-verification-tiers.html#s6-5-3", "same_page": true}], "edges": [{"source": "v_t01", "target": "v_t2", "label": "静态与原语 100% 通过", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "v_t2", "target": "v_t34s", "label": "跨越接触动力学鸿沟", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "v_t34s", "target": "v_real", "label": "跨越真机硬件鸿沟 (禁直接外推)", "tone": "terracotta", "flow": "all", "dashed": true, "both": false}]}</script>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>验证资格非传递公理
+6.5（禁止跨构型与跨保真度资格套用公理）</strong>：验证通过结论的有效域封闭在其执行时的「代码配置哈希
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+机器人运动学动力学构型
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+物理接触保真度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+传感器环境域」四维笛卡尔积包络之内；<strong>低保真层级或旧机械构型的历史通过记录，对高保真物理接触层或新一代硬件本体不具自动担保传递性</strong>。</p>
+  
+</aside>
+<h2 id="s6-5-2">6.5.2 按 V 模型解释每层证据的证明范围</h2>
+<p>为避免以局部算子单测替代系统闭环结论、以运动学编排替代刚柔接触力学结论、或以物理仿真替代全尺寸真机现场放行，风行·天枢按
+<code>1.7</code> 章的对称 V 模型划定<strong>五级证据证明标尺（Five-Tier
+Epistemic Evidence Ruler）</strong>。</p>
+<p><code>T0</code> 至 <code>T4</code>
+各级验证阶梯的自动化门禁与追踪制品结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="evidence-verification-ladder" data-fig-uid="evidence-verification-ladder-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/evidence-verification-ladder.svg" alt="V 模型 T0–T4 五级验证阶梯与四条禁止跨级/跨代外推红线" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">V 模型 T0–T4 五级验证阶梯与四条禁止跨级/跨代外推红线</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="evidence-verification-ladder-f0-drawer-tier_l0" class="diagram-drawer-panel" data-node-drawer="tier_l0" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L0 · 静态契约与零步体检</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tier L0 · 静态门禁 · 零物理步长</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L0 · 静态契约与零步体检」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保文档声明、基线摘要、源码目录与配置清单结构一致且无违规。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>构建期只读核验</dd></div>
+      <div><dt>边界约束</dt><dd>运行 check_docs / check_architecture / check_factory_runtime_baseline；不跑物理</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="evidence-verification-ladder-f0-drawer-tier_l1" class="diagram-drawer-panel" data-node-drawer="tier_l1" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L1 · 原生单元与接触回归</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tier L1 · 单元测试 · 纯内存 / 单步回放</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L1 · 原生单元与接触回归」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">验证各模块核心算法与无锁原语在隔离输入下的行为正确性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>确定性数值回归</dd></div>
+      <div><dt>边界约束</dt><dd>Rust 算法单测、pytest unit 与 448 对 condim=6 接触回归；不证连续多工位</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="evidence-verification-ladder-f0-drawer-tier_l2" class="diagram-drawer-panel" data-node-drawer="tier_l2" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L2 · C919 T3 运动学编排</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tier L2 · 运动学推演 · 零步 MJCF 编译</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L2 · C919 T3 运动学编排」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">证实异构机坪多机协作规划与资产绑定逻辑无结构冲突。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>五层拓扑与 DAG 校验</dd></div>
+      <div><dt>边界约束</dt><dd>验证 9 异构体 (UGV vy==0)、8 设施锁与 G1–G4 门禁；零接触力学与重力</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="evidence-verification-ladder-f0-drawer-tier_l3" class="diagram-drawer-panel" data-node-drawer="tier_l3" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L3 · 多进程纯接触回路</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Tier L3 · SIM 物理回路 · 4×多进程 封闭回路</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L3 · 多进程纯接触回路」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">证明端到端软件栈与纯接触物理引擎在连续多机循环中真实协作有效。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>连续物理多机集成</dd></div>
+      <div><dt>边界约束</dt><dd>包含 510/510 纯接触、SIT-F3 (16 工位循环) 与 R4 V0-&gt;V1；仍属 SIM_SAL 域</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="evidence-verification-ladder-f0-drawer-tier_l4" class="diagram-drawer-panel" data-node-drawer="tier_l4" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L4 · 真机对等同步验收</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">Tier L4 · 物理真机 · 现场逐机标定监管</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L4 · 真机对等同步验收」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">最高等级实证层级，仅当真实硬件在场执行并留存审计记录时方可签发。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>REAL_HAL 现场验收</dd></div>
+      <div><dt>边界约束</dt><dd>facrictl start --real 下 R1 对等锁步与真实传感器回路；需独立签发</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="evidence-verification-ladder-f0-drawer-red_extrap" class="diagram-drawer-panel" data-node-drawer="red_extrap" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">红线 01 · 严禁跨级外推</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Redline 01 · 反外推 · 强制标注证据等级</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「红线 01 · 严禁跨级外推」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止把静态编译或离线运动学测试误报为全真物理或实机合格。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>证据界限隔离</dd></div>
+      <div><dt>边界约束</dt><dd>L0–L2 不得充当物理成功；L3 SIM 通过绝不直接等价为 L4 真机放行</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="evidence-verification-ladder-f0-drawer-red_inherit" class="diagram-drawer-panel" data-node-drawer="red_inherit" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">红线 02 · 严禁跨代继承</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Redline 02 · 资产隔离 · 构型身份锁定</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「红线 02 · 严禁跨代继承」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">避免旧代机型历史遗留参数在未标定情况下误注入新机器人控制环。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>历史归档隔离</dd></div>
+      <div><dt>边界约束</dt><dd>2026-10 G1 AMO / REVO2 资格与标定参数绝对不转给 FACRI 或异构新机型</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/01-embodiment-representation.html#s3-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="evidence-verification-ladder-f0-drawer-red_preview" class="diagram-drawer-panel" data-node-drawer="red_preview" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">红线 03 · 展示隔离碰撞</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Redline 03 · 渲染边界 · 只读渲染隔离</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「红线 03 · 展示隔离碰撞」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保美观的可视化模型不会未经动力学审核就改变碰撞几何。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>视觉-物理资产解耦</dd></div>
+      <div><dt>边界约束</dt><dd>Option W2 / WebGL 精修外观模型标为 preview_only，绝不自动赋予物理碰撞资格</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="evidence-verification-ladder-f0-drawer-red_honest" class="diagram-drawer-panel" data-node-drawer="red_honest" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">红线 04 · 真实留痕与主权</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Redline 04 · 治权诚实 · 全历史账本保留</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「红线 04 · 真实留痕与主权」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">维护工程验证可信度，所有实验正反两面证据均公开可查。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>不可篡改审计原则</dd></div>
+      <div><dt>边界约束</dt><dd>完整保留 R4 V0 FAIL 与真实计数；废除 RTF 0.5 停机，禁止篡改基线 JSON</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="evidence-mujoco-contact-stack">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part1-overview/05-mechanisms-and-timescales.html#s1-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "evidence-verification-ladder", "title": "V 模型 T0–T4 五级验证阶梯与四条禁止跨级/跨代外推红线", "kicker": "EVIDENCE 02 · VERIFICATION LADDER & GOVERNANCE REDLINES", "meta": "T0 Static -> T1 Unit -> T2 Impl -> T3 SwIT (20/20) -> T4 SIT (M6 待现场)", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "V-MODEL VERIFICATION LADDER (T0 -> T4)", "title": "逐级递增证据范畴（T0–T3 20/20，T4 分项，M6 真机待执行）", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "FOUR UNBREAKABLE GOVERNANCE REDLINES", "title": "四条不可逾越工程治理红线", "tone": "terracotta", "dashed": false, "note": ""}], "nodes": [{"id": "tier_l0", "title": "L0 · 静态契约与零步体检", "role_pill": "28 文档 · 84 IDL · 0 步", "layer": "Tier L0 · 静态门禁", "freq": "零物理步长", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "ladder"], "target_href": "../part6-verification/05-verification-tiers.html#s6-5-2", "same_page": true}, {"id": "tier_l1", "title": "L1 · 原生单元与接触回归", "role_pill": "CTest + 448 对接触", "layer": "Tier L1 · 单元测试", "freq": "纯内存 / 单步回放", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "ladder"], "target_href": "../part6-verification/05-verification-tiers.html#s6-5-2", "same_page": true}, {"id": "tier_l2", "title": "L2 · C919 T3 运动学编排", "role_pill": "9 异构体 · 零重力", "layer": "Tier L2 · 运动学推演", "freq": "零步 MJCF 编译", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "ladder"], "target_href": "../part6-verification/05-verification-tiers.html#s6-5-2", "same_page": true}, {"id": "tier_l3", "title": "L3 · 多进程纯接触回路", "role_pill": "510/510 + SIT-F3", "layer": "Tier L3 · SIM 物理回路", "freq": "4×多进程 封闭回路", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "ladder", "redlines"], "target_href": "../part6-verification/05-verification-tiers.html#s6-5-2", "same_page": true}, {"id": "tier_l4", "title": "L4 · 真机对等同步验收", "role_pill": "dust_dds R1 锁步", "layer": "Tier L4 · 物理真机", "freq": "现场逐机标定监管", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "ladder", "redlines"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "red_extrap", "title": "红线 01 · 严禁跨级外推", "role_pill": "L3 SIM != L4 REAL", "layer": "Redline 01 · 反外推", "freq": "强制标注证据等级", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "redlines"], "target_href": "../part6-verification/05-verification-tiers.html#s6-5-2", "same_page": true}, {"id": "red_inherit", "title": "红线 02 · 严禁跨代继承", "role_pill": "G1 资格不转 FACRI", "layer": "Redline 02 · 资产隔离", "freq": "构型身份锁定", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all"], "target_href": "../part3-embodiment/01-embodiment-representation.html#s3-1-1", "same_page": false}, {"id": "red_preview", "title": "红线 03 · 展示隔离碰撞", "role_pill": "r180 preview_only", "layer": "Redline 03 · 渲染边界", "freq": "只读渲染隔离", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "red_honest", "title": "红线 04 · 真实留痕与主权", "role_pill": "保留 V0 FAIL · 手动停机", "layer": "Redline 04 · 治权诚实", "freq": "全历史账本保留", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "redlines"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}], "edges": [{"source": "tier_l0", "target": "tier_l1", "label": "", "flow": "ladder", "tone": "slate", "dashed": false, "both": false}, {"source": "tier_l1", "target": "tier_l2", "label": "", "flow": "ladder", "tone": "ochre", "dashed": false, "both": false}, {"source": "tier_l2", "target": "tier_l3", "label": "", "flow": "ladder", "tone": "forest", "dashed": false, "both": false}, {"source": "tier_l3", "target": "tier_l4", "label": "", "flow": "ladder", "tone": "terracotta", "dashed": false, "both": false}, {"source": "tier_l3", "target": "red_extrap", "label": "L3 != L4", "flow": "redlines", "tone": "terracotta", "dashed": true, "both": false}, {"source": "tier_l4", "target": "red_honest", "label": "真实留痕", "flow": "redlines", "tone": "terracotta", "dashed": true, "both": false}]}</script>
+</figure>
+<h3
+id="一t0-t4-五级验证阶梯的证明上限与越界禁区对照矩阵">一、<code>T0 ~ T4</code>
+五级验证阶梯的证明上限与越界禁区对照矩阵</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>验证阶梯层级</th>
+<th>受控测试环境与注入激励</th>
+<th>产出的可审计证据制品</th>
+<th>该层证据可支撑的<strong>最高结论</strong></th>
+<th>该层证据<strong>禁止越界替代</strong>的高阶结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>T0</code> 静态架构、需求追踪与基线门禁</strong></td>
+<td>全仓模块依赖有向图、<code>20</code>
+项系统需求双向追踪矩阵、冻结运行参数基线哈希与公开文档源文</td>
+<td>零逆向依赖报告、<code>20/20</code>
+需求追踪完备性报告、运行基线零篡改校验单与文档规范校验报告</td>
+<td>证明软件分层无循环依赖、每条安全需求均有代码与测试落点、运行参数未为拼凑通过率被私自放宽</td>
+<td><strong>不证明运行期动态逻辑、并发无死锁或物理闭环稳定性</strong></td>
+</tr>
+<tr>
+<td><strong><code>T1</code> 纯函数与代数边界单测</strong></td>
+<td>奇异雅可比位姿、跨零点四元数、乱序回退时间戳、位翻转畸形二进制帧</td>
+<td>确定性数值误差上界断言、<code>100%</code>
+畸形帧拦截计数与纯函数零崩溃报告</td>
+<td>证明局部几何变换、陷波滤波公式、五门判别筛与时空驻留算子在数学定义域内计算准确</td>
+<td><strong>不证明多异步组件组装后的状态机完备性或进程间调度时延</strong></td>
+</tr>
+<tr>
+<td><strong><code>T2</code> 组件契约与负例黑盒验证</strong></td>
+<td>面向独立核心组件（五维规划器、单写者租约核、预写账本网关、独立核验器、离线演化状态机）注入违约与中断序列</td>
+<td>组件级正负例契约报告（含超载剪枝、缺支撑否决
+<code>RELEASE_SUPPORT_UNVERIFIED</code> 、崩溃重启转
+<code>UNKNOWN</code> 等负例）</td>
+<td>证明各独立子系统在合法与异常边界输入下均满足霍尔前后置契约与保守安全否决规则</td>
+<td><strong>未引入真实操作系统多进程调度、零拷贝共享内存并发读写与网络传输抖动</strong></td>
+</tr>
+<tr>
+<td><strong><code>T3</code> 跨进程软件集成（SwIT）</strong></td>
+<td>单宿主机真实拉起完整多进程组、零拷贝共享内存槽、会话隔离协同网格与南向协议环回（覆盖全部
+<code>20/20</code> 系统级需求）</td>
+<td>真实跨进程通信时序容器、<code>1000 ms</code> 失联看门狗
+<code>LOCAL_HOLD</code> 触发曲线、代际围栏拦截计数与跨层双向追踪表</td>
+<td>证明四平面软件架构在真实原生多进程隔离与异步消息交织下端到端协议自洽、无锁争用死锁</td>
+<td><strong>物理环境由确定性桩或轻量运动学积分驱动，未考核欠驱动倒立摆倾覆、纯摩擦微滑移与真实光学退化</strong></td>
+</tr>
+<tr>
+<td><strong><code>T4</code> 分项系统与物理实证（SIT）</strong></td>
+<td>按物理保真度分项执行：(<code>a</code>) 四机十六工位
+<code>200 Hz</code> 零吸附刚柔接触物理仿真；(<code>b</code>)
+九机双层流形异构编排；(<code>c</code>)
+无头前端只读投影；(<code>d</code>) 双槽签名包原子回滚；(<code>e</code>)
+实体机械臂相机光学质检台架；(<code>f</code>) 全尺寸双足真机场地</td>
+<td>带 <code>SHA-256</code> 血缘的全周期物理时序容器、<code>17</code> 段
+<code>&gt;= 2026-11-20</code> 实录视频、同初态 <code>V0/V1</code>
+配对失败与成功档案</td>
+<td><strong>按实际跑通的分项逐项对应</strong>：接触仿真分项证实
+<code>31</code>
+轴平衡与纯摩擦深腔取放闭环有效；真机台架分项证实真实金属反光与夹爪阴影下光学缺件检出有效</td>
+<td><strong>分项之间禁止横向串证</strong>：九机运动学分项不代表九车碰撞力学验证；物理仿真与局部光学真机台架<strong>不替代全尺寸双足人形现场上电带载整机放行（<code>SIT-05 / M6</code>）</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s6-5-3">6.5.3 写出一项带条件的能力结论</h2>
+<p>撰写技术验收报告或安全评审结论时，所有核心能力声明统一采用<strong>「软件契约集成层
++ 连续接触动力学实证层 +
+物理硬件实测与待证留白层」三层显式定界格式</strong>。以下以<strong>「受限窄门双臂纯摩擦工装取放与异源支撑核验能力」</strong>作为标准范本：</p>
+<h3 id="一标准三层定界能力声明范本">一、标准三层定界能力声明范本</h3>
+<ol type="1">
+<li><strong>第一层：跨进程软件契约与故障闭锁层（<code>T0 ~ T3</code>
+已全量闭环验证）</strong>：
+<ul>
+<li>在原生多进程隔离、零拷贝共享内存与会话隔离协同网格环境下，已验证从祈使意图槽位完备性门禁、任务有向无环图线性持物守恒校验（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum \Delta h = 0</annotation></semantics></math>）、单写者互斥控制租约停稳交接（腰部重锁角速度门限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mover><mi mathvariant="bold-italic">𝒒</mi><mo accent="true">̇</mo></mover><mtext mathvariant="normal">waist</mtext></msub><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo>≤</mo><mn>0.02</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow></mrow><annotation encoding="application/x-tex">\|\dot{\mathbf{q}}_{\text{waist}}\|_{\infty} \le 0.02\text{ rad/s}</annotation></semantics></math>）、跨网失联逾
+<code>1000 ms</code> 独立切入 <code>LOCAL_HOLD</code>
+原位保姿，直至独立核验器否决无台面接触支撑的单源释放回执（<code>RELEASE_SUPPORT_UNVERIFIED</code>）的端到端状态机闭环。</li>
+</ul></li>
+<li><strong>第二层：连续刚柔接触物理动力学层（<code>T4</code>
+物理仿真分项，已于 <code>2026-11-20</code> 至 <code>2026-11-24</code>
+多批次归档实证）</strong>：
+<ul>
+<li>在 <code>200 Hz</code>（<code>5.0 ms</code>
+积分步长）且<strong>关闭虚拟焊点与刚性吸附简化</strong>的连续刚柔接触动力学环境下，证实
+<code>31</code> 自由度双足双臂人形本体能够：(<code>i</code>)
+仅凭平行柔顺指垫纯库仑摩擦接触（单垫稳态法向夹紧力约 <code>2.45 N</code>
+，纯悬空加减速最大微滑移
+<code>&lt; 0.0521 mm</code>）稳固抱持刚性框体工装；(<code>ii</code>)
+依靠双掌 <code>SE(3)</code>
+闭链锁距与七轴冗余零空间内收双肘逆运动学（<code>49</code>
+候选全序列预检，平均试探由 <code>16.5</code> 次压降至
+<strong><code>1.37</code>
+次</strong>）无碰撞进出狭窄加工舱门；(<code>iii</code>)
+依靠无腕力传感器定向腕旋高阻尼（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mtext mathvariant="normal">wrist</mtext></msub><mo>=</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">\lambda_{\text{wrist}} = 0.35</annotation></semantics></math>
+，近伸直奇异区噪声放大由 <code>6.25x</code> 压降至
+<strong><code>1.43x</code></strong> ，竖直托力稳态零偏
+<strong><code>0.000 N</code></strong>）完成柔顺触底释放，并在四机十六工位并发流转及下游忙碌原地抱件驻留
+<code>76.8 s</code> 工况下实现 <code>9/9</code> 全工序闭环通过。</li>
+</ul></li>
+<li><strong>第三层：物理硬件台架已证边界与全尺寸真机待证留白（<code>T4</code>
+硬件分项定界）</strong>：
+<ul>
+<li><strong>已完成物理真机台架实证项</strong>：航空端盖零件在真实金属表面高光与夹爪斜投射黑影干扰下的四倍光学超分、阴影几何擦除与圆周缺件精定位，已在实体工业机械臂与工位高清相机物理台架上实测通过（见
+<code>2026-11-25</code> 实录
+<code>MED-PERC-01</code>）；全尺寸双足本体的南向二进制防腐适配协议与加密签名双槽（<code>A/B</code>）原子回滚机制亦已完成环回核验。</li>
+<li><strong>保留待外场核签项（<code>SIT-05 / M6</code>）</strong>：新一代
+<code>31</code>
+自由度全尺寸物理双足双臂人形真机在真实车间地面摩擦波动、谐波减速器长时带载温升漂移及机械装配公差耦合条件下的<strong>整机上电带载跨区行走与深腔取放现场验收，标定为待物理硬件场地联调完成后独立签署，不以上述物理仿真或局部光学台架记录替代</strong>。</li>
+</ul></li>
+</ol>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>技术披露准则</strong>：明确交代「已在何种受控条件下证明到何种精度」与「哪一环物理真机整机试验尚待现场核签」，是保障工程交付边界清晰可信的基础。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part6-verification/04-replay-and-causality.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">6.4 回放、重建与因果分析</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part6-verification/06-failure-diagnosis.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">6.6 失败诊断与经验沉淀</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s6-5-1" id="toc-s6-5-1">6.5.1
+为什么一项通过记录不能覆盖所有运行条件</a></li>
+<li><a href="#s6-5-2" id="toc-s6-5-2">6.5.2 按 V
+模型解释每层证据的证明范围</a>
+<ul>
+<li><a href="#一t0-t4-五级验证阶梯的证明上限与越界禁区对照矩阵"
+id="toc-一t0-t4-五级验证阶梯的证明上限与越界禁区对照矩阵">一、<code>T0 ~ T4</code>
+五级验证阶梯的证明上限与越界禁区对照矩阵</a></li>
+</ul></li>
+<li><a href="#s6-5-3" id="toc-s6-5-3">6.5.3 写出一项带条件的能力结论</a>
+<ul>
+<li><a href="#一标准三层定界能力声明范本"
+id="toc-一标准三层定界能力声明范本">一、标准三层定界能力声明范本</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

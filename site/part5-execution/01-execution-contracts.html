@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · article theme" />
+  <meta name="description" content="剖析高层任务节点直接下发在网络延迟与语义歧义下引发物理误动的根源，建立包含唯一请求身份、单调代数令牌、时限门控与完备回执状态机的执行契约模型，并推导回执丢失后先查证现场状态再裁决幂等重发的安全准则。" />
+  <title>5.1
+从任务计划到执行契约 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-article.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-article">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html" aria-current="page">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 5 部分 · 实时执行与系统协同</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part5-execution/01-execution-contracts.html" aria-current="page">5.1 从任务计划到执行契约</a></li>
+        <li><a href="../part5-execution/02-multiscale-closed-loop.html">5.2 多时间尺度与本体闭环控制</a></li>
+        <li><a href="../part5-execution/03-runtime-communication.html">5.3 运行通信与数据时效</a></li>
+        <li><a href="../part5-execution/04-authority-and-handoff.html">5.4 控制权、模式切换与动作衔接</a></li>
+        <li><a href="../part5-execution/05-cross-entity-coordination.html">5.5 跨本体、设施与人的协同</a></li>
+        <li><a href="../part5-execution/06-fault-isolation-recovery.html">5.6 异常隔离、干预与恢复</a></li>
+        <li><a href="../part5-execution/07-observability-timing-diag.html">5.7 运行观测与时序诊断</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+    <li><a href="../part5-execution/01-execution-contracts.html" aria-current="page">5.1 从任务计划到执行契约</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 5 部分 · 实时执行与系统协同</div>
+        <h1 class="title">5.1 从任务计划到执行契约</h1>
+        <p class="subtitle">不可逆物理动作的幂等性难题、单调代数令牌契约及回执丢失条件下的状态查证与安全重发准则</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s5-1-1">5.1.1 为什么同一项计划会产生不同的执行理解</h2>
+<p>全局受限任务规划器编译出拓扑无环、线性持物守恒且跨步空间锁相容的任务图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒢</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>,</mo><msub><mi>E</mi><mtext mathvariant="normal">dep</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{G} = (V, E_{\text{dep}})</annotation></semantics></math>
+之后，任务节点从认知编排面跨越车间无线网络抵达端侧具身本体时，仍面临一道纯软件服务中较少出现的边界问题：<strong>高层符号工序节点本身不包含自解释的连续时空终止条件与抗网络抖动幂等机制</strong>。</p>
+<p>若编排端仅把「去上料台取件」或「按压二区机床启动按钮」作为无代际、无前置守卫的裸远程调用发送给执行端，双方对「何时合法启动、何时超时中止、何时判定完成」容易产生状态机分歧：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>跨平面指令分派模式</th>
+<th>隐含假设</th>
+<th>车间网络与物理耦合现场的实际条件</th>
+<th>引发的跨层执行失效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 无回执单向广播（Fire-and-Forget）</strong></td>
+<td>假设信道零丢包，且「发出命令」等价于「动作按预期发生」</td>
+<td>车间金属机柜多径遮挡导致下行丢包，或端侧因窄道障碍提前减速驻留</td>
+<td>编排器按固定计时推进下一步，向尚未进站停稳的本体提前派发伸臂指令</td>
+</tr>
+<tr>
+<td><strong>2. 超时盲目重试（Naive At-Least-Once Retry）</strong></td>
+<td>假设所有操作如同只读查询
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(f(x)) = f(x)</annotation></semantics></math>
+天然幂等</td>
+<td>物理接触与设备启停是<strong>不可逆状态跃迁</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x_{k+1} = \Phi(x_k, u)</annotation></semantics></math>
+，二次施力会作用于已改变的现场</td>
+<td>机器人已松爪放妥工装或已按下启动键，仅回程确认包丢失；盲目重发导致空爪二次下压或误触停机</td>
+</tr>
+<tr>
+<td><strong>3. 无代际围栏的可靠长队列（Unfenced FIFO
+Queue）</strong></td>
+<td>假设只要传输层保证按序送达，迟到消息延后执行仍然安全</td>
+<td>重规划或人工暂停发生后，无线网卡重传缓冲区内滞留的百毫秒前旧阶段指令仍在投递途中</td>
+<td>机器人刚站稳准备伸双臂入窄门，三百毫秒前重传迟到的「继续向前迈步微调」旧包送达，引起机身晃动擦碰</td>
+</tr>
+<tr>
+<td><strong>4. 形式化代数围栏执行契约（FACRI Epoch-Fenced
+Contract）</strong></td>
+<td>承认网络异步有损且物理发力不可逆，用代数围栏与物理对账收束不确定性</td>
+<td>单调代际令牌拦截跨代迟到包；回执丢失时先查幂等缓存与现场独立物理观测，再裁决重传或续接</td>
+<td>将网络层的「至少一次消息可达」收敛为物理层的<strong>「至多一次不可逆机械发力」</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>裸任务计划向端侧执行转化时，需要明确解决三项结构问题：</p>
+<ol type="1">
+<li><strong>参照系与终止流形的语义界定</strong>：「移动到工位前方」是指底盘几何中心滑入靶点圆域即可，还是必须同时将航向角误差收敛至阈值内并在连续驻留窗口内维持静稳？若编排端按静稳停妥的前提紧接着派发深腔伸臂契约，而执行端按几何擦边滑过的标准提前报完工，交接瞬间便会产生动态超调干涉。</li>
+<li><strong>异步网络下的跨代迟到指令串扰（Cross-Epoch Late-Command
+Intrusion）</strong>：在多机遥测与多径衰落并存的工业现场，控制报文的传输尾延迟可能偶发升至数百毫秒。一旦系统在此期间经历了人工暂停、局部退避或计划修订，滞留在网络管道中的前一代在途命令必须在驱动器输出力矩前由代数围栏直接拦截。</li>
+<li><strong>不可逆物理动作的非天然幂等性（Non-Idempotence of
+Irreversible Physical
+Actions）</strong>：松开夹爪释放数千克工装、按压物理按钮触发加工舱闭门切削，都是改变客观世界能量与接触状态的单向过程。回执超时并不等于动作未发生，未经现场状态查证的自动重试会直接突破安全边界。</li>
+</ol>
+<figure class="doc-video" data-media-id="MED-MANIP-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-MANIP-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-lease-handoff-walk-to-manip-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>行走与上肢操作唯一控制令牌交接及迟到旧指令拦截（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:fbb9c72edf）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>物理执行幂等化公理
+5.1（至多一次不可逆发力公理）</strong>：在异步有损通信网之上驱动不可逆物理执行器时，协议层允许对<strong>带唯一身份的查询与回执拉取</strong>实施幂等重传，但物理驱动层对同一请求标识
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+须保证<strong>至多一次不可逆机械发力（At-Most-Once Irreversible
+Actuation）</strong>；凡遇去重记录缺失或边界未决，现场独立物理观测对账优先于指令重放。</p>
+  
+</aside>
+<h2 id="s5-1-2">5.1.2 执行请求的身份、条件与回执语义</h2>
+<p>为消除跨网分派的语义歧义与迟到串扰，全局编排面与端侧能力协调层之间不传递自由格式动作字符串，而是将每次工序节点分派封装为七元组<strong>形式化执行契约（Formal
+Execution Contract）</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\mathcal{E}_{\text{req}}</annotation></semantics></math>
+：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">req</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">⟨</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>r</mi><mtext mathvariant="normal">target</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">guard</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">deadline</mtext></msub><mo stretchy="true" form="postfix">⟩</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal{E}_{\text{req}} = \left\langle \text{ID}_{\text{session}},\; \text{ID}_{\text{req}},\; e_{\text{epoch}},\; r_{\text{target}},\; C_k(\mathbf{u}),\; \Psi_{\text{guard}},\; \Delta T_{\text{deadline}} \right\rangle</annotation></semantics></math></p>
+<h3
+id="一执行契约七元组字段的代数语义与门控职责">一、执行契约七元组字段的代数语义与门控职责</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>契约组成字段</th>
+<th>数学表示与值域</th>
+<th>端侧准入核验不等式 / 匹配律</th>
+<th>拦截的物理或分布式故障模式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>运行会话标识</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><mo>∈</mo><msub><mi mathvariant="double-struck">𝕌</mi><mn>128</mn></msub></mrow><annotation encoding="application/x-tex">\text{ID}_{\text{session}} \in \mathbb{U}_{128}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><mo>=</mo><msub><mtext mathvariant="normal">Session</mtext><mtext mathvariant="normal">local</mtext></msub></mrow><annotation encoding="application/x-tex">\text{ID}_{\text{session}} = \text{Session}_{\text{local}}</annotation></semantics></math></td>
+<td>拦截跨实验场次、跨仿真案例残留进程的跨会话指令污染</td>
+</tr>
+<tr>
+<td><strong>请求全局唯一标识</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo>∈</mo><msub><mi mathvariant="double-struck">𝕌</mi><mn>128</mn></msub></mrow><annotation encoding="application/x-tex">\text{ID}_{\text{req}} \in \mathbb{U}_{128}</annotation></semantics></math></td>
+<td>主键索引端侧环形幂等回执表
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">idem</mtext></msub><mo stretchy="false" form="prefix">[</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathcal{T}_{\text{idem}}[\text{ID}_{\text{req}}]</annotation></semantics></math></td>
+<td>识别回程丢包引发的重复投递，支撑零机械动作回执重放</td>
+</tr>
+<tr>
+<td><strong>单调控制代际令牌</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℕ</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">e_{\text{epoch}} \in \mathbb{N}^+</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><mo>=</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mtext mathvariant="normal">target</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e_{\text{epoch}} = e_{\text{active}}(r_{\text{target}})</annotation></semantics></math></td>
+<td>拦截暂停、取消、接管或重规划之前滞留网络的迟到旧指令</td>
+</tr>
+<tr>
+<td><strong>受控目标实体标识</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext mathvariant="normal">target</mtext></msub><mo>∈</mo><msub><mi mathvariant="script">𝒜</mi><mtext mathvariant="normal">fleet</mtext></msub><mo>∪</mo><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">cell</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{target}} \in \mathcal{A}_{\text{fleet}} \cup \mathcal{F}_{\text{cell}}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext mathvariant="normal">target</mtext></msub><mo>=</mo><mtext mathvariant="normal">SelfID</mtext></mrow><annotation encoding="application/x-tex">r_{\text{target}} = \text{SelfID}</annotation></semantics></math></td>
+<td>防止多机共享协同网格中的邻机误领与广播串扰</td>
+</tr>
+<tr>
+<td><strong>有界参数化能力调用</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="bold-italic">𝒖</mi><mo>∈</mo><msub><mi mathvariant="script">𝒰</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">C_k(\mathbf{u}),\; \mathbf{u} \in \mathcal{U}_k</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>∈</mo><msub><mi mathvariant="script">𝒰</mi><mrow><mi>k</mi><mo>,</mo><mtext mathvariant="normal">converged</mtext></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u} \in \mathcal{U}_{k,\text{converged}}(t)</annotation></semantics></math></td>
+<td>拒绝超出当前实时收敛能力包络（如降额载荷或工作空间）的越界参数</td>
+</tr>
+<tr>
+<td><strong>显式启动前置守卫</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">guard</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{guard}}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒲</mi><mtext mathvariant="normal">local</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>⊨</mo><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">guard</mtext></msub></mrow><annotation encoding="application/x-tex">\mathcal{W}_{\text{local}}(t_0) \models \Psi_{\text{guard}}</annotation></semantics></math></td>
+<td>发力前自检机身静稳度、持物一致性、电量下限与控制租约可获性</td>
+</tr>
+<tr>
+<td><strong>单调到期预算时限</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">deadline</mtext></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">\Delta T_{\text{deadline}} \in \mathbb{R}^+</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>t</mi><mtext mathvariant="normal">now</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>−</mo><msubsup><mi>t</mi><mtext mathvariant="normal">accept</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>≤</mo><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">deadline</mtext></msub></mrow><annotation encoding="application/x-tex">t_{\text{now}}^{\text{mono}} - t_{\text{accept}}^{\text{mono}} \le \Delta T_{\text{deadline}}</annotation></semantics></math></td>
+<td>防止受阻动作长期占用单写者控制租约与车间共享走廊互斥锁</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>其中，<strong>单调控制代际令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><annotation encoding="application/x-tex">e_{\text{epoch}}</annotation></semantics></math>（Monotonic
+Epoch Fencing
+Token）</strong>用于隔离新旧决策周期：每当某台具身本体经历人工定向暂停、任务取消、异常驻留恢复或局部计划修订时，其权威控制代际单调递增
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>←</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e_{\text{active}} \leftarrow e_{\text{active}} + 1</annotation></semantics></math>
+。凡满足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><mo>&lt;</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub></mrow><annotation encoding="application/x-tex">e_{\text{epoch}} &lt; e_{\text{active}}</annotation></semantics></math>
+的迟到报文，无论其轨迹参数在几何上是否合法，均在零力矩改动状态下直接丢弃并返回代际过期拒绝码。</p>
+<h3
+id="二五态确定性执行回执状态机与现场副作用承诺">二、五态确定性执行回执状态机与现场副作用承诺</h3>
+<p>端侧接纳或驳回执行契约后，不返回笼统的布尔值
+<code>true / false</code>，而是输出绑定<strong>现场物理副作用承诺（Physical
+Side-Effect Commitment）</strong>的五态结构化回执
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">resp</mtext></msub><annotation encoding="application/x-tex">\mathcal{E}_{\text{resp}}</annotation></semantics></math>
+：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>确定性回执状态</th>
+<th>状态性质</th>
+<th>现场物理副作用的形式化承诺</th>
+<th>上层编排器的后续流转分支</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Accepted / Running</code>（已接纳执行中）</strong></td>
+<td>非终态（周期刷新心跳）</td>
+<td>前置守卫
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">guard</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{guard}}</annotation></semantics></math>
+自检通过，已获取本地单写者控制租约并开始产生物理运动</td>
+<td>启动基于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">deadline</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{deadline}}</annotation></semantics></math>
+的进度守望；允许在同代际内监督执行或下发高优抢占暂停</td>
+</tr>
+<tr>
+<td><strong><code>ActionCompleted</code>（动作终态完成）</strong></td>
+<td>终态（写入幂等缓存）</td>
+<td>端侧轨迹跟踪与本地后置条件已闭合，附带完工时刻位姿、夹爪持物快照及源采样时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math></td>
+<td><strong>不直接采信为任务总成功</strong>，移交第六部分独立结果谓词与因果时间窗核验器做跨源复核</td>
+</tr>
+<tr>
+<td><strong><code>RejectedBeforeMotion</code>（准入零动作拒绝）</strong></td>
+<td>终态（零物理改变保证）</td>
+<td>因代际过期、前置未就绪或能力降级在首拍发力前即被驳回，<strong>承诺
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="bold-italic">𝒒</mi><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">\Delta \mathbf{q} = \mathbf{0}</annotation></semantics></math>
+且环境零接触改变</strong></td>
+<td>无需复杂现场盘点，可直接依拒绝原因刷新代际、等待前置就绪或改派邻近合格空闲本体</td>
+</tr>
+<tr>
+<td><strong><code>AbortedInSafeHold</code>（执行期受阻安全中止）</strong></td>
+<td>终态（部分位移已发生）</td>
+<td>动作已开展，中途遭遇碰撞预警、逆解奇异、看门狗超时或人工暂停，已在当前安全位闭锁力矩保持</td>
+<td><strong>禁止原样盲目重试或他机抢单</strong>，须基于当前驻留位姿与在途持物令牌进入局部修订或排障</td>
+</tr>
+<tr>
+<td><strong><code>UnknownPendingAudit</code>（状态未决待查证）</strong></td>
+<td>终态（记忆断层告警）</td>
+<td>仅在独立设施网关经历断电或进程重启、预写账本存在未闭合在途事务时显式上报</td>
+<td>锁定自动重发通道，转入跨源物理传感器与控制器寄存器的现场状态对账流程</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>回执状态区分边界</strong>：不得将
+<code>RejectedBeforeMotion</code> 与 <code>AbortedInSafeHold</code>
+合并为单一的 <code>ExecutionFailed</code>
+错误码。前者代表现场零位移改变，可安全改派他机；后者代表机械臂可能已伸入舱门半程或双手正抱持工件停在半途，若误按前者改派另一台机器人驶向同一工位，容易造成双机空间干涉。</p>
+  
+</aside>
+<h2 id="s5-1-3">5.1.3 回执丢失后，怎样判断能否重发</h2>
+<p>全局编排器发出契约请求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\mathcal{E}_{\text{req}}</annotation></semantics></math>
+后，若在规定通信往返窗口内未收到终态回执
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">resp</mtext></msub><annotation encoding="application/x-tex">\mathcal{E}_{\text{resp}}</annotation></semantics></math>
+，需要区分三种真实情形：<strong>去程请求包在无线网丢失（端侧未动作）</strong>、<strong>动作已完成而仅回程确认包丢失</strong>，或<strong>网关在动作中途重启导致内存去重表清空</strong>。</p>
+<p>回执丢失窗口期内按「先幂等查表、后独立物理观测对账、再代数围栏裁决」消解不确定性的交互时序如下：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="seq" data-viz-id="seq-lost-receipt-reconcile" data-fig-uid="seq-lost-receipt-reconcile-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 L1-03：禁止把网络无锁幂等重试直接套用到物理动作；超时无回执时必须先读取幂等账本与物理传感器真值，按三分支分流处置。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "seq", "id": "seq-lost-receipt-reconcile", "kicker": "L1 SEQUENCE 03 · QUERY-BEFORE-RETRY IDEMPOTENT ACTUATION", "title": "物理世界「至多一次发力」：回执丢失后的先查证后重发三分支对账时序", "timeUnit": "ms", "tMax": 600, "ticks": [0, 100, 200, 300, 400, 500, 600], "lanes": [{"id": "agent", "title": "任务协调代理", "subtitle": "持有幂等键 k_req", "tone": "slate"}, {"id": "wal", "title": "预写事务账本网关", "subtitle": "PENDING/COMMITTED", "tone": "ochre"}, {"id": "phys", "title": "物理执行机构与位移计", "subtitle": "不可逆物理状态", "tone": "forest"}], "bands": [{"t0": 0, "t1": 240, "label": "首次派发与回执网络丢失", "tone": "ochre"}, {"t0": 250, "t1": 600, "label": "先查证对账期 (严禁盲目二次发力)", "tone": "forest"}], "messages": [{"from": "agent", "to": "wal", "t0": 20, "t1": 65, "label": "提交动作 (k_req #81)", "tone": "slate", "detail": "附带全局唯一幂等键 k_req 与前置物理条件指纹"}, {"from": "wal", "to": "phys", "t0": 75, "t1": 155, "label": "落账 PENDING 并驱动机构", "tone": "forest", "detail": "先持久化预写记录，再向物理夹具发送机械动作脉冲"}, {"from": "wal", "to": "agent", "t0": 170, "t1": 230, "label": "ACK 回执在途丢包", "tone": "terracotta", "dashed": true, "rejected": true, "detail": "物理动作实际已到位，但上行无线回执丢失，调用方触发 250 ms 超时"}, {"from": "agent", "to": "wal", "t0": 265, "t1": 330, "label": "步骤 1：携带 k_req 查证状态", "tone": "ochre", "detail": "超时后严禁直接重发新动作脉冲，必须先发起只读对账查询"}, {"from": "wal", "to": "phys", "t0": 335, "t1": 415, "label": "步骤 2：回读异源传感器真值", "tone": "forest", "detail": "核对 LVDT 位移计与限位开关物理读数，消除账本悬疑态"}, {"from": "wal", "to": "agent", "t0": 430, "t1": 555, "label": "步骤 3：合成幂等已达成回执", "tone": "forest", "detail": "分支 A 已到位直接补回执；分支 B 未送达才原键重发；分支 C 半程卡滞转故障"}]}</script>
+</figure>
+<h3
+id="一三层递进式状态查证与重发裁决矩阵">一、三层递进式状态查证与重发裁决矩阵</h3>
+<p>设待核查的不可逆动作为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C_k(\mathbf{u})</annotation></semantics></math>（例如在二区台面受控松爪释放工装或触发加工舱启动事务），端侧环形幂等缓存映射为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">idem</mtext></msub><annotation encoding="application/x-tex">\mathcal{T}_{\text{idem}}</annotation></semantics></math>
+，现场独立可观测状态谓词（夹爪编码器开度、台面独立接触力支撑、机床主轴运行寄存器）为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}_{\text{phys}}(t)</annotation></semantics></math>
+。系统执行如下分支裁决律：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Decision</mtext><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">ReplayCachedReceipt</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">idem</mtext></msub><mo stretchy="false" form="prefix">[</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo>∈</mo><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">idem</mtext></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">ResendWithSameID</mtext><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo>,</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo>∉</mo><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">idem</mtext></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mo>¬</mo><mtext mathvariant="normal">Restarted</mtext><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>⊨</mo><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">guard</mtext></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">SynthesizeCompletionFromAudit</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><mtext mathvariant="normal">Restarted</mtext><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>⊨</mo><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">post</mtext></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">BumpEpochAndReconcilePlan</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><mtext mathvariant="normal">Restarted</mtext><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>⊭</mo><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">post</mtext></msub></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\text{Decision}(\text{ID}_{\text{req}}) = \begin{cases} \text{ReplayCachedReceipt}(\mathcal{T}_{\text{idem}}[\text{ID}_{\text{req}}]), &amp; \text{if } \text{ID}_{\text{req}} \in \mathcal{T}_{\text{idem}} \\ \text{ResendWithSameID}(\text{ID}_{\text{req}}, e_{\text{active}}), &amp; \text{if } \text{ID}_{\text{req}} \notin \mathcal{T}_{\text{idem}} \;\land\; \neg\text{Restarted} \;\land\; \mathcal{W}(t) \models \Psi_{\text{guard}} \\ \text{SynthesizeCompletionFromAudit}(\mathcal{O}_{\text{phys}}), &amp; \text{if } \text{Restarted} \;\land\; \mathcal{O}_{\text{phys}}(t) \models \Psi_{\text{post}} \\ \text{BumpEpochAndReconcilePlan}(e_{\text{active}}+1), &amp; \text{if } \text{Restarted} \;\land\; \mathcal{O}_{\text{phys}}(t) \not\models \Psi_{\text{post}} \end{cases}</annotation></semantics></math></p>
+<p>对应的现场处置流程如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>回执超时后的查证发现</th>
+<th>端侧与物理现场的客观状态</th>
+<th>协议查询与物理驱动的准入裁决</th>
+<th>系统执行的恢复步骤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>情形一：同
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+探针命中端侧已完成幂等表</strong></td>
+<td>动作已执行完毕，端侧环形缓存
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">idem</mtext></msub><annotation encoding="application/x-tex">\mathcal{T}_{\text{idem}}</annotation></semantics></math>
+中封存了该
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+的终态回执与采样快照，仅上一次无线回传丢包</td>
+<td><strong>允许协议层拉取回执，禁止物理层二次驱动电机</strong></td>
+<td>端侧识别重复主键
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+，在<strong>零关节位移、零力矩扰动</strong>下直接重传封存的原始终态回执，编排器衔接独立结果核验</td>
+</tr>
+<tr>
+<td><strong>情形二：端侧未重启、幂等表无该
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+且前置守卫仍成立</strong></td>
+<td>去程请求包在抵达端侧前丢失；端侧控制租约与工位物理状态与派发前一致，无不可逆副作用发生</td>
+<td><strong>允许携带原
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+与当前有效代际
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><annotation encoding="application/x-tex">e_{\text{active}}</annotation></semantics></math>
+安全重发并执行</strong></td>
+<td>编排器重投同一契约主键，端侧首次写入幂等表、锁定控制租约并启动机械动作</td>
+</tr>
+<tr>
+<td><strong>情形三：端侧或设施网关发生过进程重启，预写账本提示在途未决</strong></td>
+<td>请求为「松爪放件」或「启动加工」，重启清空了易失内存缓存，动作可能未开始、执行半程或已完成</td>
+<td><strong>禁止直接重发原动作指令，升级为跨源物理状态对账</strong></td>
+<td>先读取独立物理证据
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}_{\text{phys}}(t)</annotation></semantics></math>
+：若夹爪已张开且台面建立稳定法向接触支撑（或机床已在闭门运转），则补齐事实进入后验核验；若工装仍稳持在掌心且机床空闲，则递增代际
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e_{\text{active}} + 1</annotation></semantics></math>
+从当前实测姿态生成受控续接契约</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>协议与物理观测分工</strong>：通信协议的重传机制无法替代物理世界的状态观测。将唯一请求身份
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+、单调控制代际
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><annotation encoding="application/x-tex">e_{\text{epoch}}</annotation></semantics></math>
+与现场物理对账结合后，即便车间无线网络发生丢包闪断，执行端也不会产生重复按压或空爪二次下压动作。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part4-agent-decision/07-feedback-and-revision.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">4.7 执行反馈与计划修订</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part5-execution/02-multiscale-closed-loop.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">5.2 多时间尺度与本体闭环控制</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s5-1-1" id="toc-s5-1-1">5.1.1
+为什么同一项计划会产生不同的执行理解</a></li>
+<li><a href="#s5-1-2" id="toc-s5-1-2">5.1.2
+执行请求的身份、条件与回执语义</a>
+<ul>
+<li><a href="#一执行契约七元组字段的代数语义与门控职责"
+id="toc-一执行契约七元组字段的代数语义与门控职责">一、执行契约七元组字段的代数语义与门控职责</a></li>
+<li><a href="#二五态确定性执行回执状态机与现场副作用承诺"
+id="toc-二五态确定性执行回执状态机与现场副作用承诺">二、五态确定性执行回执状态机与现场副作用承诺</a></li>
+</ul></li>
+<li><a href="#s5-1-3" id="toc-s5-1-3">5.1.3
+回执丢失后，怎样判断能否重发</a>
+<ul>
+<li><a href="#一三层递进式状态查证与重发裁决矩阵"
+id="toc-一三层递进式状态查证与重发裁决矩阵">一、三层递进式状态查证与重发裁决矩阵</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="针对「任务已下达但现场机器人未动作」这一典型跨层诊断难题，建立贯通会话、任务、请求、代际与双时钟的因果关联观测模型，并给出从预期因果链二分定位首处偏离事件及诚实界定证据缺失盲区的工程方法。" />
+  <title>5.7
+运行观测与时序诊断 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html" aria-current="page">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 5 部分 · 实时执行与系统协同</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part5-execution/01-execution-contracts.html">5.1 从任务计划到执行契约</a></li>
+        <li><a href="../part5-execution/02-multiscale-closed-loop.html">5.2 多时间尺度与本体闭环控制</a></li>
+        <li><a href="../part5-execution/03-runtime-communication.html">5.3 运行通信与数据时效</a></li>
+        <li><a href="../part5-execution/04-authority-and-handoff.html">5.4 控制权、模式切换与动作衔接</a></li>
+        <li><a href="../part5-execution/05-cross-entity-coordination.html">5.5 跨本体、设施与人的协同</a></li>
+        <li><a href="../part5-execution/06-fault-isolation-recovery.html">5.6 异常隔离、干预与恢复</a></li>
+        <li><a href="../part5-execution/07-observability-timing-diag.html" aria-current="page">5.7 运行观测与时序诊断</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+    <li><a href="../part5-execution/07-observability-timing-diag.html" aria-current="page">5.7 运行观测与时序诊断</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 5 部分 · 实时执行与系统协同</div>
+        <h1 class="title">5.7 运行观测与时序诊断</h1>
+        <p class="subtitle">跨层静默失效的可观测性设计、因果标识与单调时间轴对齐以及首处偏离点二分定位法</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s5-7-1">5.7.1 面对「任务已下达，现场没有动作」，先查哪里</h2>
+<p>在横跨认知编排、分布式协同网格、端侧四加一多进程闭环与外部工业设施的具身系统中，联调与运维阶段较难排查的往往不是单个进程崩溃退出（进程退出有明确的信号与栈信息），而是<strong>跨层静默不动作（Cross-Layer
+Silent
+Non-Actuation）</strong>：操作员在交互终端上看到话语已被接收，车间内的四台双足机器人却保持原地站立，界面上也未弹出硬件故障告警。</p>
+<p>如果缺乏结构化的可观测性与排障流程，现场容易陷入盲目试错：怀疑模型推理卡顿、重启车间交换机、怀疑逆运动学无解，甚至直接重启整套服务；而盲目重启不仅耗费时间，还会清空内存中记录当前等待谓词的第一现场状态。</p>
+<p>依据 <code>1.3</code>
+章的四平面单向授权因果拓扑，一条任务意图从自然语言转化为物理关节力矩，依次经过<strong>五个确定性的跨层因果交接断面（Five
+Causal
+Cross-Sections）</strong>。排障的第一步不是在数十兆文本日志中逐行线性检索（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math>），而是在<strong>全局契约与共享内存状态摘要断面</strong>上执行对数复杂度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\log_2 5)</annotation></semantics></math>
+的<strong>五断面二分检查</strong>：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>因果交接断面编号与位置</th>
+<th>该断面核验的核心状态不变量</th>
+<th>断面呈「合法阻断」时的典型现场原因</th>
+<th>断面呈「异常断流」时的典型系统故障</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>断面 A：语用分类与槽位授权断面</strong>（交互入口
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+认知编排核）</td>
+<td><code>SpeechAct == TASK_COMMIT</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒮</mi><mtext mathvariant="normal">missing</mtext></msub><mo>=</mo><mi>⌀</mi></mrow><annotation encoding="application/x-tex">\mathcal{S}_{\text{missing}} = \varnothing</annotation></semantics></math></td>
+<td>话语实为只读状态查询（零动作属预期），或因缺失机号/工位槽位挂起于
+<code>Clarify</code> 等待操作员追认</td>
+<td>推理网关多泳道信号量队列满载返回繁忙码，或语音转写置信度低于入场阈值</td>
+</tr>
+<tr>
+<td><strong>断面 B：任务拓扑解锁与资源仲裁断面</strong>（任务图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒢</mi><annotation encoding="application/x-tex">\mathcal{G}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+调度出队器）</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>u</mi><mo>≺</mo><mi>v</mi><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Verified</mtext><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\forall u \prec v,\; \text{Verified}(u)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">MutexGranted</mtext><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{MutexGranted}(v)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">FacilityReady</mtext><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{FacilityReady}(v)</annotation></semantics></math></td>
+<td>目标工序正等待前驱节点核验闭合、等待窄走廊互斥令牌释放，或因下游机床忙碌处于
+<code>Hold &amp; Reobserve</code> 抱件等待</td>
+<td>前置设施网关重启后处于 <code>UNKNOWN</code>
+未决锁定态，导致依赖边尚未解锁</td>
+</tr>
+<tr>
+<td><strong>断面 C：跨网契约投递与端侧准入断面</strong>（协同网格
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+端侧能力路由器）</td>
+<td>收到端侧同代际
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><annotation encoding="application/x-tex">e_{\text{active}}</annotation></semantics></math>
+的 <code>Accepted</code> 回执</td>
+<td>端侧准入核因驻车偏置导致 <code>49</code>
+候选逆解无解或电量/能力降额，主动返回零动作拒绝
+<code>RejectedBeforeMotion</code></td>
+<td>车间无线分区丢包失联，或请求携带过期代际
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>&lt;</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub></mrow><annotation encoding="application/x-tex">e &lt; e_{\text{active}}</annotation></semantics></math>
+被端侧五门判别筛拦截</td>
+</tr>
+<tr>
+<td><strong>断面 D：单写者控制租约与实时护盾断面</strong>（运动生成器
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>200 Hz</code> 全身网关）</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mtext mathvariant="normal">writer</mtext></msub><mo>=</mo><msub><mi>ℓ</mi><mtext mathvariant="normal">active</mtext></msub></mrow><annotation encoding="application/x-tex">\ell_{\text{writer}} = \ell_{\text{active}}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub><mo>≤</mo><mn>250</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}} \le 250\text{ ms}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+非 <code>LOCAL_HOLD</code></td>
+<td>正在等待进站底盘静稳门禁或退舱腰部角速度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0.02</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow></mrow><annotation encoding="application/x-tex">\le 0.02\text{ rad/s}</annotation></semantics></math>
+重锁门禁闭合后再交权</td>
+<td>运动规划子进程阻塞超时触发 <code>250 ms</code>
+看门狗，底层网关已回落 <code>SafeHold</code> 保姿锁定</td>
+</tr>
+<tr>
+<td><strong>断面
+E：南向防腐适配与物理驱动断面</strong>（<code>200 Hz</code> 网关
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+动力学引擎 / 硬件伺服总线）</td>
+<td>南向输出帧序号
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mtext mathvariant="normal">seq</mtext></msub><annotation encoding="application/x-tex">k_{\text{seq}}</annotation></semantics></math>
+连续递增
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+驱动使能位 <code>Armed == true</code></td>
+<td>硬件急停按钮处于按下锁定态，或设施面板近场物理按钮尚未按压使能</td>
+<td>全关节标定零位签名校验不符被防腐层硬件闭锁，或南向物理通信线缆/驱动供电中断</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>二分排查步骤</strong>：先查<strong>断面
+C</strong>（端侧是否返回接单回执 <code>Accepted</code>）。若断面 C
+未接单，向上游查 <strong>A /
+B</strong>（未闭合槽位、等待资源锁，还是准入驳回）；若断面 C
+已接单却未产生位移，向下游查 <strong>D / E</strong>（未获写租约、触发
+<code>SafeHold</code>
+，还是南向硬件闭锁）。两步检查即可定位到具体层级。</p>
+  
+</aside>
+<h2 id="s5-7-2">5.7.2 用关联标识与时间基准重建一次动作</h2>
+<p>传统多进程机器人系统难以事后复盘的一个主要原因，是各层日志采用异构时间与标识体系：认知层按墙上日历时间输出文本日志，网络中间件记录主题包计数，底层控制环记录相对启动帧号；三套记录并列时，难以判定一次机身微晃发生在代际切换之前
+<code>3 ms</code> 还是之后 <code>3 ms</code>。</p>
+<p>为在亚毫秒级精度上将跨四个平面、多个异步进程的离散事件与连续波形拼接为同一张确定性因果图，全栈遥测、契约报文与共享内存帧头统一内嵌<strong>五维结构化因果追踪键（Five-Tuple
+Causal Trace Key）</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">TraceHeader</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">⟨</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">session</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">plan</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">node</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.278em"></mspace><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mtext mathvariant="normal">agent</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mtext mathvariant="normal">lease</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>k</mi><mtext mathvariant="normal">seq</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">⟩</mo></mrow></mrow><annotation encoding="application/x-tex">\text{TraceHeader}(e_i) = \left\langle \text{ID}_{\text{session}},\; \left(\text{ID}_{\text{plan}},\, \text{ID}_{\text{node}}\right),\; \text{ID}_{\text{req}},\; \left(r_{\text{agent}},\, e_{\text{epoch}},\, \ell_{\text{lease}},\, k_{\text{seq}}\right),\; \left(t_{\text{src}},\, t_{\text{mono}}\right) \right\rangle</annotation></semantics></math></p>
+<h3
+id="一五维追踪键的跨平面关联与无侵扰观测准则">一、五维追踪键的跨平面关联与无侵扰观测准则</h3>
+<ol type="1">
+<li><strong>纵向跨四平面的外键关联</strong>：给定任务图中的任意单步节点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">node</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{node}}</annotation></semantics></math>
+，诊断引擎沿唯一外键
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">req</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{req}}</annotation></semantics></math>
+即可精确抽取编排器的出队时刻、网络传输往返耗时、端侧准入核验快照、所获单写者控制租约号
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mtext mathvariant="normal">lease</mtext></msub><annotation encoding="application/x-tex">\ell_{\text{lease}}</annotation></semantics></math>
+的起止窗口，以及在该租约号下由 <code>200 Hz</code>
+网关写出的每一帧执行器指令序列
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mtext mathvariant="normal">seq</mtext></msub><annotation encoding="application/x-tex">k_{\text{seq}}</annotation></semantics></math>
+，无需靠相近时间戳猜测因果归属。</li>
+<li><strong>横向双时钟基准对齐（物理源采样时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><annotation encoding="application/x-tex">t_{\text{src}}</annotation></semantics></math>
++ 单调纳秒时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><annotation encoding="application/x-tex">t_{\text{mono}}</annotation></semantics></math>）</strong>：所有跨进程时序排列与超时计算均锚定于不受系统日历跳变干扰的单调时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><annotation encoding="application/x-tex">t_{\text{mono}}</annotation></semantics></math>
+；在核查「感知定位残差是否诱发导航减速」等物理几何问题时，则同步对照传感器硬件曝光或激光旋转源时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><annotation encoding="application/x-tex">t_{\text{src}}</annotation></semantics></math>
+，在同一时间游标下并排比对腰臂关节角速度、激光横摆新息残差、旁路安全心跳间隔与设施预写账本翻转时刻。</li>
+<li><strong>无锁只读旁路观测公理（Zero-Heisenberg Non-Intrusive
+Probing）</strong>：无论是三维态势工作台订阅历史回放流，还是工程师在终端挂载共享内存只读探针核查实时帧头，观测消费者对高频实时生产者不施加互斥锁等待与反向背压，避免挂载诊断工具本身阻塞
+<code>5 ms</code> 控制环。</li>
+</ol>
+<h2 id="s5-7-3">5.7.3 找到第一处偏离预期的事件</h2>
+<p>在闭环耦合系统中，一处底层根因往往会在数百毫秒内触发一连串下游连带告警：例如「激光雷达点云源超时
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>20 Hz</code> 导航器因定位新鲜度越界停止输出新曲率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>50 Hz</code> 步态环检测上游停更自动平滑斜坡刹停
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+进站执行契约超出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">deadline</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{deadline}}</annotation></semantics></math>
+上报安全中止
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+下游双臂抓取节点与三区质检节点挂起不解锁」。若仅盯着最晚出现的表层现象（「质检节点未启动」或「双臂未抓取」）排查机械臂逆解，便会偏离真实根因。</p>
+<p>时序根因诊断的任务，是在跨层因果有向无环图与单调时间轴上定位<strong>首处偏离点（First
+Point of Divergence,
+FPD）</strong>——即满足「其全部直接上游父事件均遵守各自时空契约，而其自身输出首次违背预期不变量或时限预算」的最早事件
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^*</annotation></semantics></math>
+：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mrow><mi>e</mi><mo>∈</mo><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">trace</mtext></msub></mrow></munder><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">subject to</mtext><mspace width="1.0em"></mspace><mo>¬</mo><mtext mathvariant="normal">ContractHolds</mtext><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mo>∀</mo><mi>u</mi><mo>∈</mo><mtext mathvariant="normal">Parents</mtext><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">ContractHolds</mtext><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">True</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e^* = \arg\min_{e \in \mathcal{E}_{\text{trace}}} t_{\text{mono}}(e) \quad \text{subject to} \quad \neg\text{ContractHolds}(e) \;\land\; \left(\forall u \in \text{Parents}(e),\; \text{ContractHolds}(u) = \text{True}\right)</annotation></semantics></math></p>
+<p>跨五断面二分收敛与首处偏离点（FPD）时序定位过程如下：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="seq" data-viz-id="seq-fpd-binary-search" data-fig-uid="seq-fpd-binary-search-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 L1-05：面对多进程复杂异常，禁止凭表象盲猜；通过比对 S1–S5 五道标准化因果断面的契约不变量，仅需 ⌈log2(5)⌉ = 3 次探针即可锁定真实病灶。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "seq", "id": "seq-fpd-binary-search", "kicker": "L1 SEQUENCE 05 · FIRST POINT OF DIVERGENCE (FPD) BINARY ISOLATION", "title": "端到端五道因果断面与首处偏离断面 (FPD) 三步二分排障法", "timeUnit": "步", "tMax": 10, "ticks": [0, 2, 4, 6, 8, 10], "lanes": [{"id": "s12", "title": "断面 S1/S2：意图与能力派发", "subtitle": "DAG & 令牌契约", "tone": "slate"}, {"id": "s3", "title": "断面 S3：端侧规划与门禁核", "subtitle": "中点首探断面", "tone": "ochre"}, {"id": "s4", "title": "断面 S4：200 Hz 伺服指令输出", "subtitle": "下游二分断面", "tone": "terracotta"}, {"id": "s5", "title": "断面 S5：物理接触与环境回执", "subtitle": "终端实测断面", "tone": "forest"}], "bands": [{"t0": 0.4, "t1": 3.4, "label": "第 1 探：中点断面 S3", "tone": "ochre"}, {"t0": 3.7, "t1": 6.7, "label": "第 2 探：下游断面 S4", "tone": "terracotta"}, {"t0": 7.0, "t1": 9.7, "label": "第 3 探：锁定首处偏离 FPD", "tone": "forest"}], "messages": [{"from": "s5", "to": "s3", "t0": 0.6, "t1": 2.2, "label": "探针 1：核查中点 S3 轨迹契约", "tone": "ochre", "detail": "若 S3 规划轨迹全序列可解且无碰撞，则一次性排除上游 S1/S2 认知与调度嫌疑"}, {"from": "s12", "to": "s3", "t0": 2.3, "t1": 3.2, "label": "上游 S1→S3 契约一致 (PASS)", "tone": "forest", "dashed": true, "detail": "确认意图解析、互斥锁与 49 候选逆解输出完全符合预期"}, {"from": "s3", "to": "s4", "t0": 4.0, "t1": 5.8, "label": "探针 2：核查 S4 力矩/斜率限幅输出", "tone": "terracotta", "detail": "对比规划参考角 q_ref 与保护帧裁剪后的下发指令 q_cmd 是否发生饱和或看门狗降级"}, {"from": "s4", "to": "s5", "t0": 7.2, "t1": 9.2, "label": "探针 3：定位 S4→S5 接触滑移偏离", "tone": "terracotta", "detail": "若 S4 指令正常而 S5 法向支撑力 f_z 跌落，则精确锁定为末端接触摩擦或台面标定偏差"}]}</script>
+</figure>
+<h3
+id="一三次跨层诊断案例的首处偏离定位与不可观测盲区标注">一、三次跨层诊断案例的首处偏离定位与不可观测盲区标注</h3>
+<p>规范的工程诊断不仅要定位已被传感器记录到的根因
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^*</annotation></semantics></math>
+，还要在物理观测链因断电或断线而终止时，如实界定已知证据与不可观测盲区的边界：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>现场观察到的表层静默或异常症状</th>
+<th>五断面二分与单调时间轴回溯轨迹</th>
+<th>定位的首处偏离事件
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^*</annotation></semantics></math></th>
+<th>证据边界外的不可知项与披露规范</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>案例一</strong>：操作员口头下达加工指令后，全场四台机器人保持原地静止，无故障告警</td>
+<td>探针首查断面
+C（零分派请求）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+上溯断面 A：追踪记录显示 <code>t = 1.820 s</code>
+意图分类命中祈使类，但必填槽位 <code>robot_scope == UNBOUND</code>
+，状态机转入 <code>Clarify</code> 分支并已播报追问语音</td>
+<td><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^*</annotation></semantics></math>
+位于断面 A
+语用授权未闭合</strong>（属槽位欠定保护机制正常生效，非控制环异常）</td>
+<td>无系统证据缺失；操作员补充确认「四台全部执行」后，任务图于百毫秒内编译出队</td>
+</tr>
+<tr>
+<td><strong>案例二</strong>：四号双足本体已停靠二区加工站门前且底盘静稳达标，但持续一分钟未伸双臂投料</td>
+<td>探针查断面 A/B/C 进站契约已于 <code>t = 138.400 s</code>
+核验闭合；查后续放件节点在断面 B 处于 <code>Hold &amp; Reobserve</code>
+态
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+关联设施通道可见 <code>t = 138.780 s</code>
+二区机床权威状态为「闭门切削忙碌（接收许可为假）」</td>
+<td><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^*</annotation></semantics></math>
+锁定为外部二区机床前序工艺周期延长
+<code>76.8 s</code></strong>（四号机按安全策略抱件驻留等待，非机械臂规划阻塞）</td>
+<td>若外部机床控制器仅开放「忙/闲」开关量而未开放内部数控代码剩余秒数寄存器，则精确剩余切削秒数属主机外部不可知变量，诊断界面须如实显示「等待外部设施完工跃迁」而非伪造倒计时百分比</td>
+</tr>
+<tr>
+<td><strong>案例三</strong>：外部总线联调中，断面 D 显示
+<code>200 Hz</code>
+网关连续输出合法关节指令帧，但外部执行机构突然停机失联</td>
+<td>比对共享内存与南向记录：<code>t = 412.005 s</code> 控制帧
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>82401</mn></mrow><annotation encoding="application/x-tex">k = 82401</annotation></semantics></math>
+正常写出且校验完好；<code>t = 412.010 s</code>
+起南向适配层连续无硬件回传，并于 <code>412.260 s</code>（满
+<code>250 ms</code> 看门狗）触发断流闭锁</td>
+<td><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^*</annotation></semantics></math>
+定位在 <code>t = 412.010 s</code>
+南向物理通信线缆断开或外部驱动板掉电时刻</strong></td>
+<td>从 <code>412.010 s</code>
+物理网线断开起直至现场上电复查前，外部伺服驱动板内部的本地抱闸吸合微秒状态处于主机可观测视界之外；诊断报告须将
+<code>412.010 s</code>
+标定为「主机侧可观测终点」，不在离线报告中臆测未采样的外部板载状态</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>诊断认识论公理
+5.7（观测视界诚实公理）</strong>：工业诊断系统既要依靠五维追踪键与单调时钟把可观测域内的首处偏离点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^*</annotation></semantics></math>
+定位到毫秒与单帧序号，也须在物理断线、掉电或外部黑盒寄存器边界处标明<strong>可观测视界终点线</strong>，明确区分「已证实事实」与「视界外待现场核查项」。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part5-execution/06-fault-isolation-recovery.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">5.6 异常隔离、干预与恢复</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part6-verification/01-goal-predicates.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">6.1 目标与成功判据</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s5-7-1" id="toc-s5-7-1">5.7.1
+面对「任务已下达，现场没有动作」，先查哪里</a></li>
+<li><a href="#s5-7-2" id="toc-s5-7-2">5.7.2
+用关联标识与时间基准重建一次动作</a>
+<ul>
+<li><a href="#一五维追踪键的跨平面关联与无侵扰观测准则"
+id="toc-一五维追踪键的跨平面关联与无侵扰观测准则">一、五维追踪键的跨平面关联与无侵扰观测准则</a></li>
+</ul></li>
+<li><a href="#s5-7-3" id="toc-s5-7-3">5.7.3 找到第一处偏离预期的事件</a>
+<ul>
+<li><a href="#一三次跨层诊断案例的首处偏离定位与不可观测盲区标注"
+id="toc-一三次跨层诊断案例的首处偏离定位与不可观测盲区标注">一、三次跨层诊断案例的首处偏离定位与不可观测盲区标注</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

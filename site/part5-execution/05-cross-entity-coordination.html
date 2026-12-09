@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析具身本体、自动化产线设施与现场人员各自局部就绪时仍可能发生交接误触或阻塞的原因，建立双阶段近场按钮使能联锁、预写事务设备回执、对等机群锁步与人工最高停机主权理论，并推演单方延迟下的异步并发推进时间线。" />
+  <title>5.5
+跨本体、设施与人的协同 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html" aria-current="page">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 5 部分 · 实时执行与系统协同</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part5-execution/01-execution-contracts.html">5.1 从任务计划到执行契约</a></li>
+        <li><a href="../part5-execution/02-multiscale-closed-loop.html">5.2 多时间尺度与本体闭环控制</a></li>
+        <li><a href="../part5-execution/03-runtime-communication.html">5.3 运行通信与数据时效</a></li>
+        <li><a href="../part5-execution/04-authority-and-handoff.html">5.4 控制权、模式切换与动作衔接</a></li>
+        <li><a href="../part5-execution/05-cross-entity-coordination.html" aria-current="page">5.5 跨本体、设施与人的协同</a></li>
+        <li><a href="../part5-execution/06-fault-isolation-recovery.html">5.6 异常隔离、干预与恢复</a></li>
+        <li><a href="../part5-execution/07-observability-timing-diag.html">5.7 运行观测与时序诊断</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+    <li><a href="../part5-execution/05-cross-entity-coordination.html" aria-current="page">5.5 跨本体、设施与人的协同</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 5 部分 · 实时执行与系统协同</div>
+        <h1 class="title">5.5 跨本体、设施与人的协同</h1>
+        <p class="subtitle">异构自治主体的物理交接死锁与误触风险、双阶段使能联锁、预写设备账本与人工最高停机主权</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s5-5-1">5.5.1 各方局部就绪，为何仍可能无法共同推进</h2>
+<p>在离散制造车间与机场远机位保障机坪上，移动具身机器人并非独立运行的单一设备。将航空工装送入数控加工舱启动切削，或在客机下方协同完成电源与行李传送带对接，本质上是<strong>移动具身本体、固定自动化产线设施与现场操作人员</strong>三类异构主体在共享三维空间与能量界面上的耦合交接。</p>
+<p>即便每一方在自身内部自检中均显示「局部就绪（Locally
+Ready）」，若缺少跨主体的空间互斥、近场机械使能联锁与持久化状态对账，现场仍容易出现三类协同失效：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>跨主体协同失效形态</th>
+<th>各主体的局部状态视角</th>
+<th>跨边界耦合失效机理</th>
+<th>导致的现场异常或流程阻塞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 纯远端软件误触发与空间干涉（Premature Remote
+Actuation）</strong></td>
+<td>机床控制器处于「电源就绪待启动」，机器人刚回报「工装已接触加工台面」</td>
+<td>编排器仅凭软件放件回执即通过局域网向机床发送「闭门切削」报文，此时机器人双臂尚在深腔门框内未完成逆序退舱</td>
+<td>机床气动防护门提前闭合，夹撞尚未退出窄门框的机器人前臂与腕部</td>
+</tr>
+<tr>
+<td><strong>2. 设施控制器闪断重启引发的双边状态失步（Asymmetric Amnesia
+Deadlock）</strong></td>
+<td>机器人已退至门外等候「加工完工」信号，而设施网关因瞬时电压波动经历进程重启</td>
+<td>无预写账本的纯内存网关丢失重启前刚收到的周期触发请求，回落空闲态；编排器仍认为加工正在进行</td>
+<td>机器人在门外持续空等，产线在不报硬件故障的情况下停滞</td>
+</tr>
+<tr>
+<td><strong>3. 粗粒度全局同步栅栏引发的连带等待（Global Barrier
+Starvation）</strong></td>
+<td>四条并行产线中仅四号二区机床因工艺耗时延长比标称慢了
+<code>76.8 s</code></td>
+<td>采用全局同步步进栅栏（要求所有机器在同一工序拍齐步推进）或粗放封锁整片车间主干道</td>
+<td>其余三条无物理与工序交集的产线被迫同步等待，拉低整体产线吞吐率</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>下方三维四机十六工位车间共享走廊互斥与工位协同实验台展示了四台双足本体的走廊占用胶囊、工位专属驻车缓冲区与异步产线流转解耦关系：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="3d" data-viz-id="factory-mutex-corridors" data-fig-uid="factory-mutex-corridors-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">三维交互实验台 3D-06：对比「开阔缓冲区外排队 + 进站至退手全区间独占锁」的无死锁协同演化与「无区间锁贪婪涌入」导致的窄道迎头互锁反例。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "3d", "sceneId": "factory-mutex-corridors", "kicker": "3D LAB 06 · SPATIAL MUTEX CORRIDORS & BUFFER QUEUEING", "title": "航空制造四区工位空间互斥走廊与开阔缓冲区排队防死锁三维实验台"}</script>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>跨主体物理交接公理
+5.5（近场机械证实与因果延迟隔离公理）</strong>：外部高能工业设施的周期启动，禁止由纯远端软件网络报文单方面触发，须同时耦合<strong>具身本体安全退舱后的近场物理使能（Physical
+Proximity
+Arming）</strong>与<strong>独立持久化事务账本</strong>；单一主体的工艺延迟仅沿真实的拓扑依赖边与真实物理占位区传播，不得扩大为无关主体的全局同步等待。</p>
+  
+</aside>
+<h2 id="s5-5-2">5.5.2 共享资源、责任交接与局部自主</h2>
+<p>为将移动机器人、固定产线设备与现场操作员纳入统一的协同约束，风行·天枢建立了双阶段物理近场使能联锁、独立设施预写事务账本与人工停机主权机制。</p>
+<h3
+id="一双阶段物理近场使能联锁two-phase-physical-arming-interlock">一、双阶段物理近场使能联锁（Two-Phase
+Physical Arming Interlock）</h3>
+<p>针对「机械臂尚未退出深腔、软件报文误关舱门」的隐患，系统废除了纯网络单步启动接口，实施满足时间偏序与空间净空不等式的<strong>双阶段异源使能联锁</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">PermitStart</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>j</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>⇔</mo><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Envelope</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>i</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>∩</mo><msub><mi mathvariant="script">𝒱</mi><mtext mathvariant="normal">hazard</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>⌀</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">阶段 0：逆序退舱净空证实</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>&lt;</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mtext mathvariant="normal">btn_press</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">arm</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">阶段 1：近场物理按钮有界时间窗使能</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mtext mathvariant="normal">ValidWalTx</mtext><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">tx</mtext></msub><mo>,</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">阶段 2：独立事务通道正式核准</mtext></munder></mrow><annotation encoding="application/x-tex">\text{PermitStart}(f_j, t) \iff \underbrace{\left(\text{Envelope}(r_i, t) \cap \mathcal{V}_{\text{hazard}}(f_j) = \varnothing\right)}_{\text{阶段 0：逆序退舱净空证实}} \;\land\; \underbrace{\left(0 &lt; t - t_{\text{btn\_press}}(f_j) \le \Delta T_{\text{arm}}\right)}_{\text{阶段 1：近场物理按钮有界时间窗使能}} \;\land\; \underbrace{\text{ValidWalTx}(\text{ID}_{\text{tx}}, e_{\text{active}})}_{\text{阶段 2：独立事务通道正式核准}}</annotation></semantics></math></p>
+<ol type="1">
+<li><strong>阶段一（安全退舱与近场物理按钮按压）</strong>：机器人将工装释放于舱内台面后，先沿伸入轨迹逆序退回门框危险包络
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒱</mi><mtext mathvariant="normal">hazard</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{V}_{\text{hazard}}(f_j)</annotation></semantics></math>
+之外，再驱动机械臂按压工位操作面板上的物理启动按钮并确认回弹行程到位。该物理接触在设施控制器内部置起带有效期窗口
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">arm</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{arm}}</annotation></semantics></math>
+的硬件近场使能位 <code>ARMED</code> ；</li>
+<li><strong>阶段二（独立设施事务通道正式触发）</strong>：全局编排器交叉核实「本体已退回安全区
++ 近场物理使能位在有效窗内」两项条件后，经由与机器人 <code>200 Hz</code>
+实时环物理隔离的独立设施通道下发周期触发事务。缺少近场按钮接触或超出使能窗口时，网络请求均由设施侧联锁拒止。</li>
+</ol>
+<p>独立设施事务网关与机器人实时环的物理隔离拓扑如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-facility-topology" data-fig-uid="sub-facility-topology-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-facility-topology.svg" alt="FacilityHAL (:18642) 与 200 Hz iceoryx2 本体总线物理剥离拓扑" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">FacilityHAL (:18642) 与 200 Hz iceoryx2 本体总线物理剥离拓扑</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-facility-topology-f0-drawer-equip_client" class="diagram-drawer-panel" data-node-drawer="equip_client" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">全局设施事务协调客户端</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · DAG 外设 · 有界异步轮询</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「全局设施事务协调客户端」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在任务图节点驱动下异步操纵产线设备或地勤设施，不参与机器人高频伺服。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>鉴权 HTTP 客户端</dd></div>
+      <div><dt>边界约束</dt><dd>携带 &gt;=32 字符 Bearer Token 派发离散工装任务并轮询终态</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-topology-f0-drawer-fac_http" class="diagram-drawer-panel" data-node-drawer="fac_http" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">独立设施防腐事务网关</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">FacilityHAL · 服务网关 · REST + AckJournal</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「独立设施防腐事务网关」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">作为所有外围工装与机场地勤设备的唯一受控 HTTP 网关。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 守门代理 + WAL</dd></div>
+      <div><dt>边界约束</dt><dd>/state、/commands、/operator-inputs (SIM_EQUIPMENT_DEBUG_V1)；拒绝跨源 Origin</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="sub-facility-wal-fsm">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-topology-f0-drawer-fac_drv_mj" class="diagram-drawer-panel" data-node-drawer="fac_drv_mj" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">MuJoCo 设施驱动</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">FacilityHAL · 仿真后端 · 与仿真步进协作</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「MuJoCo 设施驱动」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在物理仿真中执行传送带、推杆、检测台与机坪设施开关动作。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>IFacilityHalDriver 策略实现</dd></div>
+      <div><dt>边界约束</dt><dd>驱动 Smart Factory FEEDER/PRESS/INSPECT/BOX 与 C919 GPU/货舱门/登机桥</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-topology-f0-drawer-fac_drv_plc" class="diagram-drawer-panel" data-node-drawer="fac_drv_plc" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Modbus PLC 驱动</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">FacilityHAL · 硬件后端 · PLC 寄存器轮询</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Modbus PLC 驱动」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在不改动 facri-system-core 与机器人代码的前提下接入真实产线 PLC 硬件。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>IFacilityHalDriver 策略实现</dd></div>
+      <div><dt>边界约束</dt><dd>将 13+1 标准动作契约映射为 Modbus TCP/RTU 寄存器读写与到位反馈</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-topology-f0-drawer-fac_drv_mock" class="diagram-drawer-panel" data-node-drawer="fac_drv_mock" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Mockup 仿真驱动</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">FacilityHAL · 模拟后端 · 内存状态机</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Mockup 仿真驱动」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">支撑系统级 DAG 与异常恢复逻辑的零物理代价离线单元测试。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>IFacilityHalDriver 策略实现</dd></div>
+      <div><dt>边界约束</dt><dd>在无物理仿真或实机连接时提供确定性动作响应，用于 L0/L1 离线契约回归</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-topology-f0-drawer-p0_sal" class="diagram-drawer-panel" data-node-drawer="p0_sal" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">端侧 200 Hz 本体实时环</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 · 平行控制总线 · 200 Hz 硬实时</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「端侧 200 Hz 本体实时环」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">与 FacilityHAL 保持物理总线完全正交，确保慢速外设永不阻塞本体步态。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>彻底剥离的零拷贝总线</dd></div>
+      <div><dt>边界约束</dt><dd>仅传输机器人本体 48 轴关节、底盘与雷达数据，绝不混入秒级 PLC 指令</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-topology-f0-drawer-hal_wall" class="diagram-drawer-panel" data-node-drawer="hal_wall" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">双总线物理剥离红线</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Invariant · 架构红线 · 静态接口强制隔离</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「双总线物理剥离红线」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止早期把传送带和气缸塞进机器人 SHM 结构体引发的跨领域耦合。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>职责正交边界</dd></div>
+      <div><dt>边界约束</dt><dd>设备完成不等于工件已取走；所有工装动作只能通过 FacilityHAL 13+1 契约表达</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-facility-topology", "title": "FacilityHAL (:18642) 与 200 Hz iceoryx2 本体总线物理剥离拓扑", "kicker": "L3 SUBSYSTEM 03A · FACILITYHAL & SALWIRE SEPARATION", "meta": "13+1 标准工装契约 · MuJoCo / Modbus / Mockup 三驱动策略", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "FACILITY HTTP BOUNDARY (:18642)", "title": "离散工装网关与三大后端策略驱动", "tone": "ochre", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "PARALLEL ROBOT REALTIME", "title": "平行隔离的机器人 200 Hz 本体总线", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "equip_client", "title": "全局设施事务协调客户端", "role_pill": "按钮使能核对与触发", "layer": "facri-system-core · DAG 外设", "freq": "有界异步轮询", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "facility_http"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": true}, {"id": "fac_http", "title": "独立设施防腐事务网关", "role_pill": "鉴权校验 + 预写账本", "layer": "FacilityHAL · 服务网关", "freq": "REST + AckJournal", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "facility_http"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-1", "same_page": true}, {"id": "fac_drv_mj", "title": "MuJoCo 设施驱动", "role_pill": "16 产线 / 8 机场设施", "layer": "FacilityHAL · 仿真后端", "freq": "与仿真步进协作", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "facility_http"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": true}, {"id": "fac_drv_plc", "title": "Modbus PLC 驱动", "role_pill": "真实工业设备总线", "layer": "FacilityHAL · 硬件后端", "freq": "PLC 寄存器轮询", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "facility_http"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-2", "same_page": false}, {"id": "fac_drv_mock", "title": "Mockup 仿真驱动", "role_pill": "离线无物理快速测试", "layer": "FacilityHAL · 模拟后端", "freq": "内存状态机", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "facility_http"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-1", "same_page": true}, {"id": "p0_sal", "title": "端侧 200 Hz 本体实时环", "role_pill": "与外部设施总线物理隔离", "layer": "端侧 Rust 运行时 · 平行控制总线", "freq": "200 Hz 硬实时", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "robot_rt"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": true}, {"id": "hal_wall", "title": "双总线物理剥离红线", "role_pill": "秒级 PLC 绝不入 SHM", "layer": "Invariant · 架构红线", "freq": "静态接口强制隔离", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "robot_rt"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-1", "same_page": true}], "edges": [{"source": "equip_client", "target": "fac_http", "label": "Bearer", "flow": "facility_http", "tone": "ochre", "dashed": false, "both": false}, {"source": "fac_http", "target": "fac_drv_mj", "label": "SIM", "flow": "facility_http", "tone": "ochre", "dashed": false, "both": false}, {"source": "fac_http", "target": "fac_drv_plc", "label": "REAL", "flow": "facility_http", "tone": "ochre", "dashed": false, "both": false}, {"source": "fac_http", "target": "fac_drv_mock", "label": "MOCK", "flow": "facility_http", "tone": "ochre", "dashed": true, "both": false}, {"source": "p0_sal", "target": "hal_wall", "label": "零交叉依赖", "flow": "robot_rt", "tone": "terracotta", "dashed": true, "both": false}]}</script>
+</figure>
+<h3
+id="二独立设施预写事务账本write-ahead-transaction-journal">二、独立设施预写事务账本（Write-Ahead
+Transaction Journal）</h3>
+<p>固定产线设备网关与机器人机载控制总线相互隔离，并在每次状态变更前执行预写持久化协议：</p>
+<ul>
+<li><strong>先记账后发令（Write-Ahead
+Logging）</strong>：网关在向底层可编程控制器写入动作寄存器前，先将事务唯一标识
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">ID</mtext><mtext mathvariant="normal">tx</mtext></msub><annotation encoding="application/x-tex">\text{ID}_{\text{tx}}</annotation></semantics></math>
+、目标工位与预备动作以原子追加方式写入非易失预写账本（状态记为
+<code>PREPARED / IN_FLIGHT</code>）；</li>
+<li><strong>硬件限位闭合确认</strong>：从底层控制器读回物理动作到位信号后，账本再追加写入
+<code>COMMITTED</code> 终态；</li>
+<li><strong>崩溃重启转未决态（Crash-to-Unknown
+Escalation）</strong>：若设施网关在事务中途遭遇断电或进程异常重启，恢复扫描发现停留在
+<code>PREPARED / IN_FLIGHT</code> 而无 <code>COMMITTED</code>
+闭合记录的在途条目，<strong>统一置为 <code>UNKNOWN</code>
+未决态</strong>，锁定对该工位的自动重发与派单，直至读取底层控制器物理寄存器或经现场复核完成对账。</li>
+</ul>
+<p>独立设施预写事务账本（WAL）的状态转移结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-facility-wal-fsm" data-fig-uid="sub-facility-wal-fsm-f1">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-facility-wal-fsm.svg" alt="AckJournal WAL 预写日志提交与崩溃 PENDING -&amp;gt; UNKNOWN 恢复状态机" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">AckJournal WAL 预写日志提交与崩溃 PENDING -&gt; UNKNOWN 恢复状态机</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-facility-wal-fsm-f1-drawer-wal_req" class="diagram-drawer-panel" data-node-drawer="wal_req" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">1. POST /commands 接入</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">FacilityHAL · 接入 · HTTP 同步受理</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「1. POST /commands 接入」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在网关入口拦截重复派发与非法参数，分配不可变请求身份。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>幂等请求去重</dd></div>
+      <div><dt>边界约束</dt><dd>校验 Bearer Token、Origin 与 13+1 动作模式合法性；重复 request_id 返回原记录</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-wal-fsm-f1-drawer-wal_pending" class="diagram-drawer-panel" data-node-drawer="wal_pending" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">2. AckJournal PENDING</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">AckJournal WAL · 持久化 · 先持久化后执行</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「2. AckJournal PENDING」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保证即使在执行期间发生进程崩溃，系统也确知曾派发过该动作。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III Write-Ahead Logging</dd></div>
+      <div><dt>边界约束</dt><dd>在真正触发底层 PLC 或 MuJoCo 执行前，将 PENDING 条目同步刷新至磁盘日志</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-wal-fsm-f1-drawer-wal_exec" class="diagram-drawer-panel" data-node-drawer="wal_exec" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">3. IFacilityHalDriver 执行</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Driver · 物理推进 · 秒级异步动作</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「3. IFacilityHalDriver 执行」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">由当前激活策略驱动推进实际设备状态并监听硬件传感器到位字段。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>策略接口执行</dd></div>
+      <div><dt>边界约束</dt><dd>feed/process-&gt;ready_to_pick；inspect-&gt;cycle_completed；open_door/dock_bridge 等</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-wal-fsm-f1-drawer-wal_done" class="diagram-drawer-panel" data-node-drawer="wal_done" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">4. 终态 SUCCEEDED / FAILED</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">AckJournal WAL · 终态 · 回执写盘</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「4. 终态 SUCCEEDED / FAILED」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">以设备真实物理状态为唯一判据封存日志条目。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>真实完成字段核验</dd></div>
+      <div><dt>边界约束</dt><dd>只有当指定 completion_field 实测为真时才追加 SUCCEEDED，否则如实记 FAILED</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-wal-fsm-f1-drawer-wal_crash" class="diagram-drawer-panel" data-node-drawer="wal_crash" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">5. 进程崩溃或断电重放</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">AckJournal WAL · 恢复 · 启动期自动恢复</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「5. 进程崩溃或断电重放」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">识别所有在崩溃瞬间处于未知物理进程中的工装请求。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>崩溃日志扫描</dd></div>
+      <div><dt>边界约束</dt><dd>重启加载 AckJournal 时检索所有缺少终态记录的 PENDING 动作</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-facility-wal-fsm-f1-drawer-wal_unknown" class="diagram-drawer-panel" data-node-drawer="wal_unknown" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">6. 强制判为 UNKNOWN</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">AckJournal WAL · 诚实态 · 阻断隐式重发</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「6. 强制判为 UNKNOWN」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止因状态丢失导致的重复下料、双倍冲压或舱门误撞事故。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>Fail-Safe 诚实状态机</dd></div>
+      <div><dt>边界约束</dt><dd>统一置为 UNKNOWN 并要求上层按原身份查状态，绝不默认成功或擅自重发</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="sub-facility-topology">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-facility-wal-fsm", "title": "AckJournal WAL 预写日志提交与崩溃 PENDING -> UNKNOWN 恢复状态机", "kicker": "L3 SUBSYSTEM 03B · ACKJIOURNAL WAL RECOVERY FSM", "meta": "先落盘后执行 · 崩溃重启绝不伪造成功", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "NORMAL COMMIT FLOW", "title": "正常请求受理 -> WAL 落盘 -> 真实终态写回", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "CRASH RECOVERY FLOW", "title": "进程崩溃或断电重启恢复路径", "tone": "terracotta", "dashed": false, "note": ""}], "nodes": [{"id": "wal_req", "title": "1. POST /commands 接入", "role_pill": "幂等 request_id 校验", "layer": "FacilityHAL · 接入", "freq": "HTTP 同步受理", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "normal"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-2", "same_page": false}, {"id": "wal_pending", "title": "2. AckJournal PENDING", "role_pill": "预写日志先持久化", "layer": "AckJournal WAL · 持久化", "freq": "先持久化后执行", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "normal", "recovery"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": true}, {"id": "wal_exec", "title": "3. IFacilityHalDriver 执行", "role_pill": "13+1 标准动作映射", "layer": "Driver · 物理推进", "freq": "秒级异步动作", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "normal"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": true}, {"id": "wal_done", "title": "4. 终态 SUCCEEDED / FAILED", "role_pill": "真实 completion_field", "layer": "AckJournal WAL · 终态", "freq": "回执写盘", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "normal"], "target_href": "../part6-verification/02-independent-verification.html#s6-2-2", "same_page": false}, {"id": "wal_crash", "title": "5. 进程崩溃或断电重放", "role_pill": "扫描未终结 PENDING", "layer": "AckJournal WAL · 恢复", "freq": "启动期自动恢复", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "recovery"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": true}, {"id": "wal_unknown", "title": "6. 强制判为 UNKNOWN", "role_pill": "严禁伪造成功状态", "layer": "AckJournal WAL · 诚实态", "freq": "阻断隐式重发", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "recovery"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-1", "same_page": true}], "edges": [{"source": "wal_req", "target": "wal_pending", "label": "先落盘", "flow": "normal", "tone": "slate", "dashed": false, "both": false}, {"source": "wal_pending", "target": "wal_exec", "label": "驱动", "flow": "normal", "tone": "ochre", "dashed": false, "both": false}, {"source": "wal_exec", "target": "wal_done", "label": "实测真值", "flow": "normal", "tone": "forest", "dashed": false, "both": false}, {"source": "wal_pending", "target": "wal_crash", "label": "未终结重启", "flow": "recovery", "tone": "terracotta", "dashed": true, "both": false}, {"source": "wal_crash", "target": "wal_unknown", "label": "禁伪造成功", "flow": "recovery", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="三跨主体里程碑锁步与人类非对称停机主权">三、跨主体里程碑锁步与人类非对称停机主权</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>协同维度</th>
+<th>架构机制设计</th>
+<th>解决的控制与协同问题</th>
+<th>现场安全与效率效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>对等主体协同（Peer Lockstep）</strong></td>
+<td><strong>区间内局部高频自主 +
+工序里程碑栅栏握手</strong>：协同主体在各自移动与进近区间内由本地
+<code>200 Hz / 50 Hz</code>
+闭环独立跟踪，仅在交接里程碑处交换带代际令牌的到位回执同步解锁下一阶段</td>
+<td>若要求跨网两台本体在毫秒级轨迹上刚性帧同步，数十毫秒的无线抖动便会引起双机顿挫</td>
+<td>容忍无线传输微抖动，同时在物理交接点保持因果顺序对齐</td>
+</tr>
+<tr>
+<td><strong>操作员停机主权（Human Stop Sovereignty）</strong></td>
+<td><strong>中断直达、恢复双核签</strong>：人工定向暂停或全局急停沿高优旁路通道毫秒级直达目标控制环；解除人工接管恢复自动运行，须满足「现场状态重新盘点对账
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+人工显式二次授权」</td>
+<td>防止后台超时重试定时器或智能体自动重规划在人员尚处场内排障时启动机器人</td>
+<td>保证现场人员对物理车间始终持有最高停机否决权</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s5-5-3">5.5.3 一方延迟时，哪些任务应等待，哪些可以继续</h2>
+<p>检验多主体协同架构是否合理，关键在于当现场某一主体出现较长工艺延迟时，<strong>等待范围是否严格收敛在真实拓扑依赖边与真实几何占位交集之内</strong>。</p>
+<p>以四机十六工位制造车间实录中的一次非对称延迟工况为例——<strong>四号产线的二区数控机床因前序切削周期延长，比标称节拍晚
+<code>76.8 s</code>
+打开舱门释放接收许可</strong>——全场各主体的推进与等待分流如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>车间内的自治主体或任务子图</th>
+<th>与延迟源（四号二区机床）的形式化耦合关系</th>
+<th>在 <code>76.8 s</code> 延迟窗口内的运行表现</th>
+<th>保持的安全不变量与效率效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.
+四号双足本体（正双手抱持四号工装抵达该忙碌机床门前）</strong></td>
+<td><strong>直接前置守卫耦合</strong>：放件契约前置条件
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">guard</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{guard}}</annotation></semantics></math>
+要求目标工位 <code>ready_to_receive == true</code> 当前为假</td>
+<td><strong>原位安全抱件驻留（Hold &amp;
+Reobserve）</strong>：停在工位专属驻车区，维持胸前对称抱持平衡与恒定夹爪闭合力，按有界周期复查设施权威状态；不强行伸臂或丢弃工件</td>
+<td>保持无碰撞与线性持物守恒；在第 <code>76.8 s</code>
+机床完工开门后，自动续接深腔放件与按钮使能</td>
+</tr>
+<tr>
+<td><strong>2. 四号产线下游的三区质检与四区包装节点</strong></td>
+<td><strong>有向拓扑依赖后继</strong>：在任务有向无环图中满足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mtext mathvariant="normal">machining</mtext><mo>,</mo><mn>4</mn></mrow></msub><mo>≺</mo><msub><mi>v</mi><mrow><mtext mathvariant="normal">inspect</mtext><mo>,</mo><mn>4</mn></mrow></msub><mo>≺</mo><msub><mi>v</mi><mrow><mtext mathvariant="normal">pack</mtext><mo>,</mo><mn>4</mn></mrow></msub></mrow><annotation encoding="application/x-tex">v_{\text{machining},4} \prec v_{\text{inspect},4} \prec v_{\text{pack},4}</annotation></semantics></math></td>
+<td><strong>挂起于未解锁态</strong>：不出队派发，且<strong>不提前预占</strong>下游三区质检台或公共走廊的空间互斥令牌</td>
+<td>避免「上游等待却提前占用下游公共工位」的资源阻塞</td>
+</tr>
+<tr>
+<td><strong>3.
+一号、二号、三号双足本体及其对应产线十六工位子集</strong></td>
+<td><strong>无因果依赖边且无空间锁交集</strong>：各自子图与
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mtext mathvariant="normal">machining</mtext><mo>,</mo><mn>4</mn></mrow></msub><annotation encoding="application/x-tex">v_{\text{machining},4}</annotation></semantics></math>
+正交，通行走廊不穿过四号二区专属驻车区</td>
+<td><strong>原速并发推进</strong>：正常完成各自的进站停稳、深腔取放、双阶段按钮按压、质检与成品入库归位</td>
+<td>消除全局同步栅栏的连带等待，单点慢工艺不拖慢无关产线吞吐</td>
+</tr>
+<tr>
+<td><strong>4. 途经四号机驻留点邻近主干道的跨区通行请求</strong></td>
+<td><strong>几何空间互斥核验</strong>：仅检查目标通行走廊多边形与四号机当前静止躯体包络
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℬ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mn>4</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{B}(r_4)</annotation></semantics></math>
+是否相交</td>
+<td>四号机停靠于工位缩进缓冲区内未侵占主干道，邻近主干道保持畅通；仅当某窄支路确被驻留机身物理占据时，途经该支路的请求才在支路入口排队或绕行</td>
+<td>空间锁贴合真实物理几何占位，兼顾防撞与通道利用率</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>异步隔离核查标准</strong>：在多机器人车间调度验收中，延长单座工位一分钟的完工放行时间时，无关产线的机器人应全程原速运行，仅存在直接工序依赖的机器人停在专属缓冲区抱件驻留，并在工位放行后自动接续后续节点。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part5-execution/04-authority-and-handoff.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">5.4 控制权、模式切换与动作衔接</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part5-execution/06-fault-isolation-recovery.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">5.6 异常隔离、干预与恢复</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s5-5-1" id="toc-s5-5-1">5.5.1
+各方局部就绪，为何仍可能无法共同推进</a></li>
+<li><a href="#s5-5-2" id="toc-s5-5-2">5.5.2
+共享资源、责任交接与局部自主</a>
+<ul>
+<li><a
+href="#一双阶段物理近场使能联锁two-phase-physical-arming-interlock"
+id="toc-一双阶段物理近场使能联锁two-phase-physical-arming-interlock">一、双阶段物理近场使能联锁（Two-Phase
+Physical Arming Interlock）</a></li>
+<li><a href="#二独立设施预写事务账本write-ahead-transaction-journal"
+id="toc-二独立设施预写事务账本write-ahead-transaction-journal">二、独立设施预写事务账本（Write-Ahead
+Transaction Journal）</a></li>
+<li><a href="#三跨主体里程碑锁步与人类非对称停机主权"
+id="toc-三跨主体里程碑锁步与人类非对称停机主权">三、跨主体里程碑锁步与人类非对称停机主权</a></li>
+</ul></li>
+<li><a href="#s5-5-3" id="toc-s5-5-3">5.5.3
+一方延迟时，哪些任务应等待，哪些可以继续</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

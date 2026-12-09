@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="面向复现者的实验操作手册：提供公开验证套件与场景案例的代码版本、配置资产与参考报告索引，严格区分回放既有记录与重新执行生成新案例的步骤，并界定确定性一致项与合理数值波动区间。" />
+  <title>7.3
+复现项目提供的示例与实验 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html" aria-current="page">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 7 部分 · 工程指南与技术参考</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part7-engineering/01-quickstart.html">7.1 快速开始：完成第一次运行</a></li>
+        <li><a href="../part7-engineering/02-code-walkthrough.html">7.2 学习系统：跟着一个任务读源码</a></li>
+        <li><a href="../part7-engineering/03-reproduce-experiments.html" aria-current="page">7.3 复现项目提供的示例与实验</a></li>
+        <li><a href="../part7-engineering/04-run-custom-tasks.html">7.4 使用系统：运行自己的任务</a></li>
+        <li><a href="../part7-engineering/05-extend-data-capabilities.html">7.5 接入自己的本体、能力与数据</a></li>
+        <li><a href="../part7-engineering/06-testing-and-troubleshooting.html">7.6 测试与故障排查</a></li>
+        <li><a href="../part7-engineering/07-command-api-reference.html">7.7 命令、配置与接口速查</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+    <li><a href="../part7-engineering/03-reproduce-experiments.html" aria-current="page">7.3 复现项目提供的示例与实验</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 7 部分 · 工程指南与技术参考</div>
+        <h1 class="title">7.3 复现项目提供的示例与实验</h1>
+        <p class="subtitle">实验索引与版本资产对照、回放与重跑步骤区分以及确定性事件与允许波动指标的比对方法</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s7-3-1">7.3.1 选择复现目标</h2>
+<p>实验可复现性依赖<strong>锁定的代码提交哈希、明确列出的外部环境前提与只读归档参考对照组</strong>三项条件。复现
+<code>风行·天枢 v4.0.0 Preview</code>（基准代码提交
+<code>956ad795c</code>）中的公开指标前，可根据计算设备的硬件档位在下表中选定对应套件：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>可复现实验套件与 V 模型层级</th>
+<th>硬件档位与外部依赖边界</th>
+<th>自动化执行入口与核心配置清单</th>
+<th>仓内封存的权威参考报告（对照组基准）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>实验套件 A：全栈 <code>T0–T3</code> V
+模型离线契约与多进程套件（<code>20 / 20</code> 项）</strong></td>
+<td><strong>档位 A</strong>（Linux <code>x86_64</code> 主机 + 离线
+Rust/Python 工具链，零 GPU 依赖，仅需 <code>/dev/shm</code>
+与本地回环网）</td>
+<td><code>crates/xtask/src/verify.rs</code>、<code>docs/manifests/*</code>、各核心
+Crate 下的 <code>tests/{impl,swit}_*.rs</code></td>
+<td><code>artifacts/verification/rust_iox2_m5/v4_vmodel_t0_t3_verification_report.json</code></td>
+</tr>
+<tr>
+<td><strong>实验套件 B：<code>C919</code> 远机位双层流形 <code>9</code>
+机异构 + 设施三驱动过站（<code>T4 SIT-02</code>）</strong></td>
+<td><strong>档位 A</strong>（无需 GPU 物理引擎；脚本拉起 <code>9</code>
+个真实 <code>facri-task-agent</code> 操作系统进程、<code>Zenoh</code>
+协同网格与内存 <code>Modbus TCP</code> 从站）</td>
+<td><code>tools/verification/verify_rust_c919_m5g4.py</code>、<code>configs/scenes/manifests/c919.json</code>、<code>configs/robots/*</code></td>
+<td><code>artifacts/verification/rust_iox2_m5/m5_5_g3_system_rust_and_c919_report.json</code>（基准案例
+<code>RUST-C919-M5G4-1796706875</code>）</td>
+</tr>
+<tr>
+<td><strong>实验套件 C：Smart Factory <code>4</code> 机 <code>52</code>
+节点刚柔接触物理仿真与回充往返（<code>T4 SIT-01</code>）</strong></td>
+<td><strong>档位 B 专用工作站</strong>：按
+<code>resources/server-paths.json</code> 挂载只读工业车间
+<code>USD</code> 资产、<code>policy.onnx</code>
+权重、实时推理服务，且宿主机 <code>physical.lock</code> 处于空闲态</td>
+<td><code>tools/verification/verify_rust_4robot_52node_interactive.py</code>、<code>configs/scenes/manifests/factory.json</code>、<code>resources/facri-upper-joint-limits.json</code></td>
+<td><code>artifacts/verification/rust_iox2_m5/m5_5_g1_g2_gui_and_roundtrip_report.json</code>（案例
+<code>RUST-M5G3-1796707311</code>）及
+<code>m5_g3_4robot_52node_report.json</code></td>
+</tr>
+<tr>
+<td><strong>实验套件 D：门户 <code>3840×2160</code> 无头渲染与
+<code>&gt;= 2026-11-20</code>
+实证媒体血缘审计（<code>SIT-03</code>）</strong></td>
+<td>支持 <code>EGL</code> 的无头浏览器环境；或离线开发机运行
+<code>python3 tools/docs/prepare_media.py --self-test</code> 校验
+<code>17</code> 段实录哈希与日期下界</td>
+<td><code>artifacts/verification/rust_iox2_m5/m5_5_headless_chrome_gui_report.json</code>、<code>docs/manifests/media-manifest.json</code></td>
+<td><code>m5_5_headless_chrome_gui_report.json</code>、<code>media-v4.0</code>（<code>17 / 17</code>
+满足实录日期 <code>&gt;= 2026-11-20</code>）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>归档证据只读纪律</strong>：仓内
+<code>artifacts/verification/rust_iox2_m5/*.json</code>、<code>resources/factory-runtime-baseline.json</code>
+与 <code>resources/voice-input-baseline.json</code>
+属于只读历史封存基准。开展重跑实验时，<strong>须通过
+<code>--report-out</code> 与独立 <code>--case</code>
+参数将新产物写入新路径</strong>，禁止原地覆盖原始归档基准或抹除历史真实计数。</p>
+  
+</aside>
+<h2 id="s7-3-2">7.3.2 按同一条件重新运行</h2>
+<p>工程复现须明确区分<strong>「轨道甲：只读证据审计与 <code>.mcap</code>
+历史回放」</strong>与<strong>「轨道乙：隔离命名空间从头重跑（Fresh
+Re-Execution）」</strong>两条轨道：前者不启动控制进程、不占用端口与物理锁，用于核查既有归档记录；后者拉起全新的多进程集群独立运行闭环，用于检验当前代码的实际执行输出。</p>
+<p>只读审计回放轨与新 <code>case_id</code>
+隔离重跑轨的分流步骤如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-repro-readonly-vs-rerun" data-fig-uid="flow-repro-readonly-vs-rerun-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 7.3-1：复现实验前首先区分「秒级只读证据审计」与「占用独占物理锁的独立新案例重跑」，确保运行时基线与历史失败账本零污染。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-repro-readonly-vs-rerun-v0-drawer-rep_start" class="diagram-drawer-panel" data-node-drawer="rep_start" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">实验复现目标选择</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 0 · Intent · 前置分流</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「实验复现目标选择」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">实验复现入口。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>先运行运行时基线只读检查脚本</dd></div>
+      <div><dt>边界约束</dt><dd>不得为凑通过而篡改基线 JSON 文件</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/03-reproduce-experiments.html#s7-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-repro-readonly-vs-rerun-v0-drawer-track_ro" class="diagram-drawer-panel" data-node-drawer="track_ro" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">轨道 A：只读录制包与证据审计</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Track A · Read-Only · 无需物理锁</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「轨道 A：只读录制包与证据审计」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">适用于快速复核论文/手册定量指标与时序断面。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>加载既有 MCAP 遥测包、事件日志与 SHA-256 清单</dd></div>
+      <div><dt>边界约束</dt><dd>启动只读监控视口回放时间轴，零控制指令外发</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/03-reproduce-experiments.html#s7-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-repro-readonly-vs-rerun-v0-drawer-lock_chk" class="diagram-drawer-panel" data-node-drawer="lock_chk" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">物理独占锁与基线预检</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gate · Singleton Lock · 一次仅一例</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「物理独占锁与基线预检」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">物理重跑前的强制并发保护。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>核实无其他线程正在运行物理仿真或活动感知服务</dd></div>
+      <div><dt>边界约束</dt><dd>严禁强杀他人在途实验或热停共享模型服务</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/03-reproduce-experiments.html#s7-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-repro-readonly-vs-rerun-v0-drawer-track_sim" class="diagram-drawer-panel" data-node-drawer="track_sim" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">轨道 B：分配新 case_id 独立重跑</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Track B · Live Sim Rerun · 无预算硬截断</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「轨道 B：分配新 case_id 独立重跑」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">适用于验证新规划策略或复现完整四机/C919 协同过程。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>在独立输出目录生成全新日志、遥测与视频产物</dd></div>
+      <div><dt>边界约束</dt><dd>无 600 s 自动停机截断，仅由实验员确认终态后手动收尾</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/03-reproduce-experiments.html#s7-3-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-repro-readonly-vs-rerun", "kicker": "L2 ENGINEERING WORKFLOW · READ-ONLY REPLAY VS ISOLATED CASE RERUN", "title": "只读产物离线复核与独立案例物理仿真重跑的双轨实验规程图", "meta": "物理仿真一次仅运行一例 · 严禁覆盖历史基准记录", "rankdir": "LR", "nodes": [{"id": "rep_start", "title": "实验复现目标选择", "role_pill": "核验既有结论 vs 验证代码改动", "layer": "Step 0 · Intent", "freq": "前置分流", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "先运行运行时基线只读检查脚本", "contracts": "不得为凑通过而篡改基线 JSON 文件", "summary": "实验复现入口。", "target": "part7-engineering/03-reproduce-experiments.html#s7-3-1", "target_href": "../part7-engineering/03-reproduce-experiments.html#s7-3-1", "same_page": true}, {"id": "track_ro", "title": "轨道 A：只读录制包与证据审计", "role_pill": "零 GPU 物理占用 · 秒级完成", "layer": "Track A · Read-Only", "freq": "无需物理锁", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "加载既有 MCAP 遥测包、事件日志与 SHA-256 清单", "contracts": "启动只读监控视口回放时间轴，零控制指令外发", "summary": "适用于快速复核论文/手册定量指标与时序断面。", "target": "part7-engineering/03-reproduce-experiments.html#s7-3-1", "target_href": "../part7-engineering/03-reproduce-experiments.html#s7-3-1", "same_page": true}, {"id": "lock_chk", "title": "物理独占锁与基线预检", "role_pill": "检查 physical.lock ∧ 端口净空", "layer": "Gate · Singleton Lock", "freq": "一次仅一例", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "核实无其他线程正在运行物理仿真或活动感知服务", "contracts": "严禁强杀他人在途实验或热停共享模型服务", "summary": "物理重跑前的强制并发保护。", "target": "part7-engineering/03-reproduce-experiments.html#s7-3-2", "target_href": "../part7-engineering/03-reproduce-experiments.html#s7-3-2", "same_page": true}, {"id": "track_sim", "title": "轨道 B：分配新 case_id 独立重跑", "role_pill": "完整多进程栈 + 纯接触求解", "layer": "Track B · Live Sim Rerun", "freq": "无预算硬截断", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "在独立输出目录生成全新日志、遥测与视频产物", "contracts": "无 600 s 自动停机截断，仅由实验员确认终态后手动收尾", "summary": "适用于验证新规划策略或复现完整四机/C919 协同过程。", "target": "part7-engineering/03-reproduce-experiments.html#s7-3-3", "target_href": "../part7-engineering/03-reproduce-experiments.html#s7-3-3", "same_page": true}], "edges": [{"source": "rep_start", "target": "track_ro", "label": "仅复核历史实证数据", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "rep_start", "target": "lock_chk", "label": "需启动物理引擎重跑", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}, {"source": "lock_chk", "target": "track_sim", "label": "独占锁空闲 ∧ 基线一致", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一轨道甲零副作用只读基线审计与历史时序包回放">一、轨道甲：零副作用只读基线审计与历史时序包回放</h3>
+<p>在不启动控制守护进程、不占用 <code>physical.lock</code>
+的条件下，可在数秒内完成静态基线、架构契约与媒体血缘核验：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) 只读核对冻结运行配置基线、21-Crate 架构分层与 51 页手册完整性</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/verification/check_factory_runtime_baseline.py</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/docs/check_architecture.py</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/docs/check_docs.py</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) 只读自检 17 段实录媒体的 SHA-256 哈希与 &gt;= 2026-11-20 日期约束</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/docs/prepare_media.py <span class="at">--self-test</span></span></code></pre></div>
+<p>若需离线查阅既有物理实验的 <code>200 Hz</code> 连续波形：可使用
+<code>mcap doctor &lt;path_to.mcap&gt;</code>
+检验时序容器块完整性，或在门户内置工作台
+<code>/studio/</code>（<code>Lichtblick Studio</code>）中打开归档
+<code>.mcap</code> 文件；此时工作台工作于只读 <code>REPLAY</code>
+态，仅按单调时间戳反序列化历史采样帧，不会向在线规划器或物理引擎发出动作指令。</p>
+<h3
+id="二轨道乙新会话隔离从头重跑套件-a-b-c">二、轨道乙：新会话隔离从头重跑（套件
+A / B / C）</h3>
+<ol type="1">
+<li><p><strong>重跑套件 A（全栈 <code>T0–T3</code> 共 <code>20</code>
+项离线门禁，输出独立对照报告）</strong></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> scripts/env_rust_toolchain.sh</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> run <span class="at">--release</span> <span class="at">--offline</span> <span class="at">-p</span> xtask <span class="at">--</span> verify <span class="at">--tier</span> all <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--report-out</span> artifacts/verification/repro_t0_t3_report.json</span></code></pre></div>
+<p>该命令依次编译并执行：<code>T0</code>（静态依赖、需求双向追踪、遗留清零、文档完整性）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>T1</code>（纯函数与 <code>#[repr(C)]</code> <code>PyO3</code> ABI
+偏移断言）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>T2</code>（<code>8</code>
+组组件正负例契约套件）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>T3</code>（<code>5</code> 组真实多进程
+<code>iceoryx2 / Zenoh / dust_dds / .fep OTA</code>
+集成套件），将实测明细写入
+<code>artifacts/verification/repro_t0_t3_report.json</code>。</p></li>
+<li><p><strong>重跑套件 B（<code>C919</code> 九机异构双层流形 +
+<code>mockup / sim / modbus</code> 三驱动编排）</strong></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> scripts/env_rust_toolchain.sh</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/verification/verify_rust_c919_m5g4.py <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dispatch-mode</span> zenoh <span class="dt">\</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--report-out</span> artifacts/verification/repro_c919_report.json</span></code></pre></div>
+<p>脚本为 <code>mockup</code>、<code>sim</code> 与真实内存
+<code>Modbus TCP</code> 三种设施驱动分别分配隔离端口与独立
+<code>case_ns</code>，每轮拉起 <code>9</code> 个
+<code>facri-task-agent</code> 进程与 <code>:18642</code>
+<code>FacilityHAL</code>，跑通 <code>40</code> 个节点及
+<code>G1..G4</code> 四道过站阶段门。</p></li>
+<li><p><strong>在档位 B 专用工作站上重跑套件 C（<code>SIT-01</code> 四机
+<code>52</code> 节点刚柔接触物理仿真）</strong></p>
+<ul>
+<li><strong>前置锁与资产核验</strong>：先执行
+<code>./facrictl check --scene factory --driver sim --json</code>，确认
+<code>USD</code> 场景、<code>policy.onnx</code> 可达且单实例物理锁
+<code>physical.lock</code> 空闲（遵守物理仿真一次一个、不设旧
+<code>600</code> 秒截断上限、不自动重跑旧案例的运行规则）；</li>
+<li><strong>独立案例登记执行</strong>：指定带时间戳的全新案例号
+<code>--case REPRO-M5G3-&lt;timestamp&gt;</code>
+与新报告输出路径启动验收，待任务跑完回充静稳核验后使用
+<code>./facrictl close</code> 回收进程并封存 <code>.mcap</code>
+证据包。</li>
+</ul></li>
+</ol>
+<h2 id="s7-3-3">7.3.3 把自己的结果与参考结果对照</h2>
+<p>获得新生成的 <code>repro_*.json</code>
+后，不能对全部字节做逐字符机械比对（墙上耗时毫秒数必然存在调度浮动），也不能将离散拓扑节点数差异归结为随机误差。</p>
+<p>报告对账将字段分为两类：<strong>离散契约与因果拓扑量须
+<code>100%</code> 精确一致</strong>；<strong>受操作系统调度与异步 GPU
+渲染微扰的连续时间与几何残差量须在物理门限内闭合</strong>：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>对账指标分类</th>
+<th>报告中核查的 JSON 字段路径与事件计数</th>
+<th>法定复现合格判据</th>
+<th>系统与动力学依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一类：须零偏差匹配的确定性契约不变量</strong></td>
+<td>•
+<code>T0–T3</code>：<code>passed_checks == 20</code>、<code>failed_checks == 0</code><br>•
+<code>SIT-01</code>：<code>succeeded_nodes == 52</code>、<code>equipment_goals_verified == 16</code>、<code>released_lvdt_verified == 4</code>、<code>r1_auto_task_count == 12</code>、<code>other_auto_task_count == 0</code>、只读问答
+<code>planner_invoked == false</code>、单机取消
+<code>session_stopped == false</code><br>•
+<code>SIT-02</code>：三驱动各自 <code>c919_nodes == 40</code>、四阶段门
+<code>["G1_STAND_SAFE", ..., "G4_TURNAROUND_CLOSED"]</code> 全闭合<br>•
+证据容器：<code>mcap doctor</code> 报错数 <code>== 0</code> 且
+<code>EvidenceStore</code> 每行 <code>entry_crc32</code> 校验全通</td>
+<td><strong>整数与布尔值 <code>100%</code> 恒等</strong>（相差
+<code>1</code> 个节点或任一布尔值翻转即判为契约回归失败）</td>
+<td>有向无环图拓扑排序、五维硬门剪枝、代际围栏幂等去重、爆炸半径单机隔离以及正交双因子独立核验均为确定性代数状态机</td>
+</tr>
+<tr>
+<td><strong>第二类：允许在契约容差带内波动的连续物理与调度时序量</strong></td>
+<td>• 各子套件执行墙上耗时 <code>duration_ms</code><br>•
+连续物理仿真完成总积分步数 <code>ov_world_ticks</code>（典型分布于
+<code>79,900 ~ 81,000</code> 步区间）<br>• 进站与回充终端稳态几何残差
+<code>dock_err_m</code> / <code>yaw_err_rad</code><br>•
+故障注入制动响应耗时 <code>fault_latency_ms</code> 与恢复对账耗时
+<code>recover_latency_ms</code></td>
+<td><strong>全部落在各层契约不等式上界之内</strong>：例如稳态驻车位置误差
+<code>&lt;= 0.05 m</code> 且航向误差 <code>&lt;= 5.0°</code>
+并驻满连续静稳窗口；故障闭锁延迟低于 <code>250 ms</code>
+硬件看门狗上限（实测典型 <code>&lt; 10 ms</code>）</td>
+<td>多核 Linux
+调度微抖动与异步渲染线程交织会引入亚毫秒级的消息到达相位微偏，经连续积分表现为毫米级停靠差异；只要相空间连续驻留谓词闭合即为物理等价复现</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="一复现出现偏差时的三步分歧定位法">一、复现出现偏差时的三步分歧定位法</h3>
+<p>若重跑报告中某项确定性指标未能对齐参考基准，按以下路径定位首处分歧：</p>
+<ol type="1">
+<li><strong><code>T0–T3</code> 离线套件未通过</strong>：在
+<code>repro_t0_t3_report.json</code> 的 <code>checks</code>
+数组中定位首个 <code>"passed": false</code>
+的测试条目名称，单独执行该集成测试并追加 <code>-- --nocapture</code>
+输出断言上下文与行号；</li>
+<li><strong><code>SIT-01 / SIT-02</code>
+场景节点未闭合</strong>：先查报告顶层 <code>gates</code> 字典中首个为
+<code>false</code> 的阶段门，再进入 <code>TeamVerifier</code> 产出的
+<code>goals</code> 列表检索第一个 <code>"ok": false</code> 的
+<code>node_id</code> 与拒绝码
+<code>reason</code>（<code>EQUIPMENT_GOAL_UNMET</code> 指向
+<code>:18642</code>
+设施事务与双阶段按压通路，<code>RELEASE_SUPPORT_UNVERIFIED</code>
+指向放件高度偏移或台面刚体接触支撑通道）；</li>
+<li><strong>预授权基线变更甄别</strong>：若
+<code>check_factory_runtime_baseline.py</code>
+报告某治理说明文档或前端静态音频资源哈希相较早期历史快照有更新，应先结合
+<code>git log</code>
+核对是否为主线已获授权的功能演进；<strong>禁止未经核查回退主线新功能代码，禁止手动修改
+<code>resources/factory-runtime-baseline.json</code>
+凑通过</strong>。</li>
+</ol>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part7-engineering/02-code-walkthrough.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">7.2 学习系统：跟着一个任务读源码</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part7-engineering/04-run-custom-tasks.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">7.4 使用系统：运行自己的任务</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s7-3-1" id="toc-s7-3-1">7.3.1 选择复现目标</a></li>
+<li><a href="#s7-3-2" id="toc-s7-3-2">7.3.2 按同一条件重新运行</a>
+<ul>
+<li><a href="#一轨道甲零副作用只读基线审计与历史时序包回放"
+id="toc-一轨道甲零副作用只读基线审计与历史时序包回放">一、轨道甲：零副作用只读基线审计与历史时序包回放</a></li>
+<li><a href="#二轨道乙新会话隔离从头重跑套件-a-b-c"
+id="toc-二轨道乙新会话隔离从头重跑套件-a-b-c">二、轨道乙：新会话隔离从头重跑（套件
+A / B / C）</a></li>
+</ul></li>
+<li><a href="#s7-3-3" id="toc-s7-3-3">7.3.3
+把自己的结果与参考结果对照</a>
+<ul>
+<li><a href="#一复现出现偏差时的三步分歧定位法"
+id="toc-一复现出现偏差时的三步分歧定位法">一、复现出现偏差时的三步分歧定位法</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

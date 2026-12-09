@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="从科学实验认识论出发严格区分运行重建回放、反事实策略推演与虚实跨域迁移三类数字活动，给出同初态对照实验的变量控制规范，并推导一项仿真推演结论迁移至物理现场所需满足的前置条件。" />
+  <title>2.6
+推演、回放与虚实迁移 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html" aria-current="page">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 2 部分 · 世界感知与数字孪生</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part2-world-twin/01-world-representation.html">2.1 世界表征：系统需要知道什么</a></li>
+        <li><a href="../part2-world-twin/02-multisource-alignment.html">2.2 多源感知与时空对齐</a></li>
+        <li><a href="../part2-world-twin/03-usable-world-state.html">2.3 从观测到可用的世界状态</a></li>
+        <li><a href="../part2-world-twin/04-digital-twin-modeling.html">2.4 数字孪生建模：形、物理与行为</a></li>
+        <li><a href="../part2-world-twin/05-sim2real-online-mapping.html">2.5 虚实映射与在线运行</a></li>
+        <li><a href="../part2-world-twin/06-rollout-replay-transfer.html" aria-current="page">2.6 推演、回放与虚实迁移</a></li>
+        <li><a href="../part2-world-twin/07-state-credibility.html">2.7 世界状态的可信度与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+    <li><a href="../part2-world-twin/06-rollout-replay-transfer.html" aria-current="page">2.6 推演、回放与虚实迁移</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 2 部分 · 世界感知与数字孪生</div>
+        <h1 class="title">2.6 推演、回放与虚实迁移</h1>
+        <p class="subtitle">历史轨迹确定性回放、反事实策略推演与跨域动力学迁移的认识论边界与参数辨识条件</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s2-6-1">2.6.1
+「发生了什么」「换一种行动会怎样」「现场是否适用」</h2>
+<p>在具身智能系统的故障复盘与算法迭代中，数字孪生环境常被用于承载三种因果层级（Pearl’s
+Ladder of Causation）截然不同的实验活动：</p>
+<ol type="1">
+<li><strong>观测层：确定性历史回放（Deterministic
+Replay，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(Y \mid X)</annotation></semantics></math>）</strong>。用于回答<strong>「当时现场发生了什么」</strong>。系统沿着历史录制包封存的原始消息序列与源时间戳
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+单向重演，不启动闭环控制器改写任何历史动作。回放能够定位首次偏离预期的毫秒级断面，但因未形成新的力矩反馈闭环，不能证明新算法不会发生碰撞。</li>
+<li><strong>干预层：同初态反事实推演（Counterfactual
+Rollout，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mtext mathvariant="normal">do</mtext><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo>=</mo><msub><mi>π</mi><mtext mathvariant="normal">new</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(Y \mid \text{do}(\pi = \pi_{\text{new}}), \mathcal{W}(t_0))</annotation></semantics></math>）</strong>。用于回答<strong>「在相同的事故前物理初态下换用新策略
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">new</mtext></msub><annotation encoding="application/x-tex">\pi_{\text{new}}</annotation></semantics></math>
+，闭环动力学演化会如何变化」</strong>。从锚定的历史快照
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t_0)</annotation></semantics></math>
+分岔出发，由于新控制指令改变了足底反力、躯干倾角与工装接触状态，后续每一拍传感器观测均由物理动力学引擎在线重新闭环生成。</li>
+<li><strong>外部效度层：虚实跨域迁移（Cross-Domain Sim-to-Real
+Transfer，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">real</mtext></msub></msub><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mtext mathvariant="normal">do</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>π</mi><mtext mathvariant="normal">new</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{\mathcal{E}_{\text{real}}}(Y \mid \text{do}(\pi_{\text{new}}))</annotation></semantics></math>）</strong>。用于回答<strong>「在标称仿真动力学
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">sim</mtext></msub><annotation encoding="application/x-tex">\mathcal{E}_{\text{sim}}</annotation></semantics></math>
+下验证通过的策略，面对真实物理现场
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">real</mtext></msub><annotation encoding="application/x-tex">\mathcal{E}_{\text{real}}</annotation></semantics></math>
+的参数摄动、齿隙、温漂与未建模摩擦时是否仍然成立」</strong>。</li>
+</ol>
+<p>从同一冻结断面
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t_0)</annotation></semantics></math>
+分岔出的三条验证轨道及其锁定不变量如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-counterfactual-fork-tree" data-fig-uid="flow-counterfactual-fork-tree-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 2.6-1：从同一故障前历史快照断面 W(t_0) 出发，分别沿固定日志重演、单变量反事实扰动与同契约跨域后端三条路径分岔验证。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-counterfactual-fork-tree-v0-drawer-snap_t0" class="diagram-drawer-panel" data-node-drawer="snap_t0" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">历史冻结状态断面 W(t_0)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Causal Anchor · SHA-256 锁定</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「历史冻结状态断面 W(t_0)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">作为回放审计与反事实改写共同的唯一因果起点。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>精确复刻事故前物理与认知初值</dd></div>
+      <div><dt>边界约束</dt><dd>锁定几何、关节角、消息序列与求解步长</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/06-rollout-replay-transfer.html#s2-6-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-counterfactual-fork-tree-v0-drawer-mode_replay" class="diagram-drawer-panel" data-node-drawer="mode_replay" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">路径一：只读确定性回放</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Mode 1 · Replay · 只读审计</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「路径一：只读确定性回放」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">用于事后取证、时序断面比对与故障首处偏离定位。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>严格按原消息时间戳重放观测流</dd></div>
+      <div><dt>边界约束</dt><dd>零控制器干预，100% 复原现场认知视界</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/06-rollout-replay-transfer.html#s2-6-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-counterfactual-fork-tree-v0-drawer-mode_cf" class="diagram-drawer-panel" data-node-drawer="mode_cf" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">路径二：反事实单变量推演</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Mode 2 · Counterfactual · 独立沙箱案例</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「路径二：反事实单变量推演」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">定量回答「若当时改为原地驻留重观测能否避免失败」。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>控制其余环境初值不变，重跑物理引擎</dd></div>
+      <div><dt>边界约束</dt><dd>严禁覆盖原始失败记录，必须分配新 case_id</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/06-rollout-replay-transfer.html#s2-6-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-counterfactual-fork-tree-v0-drawer-mode_xfer" class="diagram-drawer-panel" data-node-drawer="mode_xfer" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">路径三：同契约跨域迁移预演</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Mode 3 · Sim-to-Real · 零业务分叉</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「路径三：同契约跨域迁移预演」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在进入真实物理硬件前完成全链路接口与保护门禁预检。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>保持上层控制二进制不变，切换物理/硬件后端</dd></div>
+      <div><dt>边界约束</dt><dd>显式核查未建模摩擦、延迟与传感器噪声间隙</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/06-rollout-replay-transfer.html#s2-6-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-counterfactual-fork-tree-v0-drawer-verdict" class="diagram-drawer-panel" data-node-drawer="verdict" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">差异归因与版本晋升证据单</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Verification Output · 人工签批</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「差异归因与版本晋升证据单」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">形成可复查的算法改进闭环证据链。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>对比原轨迹 V0 与候选轨迹 V1 驻留谓词</dd></div>
+      <div><dt>边界约束</dt><dd>未通过全量回归严禁合入运行基线</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/07-constrained-evolution.html#s6-7-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-counterfactual-fork-tree", "kicker": "L2 CAUSAL TWIN · REPLAY, COUNTERFACTUAL & TRANSFER FORKING", "title": "锚定历史物理断面 W(t_0) 的确定性回放、反事实扰动推演与跨域迁移分岔图", "meta": "同一现场初值断面 · 三类正交实验用途", "rankdir": "LR", "nodes": [{"id": "snap_t0", "title": "历史冻结状态断面 W(t_0)", "role_pill": "完整五元组 + 随机种子", "layer": "Causal Anchor", "freq": "SHA-256 锁定", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "精确复刻事故前物理与认知初值", "contracts": "锁定几何、关节角、消息序列与求解步长", "summary": "作为回放审计与反事实改写共同的唯一因果起点。", "target": "part2-world-twin/06-rollout-replay-transfer.html#s2-6-1", "target_href": "../part2-world-twin/06-rollout-replay-transfer.html#s2-6-1", "same_page": true}, {"id": "mode_replay", "title": "路径一：只读确定性回放", "role_pill": "零物理重算 · 逐拍复现", "layer": "Mode 1 · Replay", "freq": "只读审计", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "严格按原消息时间戳重放观测流", "contracts": "零控制器干预，100% 复原现场认知视界", "summary": "用于事后取证、时序断面比对与故障首处偏离定位。", "target": "part2-world-twin/06-rollout-replay-transfer.html#s2-6-1", "target_href": "../part2-world-twin/06-rollout-replay-transfer.html#s2-6-1", "same_page": true}, {"id": "mode_cf", "title": "路径二：反事实单变量推演", "role_pill": "仅替换候选策略或扰动参数", "layer": "Mode 2 · Counterfactual", "freq": "独立沙箱案例", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "控制其余环境初值不变，重跑物理引擎", "contracts": "严禁覆盖原始失败记录，必须分配新 case_id", "summary": "定量回答「若当时改为原地驻留重观测能否避免失败」。", "target": "part2-world-twin/06-rollout-replay-transfer.html#s2-6-2", "target_href": "../part2-world-twin/06-rollout-replay-transfer.html#s2-6-2", "same_page": true}, {"id": "mode_xfer", "title": "路径三：同契约跨域迁移预演", "role_pill": "对称抽象层无缝切后端", "layer": "Mode 3 · Sim-to-Real", "freq": "零业务分叉", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "保持上层控制二进制不变，切换物理/硬件后端", "contracts": "显式核查未建模摩擦、延迟与传感器噪声间隙", "summary": "在进入真实物理硬件前完成全链路接口与保护门禁预检。", "target": "part2-world-twin/06-rollout-replay-transfer.html#s2-6-3", "target_href": "../part2-world-twin/06-rollout-replay-transfer.html#s2-6-3", "same_page": true}, {"id": "verdict", "title": "差异归因与版本晋升证据单", "role_pill": "定量消融增益 + 零回归", "layer": "Verification Output", "freq": "人工签批", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "对比原轨迹 V0 与候选轨迹 V1 驻留谓词", "contracts": "未通过全量回归严禁合入运行基线", "summary": "形成可复查的算法改进闭环证据链。", "target": "part6-verification/07-constrained-evolution.html#s6-7-2", "target_href": "../part6-verification/07-constrained-evolution.html#s6-7-2", "same_page": false}], "edges": [{"source": "snap_t0", "target": "mode_replay", "label": "原日志流驱动", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "snap_t0", "target": "mode_cf", "label": "单变量策略替换", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "snap_t0", "target": "mode_xfer", "label": "切换物理/硬件后端", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "mode_replay", "target": "verdict", "label": "锁定 V0 根因断面", "tone": "slate", "flow": "all", "dashed": true, "both": false}, {"source": "mode_cf", "target": "verdict", "label": "输出 V1 定量增益", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "mode_xfer", "target": "verdict", "label": "输出跨域间隙清单", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>科学实验公理
+2.6（开环重算不可冒充闭环推演公理）</strong>：在具身控制系统中，动作会改变未来观测（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>→</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>→</mo><mi mathvariant="bold-italic">𝒛</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u}(t) \to \mathbf{x}(t+\Delta t) \to \mathbf{z}(t+\Delta t)</annotation></semantics></math>）。仅在旧录制包上离线重跑新感知或新规划函数而不经过物理动力学重积分，只能检验单帧算子输出变化，不构成新策略闭环稳定或无碰撞的证据。</p>
+  
+</aside>
+<h2 id="s2-6-2">2.6.2 运行重建、对照实验与参数校正</h2>
+<p>为保证每次算法迭代具备可证伪性，三类数字实验均执行严格的<strong>控制变量规程（Ceteris
+Paribus
+Protocol）</strong>，禁止在调整算法时同时改动初始位置或放宽判定容差：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>实验范式</th>
+<th>强制锁定的受控不变量</th>
+<th>唯一允许变动的实验因子</th>
+<th>法定产出指标与产物纪律</th>
+<th>禁止的无效对照做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>轨道一：只读确定性回放</strong></td>
+<td>原始录制容器字节流、源采样时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+、当时的地图哈希与本体构型清单</td>
+<td>审计时间窗、断面探针或可视化相机观察机位</td>
+<td>首处偏离断面（FPD）时刻、决策时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><annotation encoding="application/x-tex">t_d^-</annotation></semantics></math>
+因果可见信息集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math></td>
+<td>用事后到达的未来传感器帧去修正历史时刻的控制决策</td>
+</tr>
+<tr>
+<td><strong>轨道二：同初态反事实推演</strong></td>
+<td>初始位姿与速度断面
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t_0)</annotation></semantics></math>
+、工装繁忙时序、<code>5 ms</code> 物理步长及<strong>全部
+<code>540</code> 项冻结安全/精度门限</strong></td>
+<td>单一待测算法变更（如遮挡盲退改为驻留重观测，或腕旋阻尼
+<code>0.08 -&gt; 0.35</code>）</td>
+<td>分配<strong>独立新 <code>case_id</code></strong>
+保存完整四元证据包；输出目标达成率、力矩峰值与全量回归零退化单</td>
+<td><strong>禁止覆盖或删除原始 <code>V0</code>
+失败案例目录</strong>；禁止调大 <code>50 mm / 0.03 m/s</code>
+完成容差</td>
+</tr>
+<tr>
+<td><strong>轨道三：有界物理参数对齐与域迁移</strong></td>
+<td>高层任务图语义、五道执行门禁结构与异源双因子核验判据</td>
+<td>具有明确物理量纲且落在台架实测区间内的动力学参数（滞后常数、摩擦下界、阻尼比）</td>
+<td>预测视界轨迹残差分位数（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mn>95</mn></msub><annotation encoding="application/x-tex">P_{95}</annotation></semantics></math>
+误差）、最坏摄动边界下的支撑多边形与摩擦锥安全裕度</td>
+<td>为拟合单条轨迹把摩擦系数调成非物理数值（如
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>5.0</mn></mrow><annotation encoding="application/x-tex">\mu = 5.0</annotation></semantics></math>），或在辨识暂停期运行未授权真机辨识</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="两组定量单变量消融推演案例">两组定量单变量消融推演案例</h3>
+<p>在严格锁定单一自变量的条件下，系统在移动转弯与无力传感器柔顺操作上获得了两组可复现的定量实验结果：</p>
+<ol type="1">
+<li><strong>双足 <code>0.31 s</code>
+步态响应滞后模型精简与前瞻预测增益</strong>：在窄走廊转弯采样规划中，对比「理想零滞后刚体底盘假设」与「嵌入约
+<code>0.31 s</code>
+一阶腿部步态相位滞后及侧滑耦合的七参数精简预测模型」。在一致的弯道测试集（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mn>95</mn></msub><annotation encoding="application/x-tex">P_{95}</annotation></semantics></math>
+分位工况）上，后者将状态转移计算项减少
+<strong><code>25.5%</code></strong> ，同时将 <code>2.0 s</code>
+前瞻视界内的航向预测误差由 <strong><code>6.33°</code> 压降至
+<code>3.29°</code></strong>（降幅
+<code>48.0%</code>），抑制了窄道转弯过冲。</li>
+<li><strong>七轴近奇异区腕旋轴定向阻尼单变量扫描</strong>：在无腕部六维力传感器、依靠关节力矩残差与雅可比伪逆估计末端接触反力的柔顺放件过程中，手臂前伸接近肘部伸直奇异区时，各向同性小阻尼（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.08</annotation></semantics></math>）会使编码器微弱速度噪声被病态奇异值放大
+<strong><code>6.25×</code></strong>
+；固定其余轨迹与接触参数不变，仅沿腕部旋转冗余方向施加定向阻尼（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mtext mathvariant="normal">wrist</mtext></msub><mo>=</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">\lambda_{\text{wrist}} = 0.35</annotation></semantics></math>），噪声放大率降至
+<strong><code>1.43×</code></strong> ，竖直方向支撑力估计维持
+<strong><code>0.000 N</code> 零稳态偏置损失</strong>。</li>
+</ol>
+<h2 id="s2-6-3">2.6.3 从一次推演得到有适用条件的结论</h2>
+<p>反事实推演在连续物理仿真中验证通过后，为防止忽视隐含前提而直接跳级上线，任何推演改进结论均须附带<strong>三段式条件化结论说明（Conditioned
+Transfer Specification）</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">条件化推演结论</mtext><mo>≜</mo><munder><munder><mtext mathvariant="normal">同初态闭环实证增益</mtext><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">Proven Delta</mtext></munder><mspace width="0.278em"></mspace><mo>⊕</mo><mspace width="0.278em"></mspace><munder><munder><mtext mathvariant="normal">隐含物理与环境边界假设</mtext><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">Domain Assumptions</mtext></munder><mspace width="0.278em"></mspace><mo>⊕</mo><mspace width="0.278em"></mspace><munder><munder><mtext mathvariant="normal">迁往真机前必测核对清单</mtext><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">Field Transfer Gates</mtext></munder></mrow><annotation encoding="application/x-tex">\text{条件化推演结论} \triangleq \underbrace{\text{同初态闭环实证增益}}_{\text{Proven Delta}} \;\oplus\; \underbrace{\text{隐含物理与环境边界假设}}_{\text{Domain Assumptions}} \;\oplus\; \underbrace{\text{迁往真机前必测核对清单}}_{\text{Field Transfer Gates}}</annotation></semantics></math></p>
+<p>以四机产线中的 <strong><code>R4</code> 演化案例（<code>V0</code>
+<code>200.08 s</code> 异常中断
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>V1</code> <code>76.8 s</code> 原地驻留自愈、<code>949.83 s</code>
+完成全部 <code>9/9</code> 目标）</strong> 为例，三段式迁移定界如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>结论组成维度</th>
+<th><code>R4</code>
+驻留恢复演化案例（<code>V0 -&gt; V1</code>）的规范化定界表述</th>
+<th>忽略该维度直接外推的潜在现场风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>一、已证实的闭环因果增益</strong></td>
+<td>在四机并发连续刚柔接触仿真与全量冻结判据下，将「短暂遮挡/下游繁忙即判败」改为「持物安全驻留
++ 周期重观测」后，消除过早中止故障，连续 <code>76.8 s</code>
+抱件等待期间双掌纯摩擦零滑落、全身姿态零倾覆</td>
+<td>—（此项已由独立归档案例 <code>MED-RSI-01</code> 与
+<code>MED-SYS-03</code> 对照锁定）</td>
+</tr>
+<tr>
+<td><strong>二、成立所依赖的物理前提假设</strong></td>
+<td>① 所抱工装质量不超过双臂电机连续静态堵转散热上限；②
+遮挡或下游机床忙碌属于有界暂态，而非永久性机械卡死；③
+驻留位置位于不阻塞友机主干道的缓冲区或合法独占工位内</td>
+<td>若抱持接近极限重载在高温车间静止悬停数分钟，真实关节驱动器可能触发过温降额保护泄力</td>
+</tr>
+<tr>
+<td><strong>三、迁往物理真机（<code>M6</code>）必测清单</strong></td>
+<td>① 台架实测目标双足真机双臂在额定工装负载下连续静态保持
+<code>120 s</code> 的电机绕组与驱动板温升曲线；②
+核验长时原地踏步或站立微调下的足底静摩擦抗滑移稳定性；③
+验证超最大驻留上限后人工接管告警通路正常</td>
+<td>未测真机持续静态抱持热边界前，不得将仿真中的长时驻留窗口原值照搬至重载真机工序</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>工程结论书写准则</strong>：明确写出「在什么物理前提下成立、迁往现场还需补测哪些物理量」，能够把一次仿真改进直接转化为硬件与控制团队可执行的现场核签清单。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part2-world-twin/05-sim2real-online-mapping.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">2.5 虚实映射与在线运行</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part2-world-twin/07-state-credibility.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">2.7 世界状态的可信度与证据边界</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s2-6-1" id="toc-s2-6-1">2.6.1
+「发生了什么」「换一种行动会怎样」「现场是否适用」</a></li>
+<li><a href="#s2-6-2" id="toc-s2-6-2">2.6.2
+运行重建、对照实验与参数校正</a>
+<ul>
+<li><a href="#两组定量单变量消融推演案例"
+id="toc-两组定量单变量消融推演案例">两组定量单变量消融推演案例</a></li>
+</ul></li>
+<li><a href="#s2-6-3" id="toc-s2-6-3">2.6.3
+从一次推演得到有适用条件的结论</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

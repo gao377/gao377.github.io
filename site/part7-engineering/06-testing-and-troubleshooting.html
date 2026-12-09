@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="面向日常研发与运维的测试选型和排障手册：给出不同代码改动面对应的最小必跑测试矩阵，按启动失败、收不到数据、无动作、无结果四大症状组织快速排查入口，并规范现场保存与修复复验流程。" />
+  <title>7.6 测试与故障排查 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html" aria-current="page">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 7 部分 · 工程指南与技术参考</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part7-engineering/01-quickstart.html">7.1 快速开始：完成第一次运行</a></li>
+        <li><a href="../part7-engineering/02-code-walkthrough.html">7.2 学习系统：跟着一个任务读源码</a></li>
+        <li><a href="../part7-engineering/03-reproduce-experiments.html">7.3 复现项目提供的示例与实验</a></li>
+        <li><a href="../part7-engineering/04-run-custom-tasks.html">7.4 使用系统：运行自己的任务</a></li>
+        <li><a href="../part7-engineering/05-extend-data-capabilities.html">7.5 接入自己的本体、能力与数据</a></li>
+        <li><a href="../part7-engineering/06-testing-and-troubleshooting.html" aria-current="page">7.6 测试与故障排查</a></li>
+        <li><a href="../part7-engineering/07-command-api-reference.html">7.7 命令、配置与接口速查</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+    <li><a href="../part7-engineering/06-testing-and-troubleshooting.html" aria-current="page">7.6 测试与故障排查</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 7 部分 · 工程指南与技术参考</div>
+        <h1 class="title">7.6 测试与故障排查</h1>
+        <p class="subtitle">按改动面选择 T0–T4
+测试、按四大现场症状定位首个故障环节、保存最小复现包并复验修复</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s7-6-1">7.6.1 为当前改动选择测试</h2>
+<p>在包含 <code>21</code> 个 Rust
+Crate、多层零拷贝共享内存与刚柔接触仿真的工程仓库中，修改后的验证应按实际触及面分级执行：日常修改后先运行命中改动面的最小相关检查，提交合入前跑通对称
+V 模型分层门禁。按代码与配置改动面索引的必跑验证矩阵如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>本次修改触及的代码或资产范围</th>
+<th>必跑的最小验证命令</th>
+<th>硬件环境前提</th>
+<th>核心通过断言与核查重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.
+公开技术手册、导航清单、交互可视化引擎或需求追踪表</strong>（<code>docs/**</code>、<code>tools/docs/**</code>）</td>
+<td><code>python3 tools/docs/render_diagrams.py &amp;&amp; python3 tools/docs/build_viz.py &amp;&amp; python3 tools/docs/build.py --output artifacts/site &amp;&amp; cargo run --release --offline -p xtask -- verify --tier t0</code></td>
+<td>档位 A（离线 Python + Rust，零 GPU 依赖）</td>
+<td><code>39</code> 幅矢量图零几何重叠、<code>51</code> 页 /
+<code>150</code> 锚点 / <code>136</code>
+重定向桩零断链、前六部分无源码堆砌、<code>17</code> 段媒体均
+<code>&gt;= 2026-11-20</code>、<code>T0</code> <code>6/6</code>
+通过</td>
+</tr>
+<tr>
+<td><strong>2. 跨进程 <code>#[repr(C)]</code>
+二进制帧布局、<code>CRC32</code> 或 <code>EmbodimentSpec</code>
+合成代数</strong>（<code>crates/facri-contracts*</code>）</td>
+<td><code>cargo run --release --offline -p xtask -- verify --tier t1</code></td>
+<td>档位 A（离线 Rust + Python <code>PyO3</code> ABI 校验）</td>
+<td>定长样本字节尺寸与字段偏移跨语言一致、损坏帧 <code>100%</code>
+拒止、四层单调能力交集合成断言通过</td>
+</tr>
+<tr>
+<td><strong>3. 意图分流、五维规划、空间版本记忆、逆解护盾或设施
+<code>WAL</code> 三驱动</strong>（单组件内部逻辑）</td>
+<td><code>cargo run --release --offline -p xtask -- verify --tier t2</code>（开发迭代期可单跑
+<code>cargo test --offline -p &lt;crate&gt; --test impl_*</code>）</td>
+<td>档位 A（离线 Rust 工具链，秒级反馈）</td>
+<td><code>8</code> 组 <code>impl_*</code>
+组件契约套件通过，核查超载淘汰、缺接触支撑否决
+<code>RELEASE_SUPPORT_UNVERIFIED</code>、重启转 <code>UNKNOWN</code>
+等负例</td>
+</tr>
+<tr>
+<td><strong>4. <code>iceoryx2</code> 零拷贝总线、<code>Zenoh</code>
+协同网格、<code>facri-hal-g1</code>
+<code>dust_dds</code>、<code>.fep OTA</code> 或 <code>Foxglove</code>
+桥</strong></td>
+<td><code>cargo run --release --offline -p xtask -- verify --tier t3</code></td>
+<td>档位 A（支持 <code>/dev/shm</code> 与本地回环套接字的 Linux
+主机）</td>
+<td><code>5</code> 组 <code>swit_*</code>
+真实原生多进程集成套件通过，失联 <code>1000 ms</code> 触发
+<code>LOCAL_HOLD</code>，测试退出后无残留孤儿进程</td>
+</tr>
+<tr>
+<td><strong>5. 双层流形异构编排、走廊字典序互斥锁或主动设施
+<code>Modbus TCP</code> 协议交互</strong></td>
+<td><code>python3 tools/verification/verify_rust_c919_m5g4.py --dispatch-mode zenoh</code></td>
+<td>档位 A（已构建 <code>--release</code> 核心二进制）</td>
+<td><code>mockup / sim / modbus</code> 三种驱动下九机 <code>40</code>
+节点及 <code>G1..G4</code> 四道过站阶段门全部
+<code>SUCCEEDED</code></td>
+</tr>
+<tr>
+<td><strong>6. 双足步态前馈、深腔逆解/导纳参数或 <code>ov_world</code>
+物理桥接</strong>（高敏区，须先核冻结清单）</td>
+<td><strong>调试前后先跑</strong>
+<code>python3 tools/verification/check_factory_runtime_baseline.py</code>；随后在档位
+B 工作站登记全新 <code>--case</code> 执行 <code>SIT-01</code></td>
+<td>档位 B 专用 GPU 工作站，<code>USD / policy.onnx</code> 就绪且
+<code>physical.lock</code> 空闲</td>
+<td><strong>禁止为凑通过修改
+<code>resources/factory-runtime-baseline.json</code></strong>；核对
+<code>52/52</code> 节点、<code>4/4</code> 纯摩擦释放核验闭合及
+<code>.mcap</code> <code>0</code> 错误</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s7-6-2">7.6.2 从症状找到故障环节</h2>
+<p>现场联调出现异常时，避免盲目修改代码或直接重启整机（重启会清空第一现场内存记录）。按
+<code>5.7</code>
+章的首处偏离点（FPD）二分方法，从现场四类常见症状切入，每个分支通过两到三条只读探针命令即可定位故障环节：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-symptom-triage-tree" data-fig-uid="flow-symptom-triage-tree-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 7.6-1：按现场可观测表象分为四大类，优先使用只读总线探针与断面日志锁定异常层级，保留完整故障证据。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-symptom-triage-tree-v0-drawer-tr_root" class="diagram-drawer-panel" data-node-drawer="tr_root" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">现场异常发生：保持只读取证优先</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Triage Entry · 零破坏取证</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「现场异常发生：保持只读取证优先」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">标准化排障总入口。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>记录当前活跃 case_id、进程健康度与锁状态</dd></div>
+      <div><dt>边界约束</dt><dd>严禁第一时间删日志或强杀无关守护服务</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/06-testing-and-troubleshooting.html#s7-6-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-symptom-triage-tree-v0-drawer-tr_cmd" class="diagram-drawer-panel" data-node-drawer="tr_cmd" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">症状一：语音或任务投递无物理响应</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Symptom 1 · No Action · 北向入口层</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「症状一：语音或任务投递无物理响应」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">快速排除语义与契约拒止。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>区分是被识别为纯问答/追问，还是未通过静态持物守恒校验</dd></div>
+      <div><dt>边界约束</dt><dd>核对 :18080 模型网关并发池水位与意图事件日志</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/06-testing-and-troubleshooting.html#s7-6-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-symptom-triage-tree-v0-drawer-tr_nav" class="diagram-drawer-panel" data-node-drawer="tr_nav" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">症状二：移动机器人在走廊外驻留不动</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Symptom 2 · Nav Hold · 协同与导航层</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「症状二：移动机器人在走廊外驻留不动」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">区分合法防死锁排队与真实卡滞。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>多为正常等待窄走廊独占锁释放，而非导航死机</dd></div>
+      <div><dt>边界约束</dt><dd>查询资源互斥表锁归属与终端割线偏置收敛读数</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/06-testing-and-troubleshooting.html#s7-6-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-symptom-triage-tree-v0-drawer-tr_manip" class="diagram-drawer-panel" data-node-drawer="tr_manip" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">症状三：双臂前探拒止或夹持后退避</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Symptom 3 · Manip Abort · 操作与工装层</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「症状三：双臂前探拒止或夹持后退避」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">精确定位运动学或接触事务根因。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>若未发轨迹属全序列逆解门禁拦截；若到末端退回属接触/联锁未过</dd></div>
+      <div><dt>边界约束</dt><dd>检查工装网关预写账本是否存在崩溃遗留 UNKNOWN 悬疑态</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/06-testing-and-troubleshooting.html#s7-6-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-symptom-triage-tree-v0-drawer-tr_rt" class="diagram-drawer-panel" data-node-drawer="tr_rt" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">症状四：控制抖动或 250 ms 看门狗触发</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Symptom 4 · RT Jitter · 硬实时底座</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「症状四：控制抖动或 250 ms 看门狗触发」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">守护底层确定性闭环。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>使用总线频率探针核查 200 Hz 状态帧与保护环耗时分布</dd></div>
+      <div><dt>边界约束</dt><dd>检查宿主机是否有计划外重负载抢占实时线程时间片</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/06-testing-and-troubleshooting.html#s7-6-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-symptom-triage-tree", "kicker": "L2 FIELD TROUBLESHOOTING · FOUR-SYMPTOM RAPID DIAGNOSTIC TREE", "title": "现场四大高频异常症状快速二分排障决策树", "meta": "先只读探针取证 · 严禁盲目重启破坏第一现场账本", "rankdir": "TB", "nodes": [{"id": "tr_root", "title": "现场异常发生：保持只读取证优先", "role_pill": "先执行 facrictl status / iox2 探针", "layer": "Triage Entry", "freq": "零破坏取证", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "记录当前活跃 case_id、进程健康度与锁状态", "contracts": "严禁第一时间删日志或强杀无关守护服务", "summary": "标准化排障总入口。", "target": "part7-engineering/06-testing-and-troubleshooting.html#s7-6-1", "target_href": "../part7-engineering/06-testing-and-troubleshooting.html#s7-6-1", "same_page": true}, {"id": "tr_cmd", "title": "症状一：语音或任务投递无物理响应", "role_pill": "查配额队列 → 言语分流 → 干跑门禁", "layer": "Symptom 1 · No Action", "freq": "北向入口层", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "区分是被识别为纯问答/追问，还是未通过静态持物守恒校验", "contracts": "核对 :18080 模型网关并发池水位与意图事件日志", "summary": "快速排除语义与契约拒止。", "target": "part7-engineering/06-testing-and-troubleshooting.html#s7-6-1", "target_href": "../part7-engineering/06-testing-and-troubleshooting.html#s7-6-1", "same_page": true}, {"id": "tr_nav", "title": "症状二：移动机器人在走廊外驻留不动", "role_pill": "查空间互斥锁持有者 → 终端滞回带", "layer": "Symptom 2 · Nav Hold", "freq": "协同与导航层", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "多为正常等待窄走廊独占锁释放，而非导航死机", "contracts": "查询资源互斥表锁归属与终端割线偏置收敛读数", "summary": "区分合法防死锁排队与真实卡滞。", "target": "part7-engineering/06-testing-and-troubleshooting.html#s7-6-2", "target_href": "../part7-engineering/06-testing-and-troubleshooting.html#s7-6-2", "same_page": true}, {"id": "tr_manip", "title": "症状三：双臂前探拒止或夹持后退避", "role_pill": "查 49 候选逆解日志 → 指垫 f_z / 工装账本", "layer": "Symptom 3 · Manip Abort", "freq": "操作与工装层", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "若未发轨迹属全序列逆解门禁拦截；若到末端退回属接触/联锁未过", "contracts": "检查工装网关预写账本是否存在崩溃遗留 UNKNOWN 悬疑态", "summary": "精确定位运动学或接触事务根因。", "target": "part7-engineering/06-testing-and-troubleshooting.html#s7-6-2", "target_href": "../part7-engineering/06-testing-and-troubleshooting.html#s7-6-2", "same_page": true}, {"id": "tr_rt", "title": "症状四：控制抖动或 250 ms 看门狗触发", "role_pill": "查 CPU 隔离核争用 → 零拷贝槽位刷新率", "layer": "Symptom 4 · RT Jitter", "freq": "硬实时底座", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "使用总线频率探针核查 200 Hz 状态帧与保护环耗时分布", "contracts": "检查宿主机是否有计划外重负载抢占实时线程时间片", "summary": "守护底层确定性闭环。", "target": "part7-engineering/06-testing-and-troubleshooting.html#s7-6-3", "target_href": "../part7-engineering/06-testing-and-troubleshooting.html#s7-6-3", "same_page": true}], "edges": [{"source": "tr_root", "target": "tr_cmd", "label": "指令未生成任务图", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "tr_root", "target": "tr_nav", "label": "底盘缓冲区外驻留", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "tr_root", "target": "tr_manip", "label": "上肢拒动或半途退手", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "tr_root", "target": "tr_rt", "label": "周期抖动或保护制动", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一四类现场典型症状的只读探针与根因速查表">一、四类现场典型症状的只读探针与根因速查表</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>现场观察到的外在症状</th>
+<th>第一步只读诊断探针命令</th>
+<th>探针输出的典型故障签名</th>
+<th>定位的根因与修复动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>症状一：启动即报错退出</strong>（<code>./facrictl check</code>
+或 <code>start</code> 失败）</td>
+<td><code>./facrictl check --scene &lt;factory\|c919&gt; [--mock] --json</code></td>
+<td>• <code>RUST_BINARY_MISSING:&lt;bin&gt;</code><br>• 端口
+<code>:18640..18642</code> 或 <code>physical.lock</code> 占用<br>•
+报外置 <code>USD / policy.onnx</code> 路径缺失<br>•
+<code>KNOWLEDGE_BUCKET_CORRUPT</code></td>
+<td>• 先执行 <code>7.1.1</code> 的
+<code>cargo build --release --offline</code><br>• 用
+<code>./facrictl status --json</code> 查清本机活动案例并执行
+<code>close</code>
+回收自启旧会话（<strong>禁止强行终止他人运行中的物理实验</strong>）<br>•
+档位 A 机器显式添加 <code>--mock</code><br>•
+知识分桶文件遭非原子外部破坏，<code>SHA-256 / CRC32</code>
+门禁阻断启动</td>
+</tr>
+<tr>
+<td><strong>症状二：服务已拉起，但界面或下游收不到数据</strong>（No Data
+/ Stale）</td>
+<td><code>cargo run --release --offline -p facri-iox2-cli -- service list</code>
+与 <code>curl -sS http://127.0.0.1:18640/api/topology/live</code></td>
+<td>• 主题前缀中的 <code>&lt;case_ns&gt;</code> 与订阅方不一致<br>•
+门户可打开但停在静态 <code>PREVIEW</code> 而非 <code>LIVE</code><br>•
+实机 <code>G1</code> 通道无深度图帧更新</td>
+<td>• 统一发布方与订阅方的 <code>--case &lt;ID&gt;</code>
+会话隔离标识<br>• 核查物理仿真桥或
+<code>facri-foxglove-bridge</code>（<code>:8765</code>）是否随同启动<br>•
+检查实机 <code>/dev/video0</code> <code>V4L2</code> 设备权限与
+<code>HalG1Config.enable_v4l2</code> 开关</td>
+</tr>
+<tr>
+<td><strong>症状三：任务已接收（返回
+<code>mission_id</code>），但现场机器人未动作</strong></td>
+<td><code>curl -sS http://127.0.0.1:18640/api/missions</code> 配合核查
+<code>safety_status</code></td>
+<td>• 交互响应 <code>needs_clarification: true</code><br>• 节点停在
+<code>PENDING</code>（前驱/走廊锁/机床忙）<br>•
+<code>safety_status</code> 为 <code>FAIL_CLOSED_BRAKE</code> /
+<code>LOCAL_HOLD</code><br>• 实机档位显示 <code>g2_readonly</code></td>
+<td>• 祈使槽位欠定停在
+<code>PendingPlanDraft</code>，补充确认机号范围后启动<br>• 属正常等待
+<code>depends_on</code>、<code>armed_by</code>、<code>ResourceInterval</code>
+或下游忙碌 <code>Hold &amp; Reobserve</code><br>• 触发了
+<code>250 ms</code> 本机看门狗、<code>1000 ms</code> 跨网失联或
+<code>BMS</code> 门禁，先恢复心跳与静止复位条件<br>•
+默认安全只读档不发力，按准入流程显式切换受控档位</td>
+</tr>
+<tr>
+<td><strong>症状四：现场走完了轨迹动作，但终态判 <code>FAILED</code>
+或长期不结案</strong></td>
+<td>检查 <code>/api/missions</code> 中 <code>verification.goals</code>
+的 <code>reason</code> 字段及
+<code>curl -sS http://127.0.0.1:18642/state</code></td>
+<td>• <code>:18642</code> 仍停在 <code>ARMED</code> 未进
+<code>RUNNING</code><br>• <code>EQUIPMENT_OBJECT_MISMATCH</code> 或
+<code>UNKNOWN</code><br>• <code>RELEASE_SUPPORT_UNVERIFIED</code><br>•
+泊靠步长期停在尾段不报完成</td>
+<td>• 按钮前探最小距离 <code>&gt; 50 mm</code>
+未触发物理行程边沿锁存，校准面板锚点<br>• 工位槽位物料批次号不符，或
+<code>:18642</code> 曾异常重启将未决事务标为 <code>UNKNOWN</code>
+需现场对账<br>• 虽已张爪退舱，但工装未在目标台面建立稳定接触支撑（缺
+<code>WorldContactSupportMsg</code>）<br>•
+几何误差虽进入容差圆，但残余线/角速度超限或未驻满连续
+<code>settle_time_s</code> / <code>5</code> 帧静稳窗</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s7-6-3">7.6.3 保存现场并复验修复</h2>
+<p>在联调或回归测试中捕获到软件缺陷或动力学异常时，<strong>在封存现场证据包之前，禁止清空会话目录、禁止手动编辑账本掩盖失败、禁止修改历史计数</strong>。</p>
+<h3
+id="一异地可重现的五件套最小现场证据包minimal-incident-bundle">一、异地可重现的五件套最小现场证据包（Minimal
+Incident Bundle）</h3>
+<p>提交缺陷单或进入代码修复前，按顺序打包以下五项材料，供协作者在另一台开发机上还原现场：</p>
+<ol type="1">
+<li><strong>代码树与运行基线指纹</strong>：保存
+<code>git rev-parse HEAD</code>、<code>git status</code>、<code>git diff</code>
+补丁原文，以及
+<code>python3 tools/verification/check_factory_runtime_baseline.py</code>
+的校验输出；</li>
+<li><strong>会话生成配置与存活拓扑快照</strong>：归档该
+<code>case_id</code> 运行目录下的生成配置
+JSON、<code>./facrictl status --case &lt;ID&gt; --json</code>
+进程健康快照以及引用的 <code>configs/scenes/manifests/*</code> 与
+<code>configs/robots/*</code> 清单路径；</li>
+<li><strong>精确触发载荷</strong>：保存触发该次运行的原始 HTTP 请求
+JSON（或交互通道记录的 <code>chat/user</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>intent/classified</code> 事件对）；</li>
+<li><strong>双边持久化审计账本</strong>：提取 <code>EvidenceStore</code>
+中包含 <code>VerificationReport</code> 拒绝原因码的
+<code>MissionEvidenceRecord</code> JSONL 原行（连同
+<code>entry_crc32</code>），以及 <code>:18642</code>
+<code>FacilityHAL</code> 的 <code>AckJournal</code> 预写事务流水；</li>
+<li><strong>首处偏离时间窗 <code>.mcap</code> 物理记录</strong>：封存
+<code>facri-bag</code> 录制的 <code>.mcap</code>
+时序容器文件（长时运行包可截取首处偏离点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^*</annotation></semantics></math>
+前后各 <code>10 s</code> 的全通道无损切片）。</li>
+</ol>
+<h3
+id="二先红后绿的回归复验流程red-to-green-regression-discipline">二、先红后绿的回归复验流程（Red-to-Green
+Regression Discipline）</h3>
+<p>修复代码须完成以下四步回归闭环方可合入：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">固化最小失败单测（先复现 FAIL）</mtext><mo>→</mo><mtext mathvariant="normal">施加最小定点修复（转 PASS）</mtext><mo>→</mo><mtext mathvariant="normal">跑通对应 V 模型全层门禁</mtext><mo>→</mo><mtext mathvariant="normal">核验冻结运行基线零漂移</mtext></mrow><annotation encoding="application/x-tex">\text{固化最小失败单测（先复现 FAIL）} \longrightarrow \text{施加最小定点修复（转 PASS）} \longrightarrow \text{跑通对应 V 模型全层门禁} \longrightarrow \text{核验冻结运行基线零漂移}</annotation></semantics></math></p>
+<ol type="1">
+<li><strong>先写复现断言见红</strong>：将现场证据包中的最小违约输入条件提炼为一条
+<code>T1 / T2 / T3</code>
+自动化测试用例，在未合入修复补丁前运行，确认该用例稳定复现相同错误码；</li>
+<li><strong>定点修复转绿</strong>：按最小改动原则实施修复，重新运行该测试确认通过；</li>
+<li><strong>全层防退化门禁</strong>：按 <code>7.6.1</code> 矩阵执行
+<code>cargo run --release --offline -p xtask -- verify --tier all</code>
+及冻结运行基线校验，确认既未放宽任何安全精度门限，也未对其他
+<code>20</code> 项系统级契约引入退化。</li>
+</ol>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>现场证据保护规则</strong>：排查运行异常时，先用只读探针（<code>./facrictl status --json</code>、<code>facri-iox2-cli</code>、<code>/api/missions</code>）封存五件套最小现场证据包，禁止未留记录先行重启覆盖现场，禁止修改
+<code>resources/factory-runtime-baseline.json</code> 掩盖基线漂移。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part7-engineering/05-extend-data-capabilities.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">7.5 接入自己的本体、能力与数据</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part7-engineering/07-command-api-reference.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">7.7 命令、配置与接口速查</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s7-6-1" id="toc-s7-6-1">7.6.1 为当前改动选择测试</a></li>
+<li><a href="#s7-6-2" id="toc-s7-6-2">7.6.2 从症状找到故障环节</a>
+<ul>
+<li><a href="#一四类现场典型症状的只读探针与根因速查表"
+id="toc-一四类现场典型症状的只读探针与根因速查表">一、四类现场典型症状的只读探针与根因速查表</a></li>
+</ul></li>
+<li><a href="#s7-6-3" id="toc-s7-6-3">7.6.3 保存现场并复验修复</a>
+<ul>
+<li><a href="#一异地可重现的五件套最小现场证据包minimal-incident-bundle"
+id="toc-一异地可重现的五件套最小现场证据包minimal-incident-bundle">一、异地可重现的五件套最小现场证据包（Minimal
+Incident Bundle）</a></li>
+<li><a
+href="#二先红后绿的回归复验流程red-to-green-regression-discipline"
+id="toc-二先红后绿的回归复验流程red-to-green-regression-discipline">二、先红后绿的回归复验流程（Red-to-Green
+Regression Discipline）</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

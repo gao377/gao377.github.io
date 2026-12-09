@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析瞬时单帧测量因刹停晃动、夹具阴影遮挡与噪声而不可直接驱动控制的机理，建立结合几何先验、停稳门控与指数置信度衰减的状态估计理论，并界定感知中断时下游允许继续与必须等待的安全边界。" />
+  <title>2.3
+从观测到可用的世界状态 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html" aria-current="page">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 2 部分 · 世界感知与数字孪生</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part2-world-twin/01-world-representation.html">2.1 世界表征：系统需要知道什么</a></li>
+        <li><a href="../part2-world-twin/02-multisource-alignment.html">2.2 多源感知与时空对齐</a></li>
+        <li><a href="../part2-world-twin/03-usable-world-state.html" aria-current="page">2.3 从观测到可用的世界状态</a></li>
+        <li><a href="../part2-world-twin/04-digital-twin-modeling.html">2.4 数字孪生建模：形、物理与行为</a></li>
+        <li><a href="../part2-world-twin/05-sim2real-online-mapping.html">2.5 虚实映射与在线运行</a></li>
+        <li><a href="../part2-world-twin/06-rollout-replay-transfer.html">2.6 推演、回放与虚实迁移</a></li>
+        <li><a href="../part2-world-twin/07-state-credibility.html">2.7 世界状态的可信度与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+    <li><a href="../part2-world-twin/03-usable-world-state.html" aria-current="page">2.3 从观测到可用的世界状态</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 2 部分 · 世界感知与数字孪生</div>
+        <h1 class="title">2.3 从观测到可用的世界状态</h1>
+        <p class="subtitle">瞬时观测与稳态估计的本质差异、置信度时域衰减律、停稳门控以及缺测条件下的安全退化策略</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s2-3-1">2.3.1 一次测量为什么不足以代表当前状态</h2>
+<p>即便每一帧点云与图像都完成了源采样时刻回溯与动态腰部外参变换，<strong>单帧瞬时测量值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒛</mi><mi>W</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z}_W(t_s)</annotation></semantics></math>
+在控制与状态估计上仍不等同于可供下游任务规划与机械臂前探直接采信的可用世界状态
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{\mathbf{x}}(t)</annotation></semantics></math></strong>
+。在航空制造与机坪作业现场，将单帧测量直接输入执行器容易触发三类失效：</p>
+<ol type="1">
+<li><strong>刹停瞬态弹性振荡伪装成稳态停靠误差（Braking Pitch Transient
+Aliasing）</strong>：双足机器人在工位锚点前完成迈步收脚的最初
+<code>0.4–0.8 s</code>
+内，双足底虽已静止，踝关节柔顺阻抗与上部躯干仍在经历欠阻尼俯仰衰减振荡（瞬时俯仰角峰值可达
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>6</mn><mo>∘</mo></msup><mo>∼</mo><msup><mn>12</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">6^\circ \sim 12^\circ</annotation></semantics></math>）。若在收脚瞬间单帧读取工位靶标相对位姿，俯仰瞬态会被误读为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>60</mn><mo>∼</mo><mi>+</mi><mn>90</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm</mtext></mrow></mrow><annotation encoding="application/x-tex">+60 \sim +90\text{ mm}</annotation></semantics></math>
+的纵向停靠偏置；若据此反向修正下一拍目标，将引发前后过冲振荡。</li>
+<li><strong>高对比度斜向阴影与夹爪自遮挡引发的语义二义性（Shadow &amp;
+Self-Occlusion
+Ambiguity）</strong>：实体机械臂夹持铝合金端盖送检圆周安装螺母时，车间顶部点光源会在机械臂与夹爪下方投射出灰度接近零的斜向黑影，同时夹爪手指实体会遮挡圆周上
+<code>1–2</code>
+个螺孔位。普通单帧二维检测器容易把黑影覆盖的正常螺母或被夹爪挡住的孔位一并误判为漏装缺件。</li>
+<li><strong>无刷新区间内的陈旧状态滞留（Zero-Order-Hold Epistemic
+Decay）</strong>：在多机并发车间内，最后一次观测到的「通道净空」或「工装在位」随时间流逝单调贬值。不设衰减半衰期的状态缓存，相当于将历史瞬时快照一直当作当前事实使用。</li>
+</ol>
+<p>从退化图像到可用世界状态的 <code>6D</code>
+精定位与几何先验提纯管线如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-perc-6d-pipeline" data-fig-uid="algo-perc-6d-pipeline-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-perc-6d-pipeline.svg" alt="ZED 2i / RealSense -&amp;gt; YOLOv8-seg + FoundationPose 单实例 6D 配准与分支标记" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">ZED 2i / RealSense -&gt; YOLOv8-seg + FoundationPose 单实例 6D 配准与分支标记</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-perc-6d-pipeline-f0-drawer-zed_rgbd" class="diagram-drawer-panel" data-node-drawer="zed_rgbd" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ZED 2i / RealSense RGB-D</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0/P1 · 图像传感接入 · 源时间硬件核对</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ZED 2i / RealSense RGB-D」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为高精度几何配准提供低噪声 RGB-D 观测帧。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>防腐时间核对适配器</dd></div>
+      <div><dt>边界约束</dt><dd>校验彩色图与深度图丢帧并绑定统一捕获时间与标定内参</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-6d-pipeline-f0-drawer-apriltag" class="diagram-drawer-panel" data-node-drawer="apriltag" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">AprilTagTracker (P1)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Rust · 基准标靶 · 10 Hz · Rust</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「AprilTagTracker (P1)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">支撑无先验终端视觉伺服与产线快速标定参考。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 原生 Rust 视觉核</dd></div>
+      <div><dt>边界约束</dt><dd>对工位及 C919 机坪基准标靶输出毫米级与亚度级 6D 相对位姿</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-6d-pipeline-f0-drawer-yolo_seg" class="diagram-drawer-panel" data-node-drawer="yolo_seg" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">YOLOv8-seg 实例分割</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Python · 检测分割 · 按任务请求触发</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「YOLOv8-seg 实例分割」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为 6D 位姿配准提供干净紧凑的目标点云区域。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>纯领域掩膜过滤</dd></div>
+      <div><dt>边界约束</dt><dd>提取目标精确像素掩膜并剔除背景工装桌面干扰点云</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-6d-pipeline-f0-drawer-fpose_6d" class="diagram-drawer-panel" data-node-drawer="fpose_6d" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">FoundationPose 6D 配准</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Python · 6D 配准 · CAD 模型先验配准</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「FoundationPose 6D 配准」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在对称与部分遮挡条件下准确恢复工件三维朝向。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>几何位姿精估管道</dd></div>
+      <div><dt>边界约束</dt><dd>融合 CAD 网格先验与 RGB-D 深度执行 5+2 候选迭代求解完整 6D 位姿</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-6d-pipeline-f0-drawer-inst_guard" class="diagram-drawer-panel" data-node-drawer="inst_guard" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">单实例防误抓门禁</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 Domain · 实例门禁 · 输出前强制校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「单实例防误抓门禁」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保抓取点绑定到任务请求指定的唯一物理工件实例。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>确定性实例身份门禁</dd></div>
+      <div><dt>边界约束</dt><dd>校验目标空间归属、单一实例唯一性与尺寸包络，阻止错抓邻近工位件</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-6d-pipeline-f0-drawer-sr_branch" class="diagram-drawer-panel" data-node-drawer="sr_branch" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">pft_workpiece_sr (BRANCH)</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">Feature Branch · 演进边界 · 特性分支隔离</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「pft_workpiece_sr (BRANCH)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">诚实标注尚待合入主线的超分能力边界，便于审阅合规追踪。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>BRANCH 透明隔离标识</dd></div>
+      <div><dt>边界约束</dt><dd>远距微米级螺母五阶段超分缺陷检测目前位于特性分支，主线不虚报已启用</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-6d-pipeline-f0-drawer-manip_bind" class="diagram-drawer-panel" data-node-drawer="manip_bind" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ManipulationTarget 输出</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 -&gt; P2 · 感知交付 · 写入 perception_obs.shm</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ManipulationTarget 输出」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">完成从像素与深度到可抓取 3D 目标坐标的端到端交付。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>带 HalOrigin 观测交付</dd></div>
+      <div><dt>边界约束</dt><dd>经 SHM 传递给操作规划器，严格保留观测源时间与实例身份</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-perc-openvocab-sandbox">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part2-world-twin/07-state-credibility.html#s2-7-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-perc-6d-pipeline", "title": "ZED 2i / RealSense -> YOLOv8-seg + FoundationPose 单实例 6D 配准与分支标记", "kicker": "L4 ALGO 04B · SINGLE-INSTANCE 6D POSE PIPELINE", "meta": "P1 AprilTag + 6D 配准 · 透明标注 pft_workpiece_sr (BRANCH)", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "MAINLINE 6D REGISTRATION PIPELINE (P1)", "title": "主线双目 RGB-D、基准跟踪与单实例 6D 配准", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "BRANCH ISOLATION & TARGET", "title": "特性分支隔离与最终抓点绑定", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "zed_rgbd", "title": "ZED 2i / RealSense RGB-D", "role_pill": "双目深度 · 源时间戳", "layer": "P0/P1 · 图像传感接入", "freq": "源时间硬件核对", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "apriltag", "title": "AprilTagTracker (P1)", "role_pill": "Rust 10 Hz 基准跟踪", "layer": "P1 Rust · 基准标靶", "freq": "10 Hz · Rust", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "yolo_seg", "title": "YOLOv8-seg 实例分割", "role_pill": "目标掩膜提取", "layer": "P1 Python · 检测分割", "freq": "按任务请求触发", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "fpose_6d", "title": "FoundationPose 6D 配准", "role_pill": "5+2 候选姿态精配准", "layer": "P1 Python · 6D 配准", "freq": "CAD 模型先验配准", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-3", "same_page": true}, {"id": "inst_guard", "title": "单实例防误抓门禁", "role_pill": "剔除多目标混淆", "layer": "P1 Domain · 实例门禁", "freq": "输出前强制校验", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "sr_branch", "title": "pft_workpiece_sr (BRANCH)", "role_pill": "五阶段超分待并入主线", "layer": "Feature Branch · 演进边界", "freq": "特性分支隔离", "status": "P", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "branch"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "manip_bind", "title": "ManipulationTarget 输出", "role_pill": "绑定真实双抓点", "layer": "P1 -> P2 · 感知交付", "freq": "写入 perception_obs.shm", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "branch", "mainline"], "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-3", "same_page": false}], "edges": [{"source": "zed_rgbd", "target": "apriltag", "label": "源帧", "flow": "mainline", "tone": "forest", "dashed": false, "both": false}, {"source": "zed_rgbd", "target": "yolo_seg", "label": "RGB-D", "flow": "mainline", "tone": "slate", "dashed": false, "both": false}, {"source": "yolo_seg", "target": "fpose_6d", "label": "掩膜", "flow": "mainline", "tone": "slate", "dashed": false, "both": false}, {"source": "fpose_6d", "target": "inst_guard", "label": "5+2 配准", "flow": "mainline", "tone": "terracotta", "dashed": false, "both": false}, {"source": "inst_guard", "target": "manip_bind", "label": "唯一实例", "flow": "mainline", "tone": "forest", "dashed": false, "both": false}, {"source": "sr_branch", "target": "manip_bind", "label": "BRANCH 未并入", "flow": "branch", "tone": "ochre", "dashed": true, "both": false}]}</script>
+</figure>
+<h2 id="s2-3-2">2.3.2 状态估计、有效期与不确定性</h2>
+<p>为将带瞬态振荡、带阴影遮挡且随时间老化的原始观测转化为决策级可用状态，系统采用<strong>动力学静稳门控</strong>、<strong>超分去阴影与几何流形先验融合</strong>以及<strong>三值指数置信衰减代数</strong>三项机制：</p>
+<h3
+id="一动力学静稳驻留门控与收缩因子校偏律">一、动力学静稳驻留门控与收缩因子校偏律</h3>
+<p>用于上肢窄门逆解或亚毫米级视觉质检的工位相对位姿估计，须在时间域上先行通过<strong>全身动力学静稳门控（Dynamic
+Settle Gate）</strong>：要求基座线速度、角速度及躯干俯仰角速度在连续窗口
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">settle</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{settle}}</annotation></semantics></math>
+内一致收敛至静稳带内：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">IsSettled</mtext><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>⇔</mo><munder><mi mathvariant="normal">sup</mi><mrow><mi>τ</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">settle</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><mi>t</mi><mo stretchy="false" form="postfix">]</mo></mrow></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>B</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">∥</mo><mo>≤</mo><msub><mi>v</mi><mtext mathvariant="normal">th</mtext></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><mi mathvariant="normal">sup</mi><mrow><mi>τ</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">settle</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><mi>t</mi><mo stretchy="false" form="postfix">]</mo></mrow></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝝎</mi><mtext mathvariant="normal">torso</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">∥</mo><mo>≤</mo><msub><mi>ω</mi><mtext mathvariant="normal">th</mtext></msub></mrow><annotation encoding="application/x-tex">\text{IsSettled}(t) \iff \sup_{\tau \in [t - \Delta T_{\text{settle}},\, t]} \|\mathbf{v}_B(\tau)\| \le v_{\text{th}} \;\land\; \sup_{\tau \in [t - \Delta T_{\text{settle}},\, t]} \|\boldsymbol{\omega}_{\text{torso}}(\tau)\| \le \omega_{\text{th}}</annotation></semantics></math></p>
+<p>通过静稳门控后测得的稳态停靠残差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒆</mi><mtext mathvariant="normal">dock</mtext></msub><annotation encoding="application/x-tex">\mathbf{e}_{\text{dock}}</annotation></semantics></math>
+在反馈更新进站前移补偿量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\mathbf{b}_{k+1}</annotation></semantics></math>
+时，采用压缩映射阻尼更新律
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi mathvariant="bold-italic">𝒃</mi><mi>k</mi></msub><mo>−</mo><mi>γ</mi><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝒆</mi><mtext mathvariant="normal">dock</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbf{b}_{k+1} = \mathbf{b}_k - \gamma\,\mathbf{e}_{\text{dock}}</annotation></semantics></math>
+，其中收缩增益
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\gamma \in (0, 1)</annotation></semantics></math>（冻结工作点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">\gamma = 0.75</annotation></semantics></math>
+，例如实测稳态超前
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>80</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm</mtext></mrow></mrow><annotation encoding="application/x-tex">+80\text{ mm}</annotation></semantics></math>
+时施加
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>60</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm</mtext></mrow></mrow><annotation encoding="application/x-tex">-60\text{ mm}</annotation></semantics></math>
+保守反向修正），由巴拿赫不动点定理保证残差按
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>γ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">(1 - \gamma)^k</annotation></semantics></math>
+单调指数收敛。</p>
+<h3
+id="二光学退化逆恢复与圆周回转几何先验三分类">二、光学退化逆恢复与圆周回转几何先验三分类</h3>
+<p>针对实体工位金属件强阴影与夹爪自遮挡问题，精细感知管线将信号恢复与解析几何先验串联起来：</p>
+<ol type="1">
+<li><strong>局部感兴趣区（ROI）四倍超分辨率高频恢复</strong>：仅裁剪目标端盖局部视窗送入配额沙箱执行
+<code>4×</code>
+超分重建，在有界显存预算内恢复微小螺牙与倒角边缘梯度；</li>
+<li><strong>光照本征分解与斜阴影消除</strong>：分离反射率本征图与低频阴影掩膜，消除夹爪投射的硬黑影伪边缘；</li>
+<li><strong>圆周等分几何先验与夹爪投影掩膜三分类</strong>：利用可见孔位拟合法兰螺孔基圆
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>c</mi></msub><mo>,</mo><msub><mi>y</mi><mi>c</mi></msub><mo>,</mo><msub><mi>R</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x_c, y_c, R_c)</annotation></semantics></math>
+与等角步距
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>ϕ</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>/</mi><msub><mi>N</mi><mtext mathvariant="normal">holes</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta \phi = 2\pi / N_{\text{holes}}</annotation></semantics></math>
+，预测全部
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mtext mathvariant="normal">holes</mtext></msub><annotation encoding="application/x-tex">N_{\text{holes}}</annotation></semantics></math>
+个理论孔位坐标
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi mathvariant="bold-italic">𝒖</mi><mo accent="true">̂</mo></mover><mi>m</mi></msub><annotation encoding="application/x-tex">\hat{\mathbf{u}}_m</annotation></semantics></math>
+，并结合机械臂当前正运动学在像平面上的夹爪实体投影包络
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">gripper</mtext></msub><annotation encoding="application/x-tex">\mathcal{P}_{\text{gripper}}</annotation></semantics></math>
+，将每一孔位划分为三类完备互斥状态：</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">HoleState</mtext><mo stretchy="false" form="prefix">(</mo><msub><mover><mi mathvariant="bold-italic">𝒖</mi><mo accent="true">̂</mo></mover><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">Present（已装合格）</mtext><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">局部螺母环形特征响应 </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>s</mi><mi>m</mi></msub><mo>≥</mo><msub><mi>θ</mi><mtext mathvariant="normal">nut</mtext></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">Occluded（夹爪自遮挡免误报）</mtext><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>s</mi><mi>m</mi></msub><mo>&lt;</mo><msub><mi>θ</mi><mtext mathvariant="normal">nut</mtext></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msub><mover><mi mathvariant="bold-italic">𝒖</mi><mo accent="true">̂</mo></mover><mi>m</mi></msub><mo>∈</mo><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">gripper</mtext></msub><mo>⊕</mo><msub><mi>δ</mi><mtext mathvariant="normal">margin</mtext></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">Missing（真实漏装缺件）</mtext><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>s</mi><mi>m</mi></msub><mo>&lt;</mo><msub><mi>θ</mi><mtext mathvariant="normal">nut</mtext></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msub><mover><mi mathvariant="bold-italic">𝒖</mi><mo accent="true">̂</mo></mover><mi>m</mi></msub><mo>∉</mo><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">gripper</mtext></msub><mo>⊕</mo><msub><mi>δ</mi><mtext mathvariant="normal">margin</mtext></msub></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\text{HoleState}(\hat{\mathbf{u}}_m) = \begin{cases} \text{Present（已装合格）}, &amp; \text{局部螺母环形特征响应 } s_m \ge \theta_{\text{nut}} \\ \text{Occluded（夹爪自遮挡免误报）}, &amp; s_m &lt; \theta_{\text{nut}} \;\land\; \hat{\mathbf{u}}_m \in \mathcal{P}_{\text{gripper}} \oplus \delta_{\text{margin}} \\ \text{Missing（真实漏装缺件）}, &amp; s_m &lt; \theta_{\text{nut}} \;\land\; \hat{\mathbf{u}}_m \notin \mathcal{P}_{\text{gripper}} \oplus \delta_{\text{margin}} \end{cases}</annotation></semantics></math></p>
+<p>以下两段分别采集于
+<code>2026-11-25</code>（实体机械臂工位相机超分去阴影真机子系统实测
+<code>MED-PERC-01</code>）与
+<code>2026-11-24</code>（工位刹停俯仰衰减与稳态校偏实测
+<code>MED-SPATIAL-02</code>）的实录视口展示了上述两项机制的运行过程：</p>
+<div class="media-gallery-grid">
+<figure class="doc-video" data-media-id="MED-PERC-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-PERC-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-real-arm-superres-shadow-inspect-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>实体机械臂与工位相机四倍超分去阴影及圆周缺件精定位（2026-11-25 ·
+1x · 15.0 s · SHA256:c6b407cb77）</span><span
+class="doc-media-badge">REAL_SUBSYSTEM_INSPECTION</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-SPATIAL-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-SPATIAL-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-station-settle-bias-calibration-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>工位近场刹停俯仰衰减等待与稳态残差自动校偏（2026-11-24 · 1x · 15.0
+s · FACTORY-20261124T135216-a706 · SHA256:a77888e204）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+</div>
+<h3
+id="三多速率置信度指数衰减与三值决策门限">三、多速率置信度指数衰减与三值决策门限</h3>
+<p>在无新有效观测刷新的区间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>s</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta t = t - t_s &gt; 0</annotation></semantics></math>
+内，每类实体状态的可用置信度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_i(t)</annotation></semantics></math>
+按其物理易变率常数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>τ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\lambda_i = 1 / \tau_i</annotation></semantics></math>
+单调指数衰减，并通过双阈值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mtext mathvariant="normal">low</mtext></msub><mo>,</mo><msub><mi>c</mi><mtext mathvariant="normal">high</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.25</mn><mo>,</mo><mn>0.55</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(c_{\text{low}}, c_{\text{high}}) = (0.25, 0.55)</annotation></semantics></math>
+映射至三值决策空间：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>λ</mi><mi>i</mi></msub><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="script">𝒱</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">Trusted（可启动新动作）</mtext><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0.55</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">Degraded（仅维持在途保持，禁启新盲抓）</mtext><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>0.25</mn><mo>≤</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>&lt;</mo><mn>0.55</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">Unknown（强制原地驻留重观测）</mtext><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>&lt;</mo><mn>0.25</mn></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">c_i(t) = c_i(t_s)\,\exp(-\lambda_i \Delta t), \qquad \mathcal{V}_i(t) = \begin{cases} \text{Trusted（可启动新动作）}, &amp; c_i(t) \ge 0.55 \\ \text{Degraded（仅维持在途保持，禁启新盲抓）}, &amp; 0.25 \le c_i(t) &lt; 0.55 \\ \text{Unknown（强制原地驻留重观测）}, &amp; c_i(t) &lt; 0.25 \end{cases}</annotation></semantics></math></p>
+<p>下方定量曲线 <code>C-03</code> 同时绘制了遮挡期间置信度跨越
+<code>0.55 / 0.25</code>
+双门限的衰减轨迹与刹停后躯干俯仰振荡平息包络：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="chart" data-viz-id="chart-confidence-decay-braking" data-fig-uid="chart-confidence-decay-braking-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">定量曲线 C-03：禁止把最后一次历史检测框永久当作当前真值；遮挡超时后置信度跨过 0.55 与 0.25 三值门限触发重观测，且 6D 精定位须待急停俯仰角衰减至稳态。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "chart", "id": "chart-confidence-decay-braking", "kicker": "QUANTITATIVE CURVE 03 · CONFIDENCE DECAY & BRAKING PITCH SETTLE", "title": "视觉遮挡期间语义置信度指数衰减 c(t) 与急停机身俯仰瞬态收敛曲线", "xLabel": "事件演化时间", "xUnit": "s", "yLabel": "归一化置信度 / 躯干俯仰角(°×0.1)", "yUnit": "norm", "xValues": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5], "series": [{"label": "目标存在置信度 c(t) = c_0·exp(-λΔt)", "tone": "slate", "fillAlpha": 0.12, "values": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.949, 0.901, 0.856, 0.812, 0.771, 0.732, 0.695, 0.66, 0.626, 0.595, 0.564, 0.536, 0.509, 0.483, 0.458, 0.435, 0.413, 0.392, 0.372, 0.353, 0.336, 0.319, 0.302, 0.287, 0.273, 0.259, 0.246, 0.233, 0.221, 0.21]}, {"label": "急停机身俯仰振荡幅度 (×0.1 rad 量级)", "tone": "terracotta", "dashed": true, "values": [0.972, 0.777, 0.538, 0.299, 0.092, 0.122, 0.223, 0.27, 0.272, 0.241, 0.191, 0.133, 0.078, 0.032, 0.058, 0.078, 0.086, 0.084, 0.076, 0.063, 0.049, 0.037, 0.03, 0.037, 0.041, 0.042, 0.041, 0.038, 0.035, 0.032, 0.029, 0.029, 0.03, 0.031, 0.031, 0.031]}], "thresholds": [{"value": 0.55, "label": "可规划准入门限 c_high = 0.55", "tone": "forest"}, {"value": 0.25, "label": "悬疑重观测下限 c_low = 0.25", "tone": "terracotta"}]}</script>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>认识论公理
+2.3（未知态不可静默坍缩公理）</strong>：当遮挡或超时使目标状态置信度跌破
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mtext mathvariant="normal">low</mtext></msub><annotation encoding="application/x-tex">c_{\text{low}}</annotation></semantics></math>
+进入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">Unknown</mtext><annotation encoding="application/x-tex">\text{Unknown}</annotation></semantics></math>
+态时，规划与控制模块不得将其当作「默认安全空闲」继续推进，也不得未经驻留复核便直接判定任务永久失败。</p>
+  
+</aside>
+<h2 id="s2-3-3">2.3.3 观测中断时，下游还能相信什么</h2>
+<p>在连续生产环境中，瞬时遮挡、推理沙箱排队满载或某路外部传感器闪断属于常见工况。当某类感知通道发生时长为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">drop</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta t_{\text{drop}}</annotation></semantics></math>
+的中断时，系统依据各物理量的局部动力学守恒周期实施分级安全退化，在抑制盲动的同时维持本体平衡：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>缺测通道与典型诱因</th>
+<th>对应的置信半衰期
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\tau_i</annotation></semantics></math></th>
+<th>中断期间依然有效的守恒/本地依据</th>
+<th>允许继续运行的回路</th>
+<th>必须立即冻结并转入等待重观测的动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 慢速视觉语义与 <code>6D</code>
+精定位中断</strong>（双臂短暂挡住视线或沙箱排队
+<code>1–4 s</code>）</td>
+<td>工件精细位姿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mtext mathvariant="normal">obj</mtext></msub><mo>≈</mo><mn>1.8</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">\tau_{\text{obj}} \approx 1.8\text{ s}</annotation></semantics></math></td>
+<td>本机 <code>200 Hz</code> 关节编码器、惯导平衡环与 <code>10 Hz</code>
+激光近场防撞距离依然实时有效</td>
+<td>空旷走廊巡航、全身站姿平衡、手掌内已夹持工件的恒力抱持保持</td>
+<td><strong>禁止触发新的伸臂抓取或签发质检放行单</strong>；按
+<code>R4</code> <code>V1</code> 策略原地静稳驻留，待视线恢复重采样</td>
+</tr>
+<tr>
+<td><strong>2.
+独立工装设施状态回读超时</strong>（设施网络闪断或网关重启恢复中）</td>
+<td>工装联锁态超时即置为 <code>Unknown</code></td>
+<td>机器人自身位姿与手掌内夹紧力已知，但外部机舱门锁与主轴状态不可知</td>
+<td>车间内其余无关工位与友机任务照常流转；本机在工位缓冲区外安全驻留</td>
+<td><strong>禁止向状态未知的加工舱门内伸臂或重发启动脉冲</strong>，须先走幂等查证对账流程</td>
+</tr>
+<tr>
+<td><strong>3. 机载主定位激光雷达连续断流</strong>（驱动异常或强遮挡超
+<code>0.5 s</code>）</td>
+<td>移动里程计外推窗口 <code>&lt; 0.5 s</code></td>
+<td>仅剩 <code>200 Hz</code>
+惯导姿态与足底接触本体感受，全局水平位置协方差快速发散</td>
+<td><code>200 Hz</code>
+原地直立平衡保护与双爪夹紧保持力矩持续工作（机身不倒、工装不掉）</td>
+<td><strong>按受限减速度平滑刹停底盘移动速度至零</strong>，切入
+<code>LOCAL_HOLD</code> 停止沿旧路径行进</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>工程算例：为什么区分 <code>Degraded</code> 与
+<code>Unknown</code> 能避免四机产线过早中断？</strong> 在
+<code>R4</code> 连续流转实验中，前方交接视角被临时遮挡
+<code>2.5 s</code>
+时，二值逻辑（<code>V0</code>）直接把「暂未看见目标」等同于「目标丢失故障」，在
+<code>200.08 s</code>
+终止了整条任务；三值衰减状态机（<code>V1</code>）则将其归入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Unknown</mtext><mo>→</mo><mtext mathvariant="normal">原地驻留重观测</mtext></mrow><annotation encoding="application/x-tex">\text{Unknown} \to \text{原地驻留重观测}</annotation></semantics></math>
+分支，维持双足平衡等待遮挡解除，在 <code>76.8 s</code> 窗口内重新捕获
+<code>c ≥ 0.85</code> 的观测帧并完成全部 <code>9</code> 项物理目标。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part2-world-twin/02-multisource-alignment.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">2.2 多源感知与时空对齐</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part2-world-twin/04-digital-twin-modeling.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">2.4 数字孪生建模：形、物理与行为</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s2-3-1" id="toc-s2-3-1">2.3.1
+一次测量为什么不足以代表当前状态</a></li>
+<li><a href="#s2-3-2" id="toc-s2-3-2">2.3.2
+状态估计、有效期与不确定性</a>
+<ul>
+<li><a href="#一动力学静稳驻留门控与收缩因子校偏律"
+id="toc-一动力学静稳驻留门控与收缩因子校偏律">一、动力学静稳驻留门控与收缩因子校偏律</a></li>
+<li><a href="#二光学退化逆恢复与圆周回转几何先验三分类"
+id="toc-二光学退化逆恢复与圆周回转几何先验三分类">二、光学退化逆恢复与圆周回转几何先验三分类</a></li>
+<li><a href="#三多速率置信度指数衰减与三值决策门限"
+id="toc-三多速率置信度指数衰减与三值决策门限">三、多速率置信度指数衰减与三值决策门限</a></li>
+</ul></li>
+<li><a href="#s2-3-3" id="toc-s2-3-3">2.3.3
+观测中断时，下游还能相信什么</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

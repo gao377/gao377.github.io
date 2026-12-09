@@ -28,18 +28,18 @@
   <rect x="0" y="0" width="1200" height="560" fill="url(#sub-gateway-async-drain-dot-grid)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="558.5" fill="none" stroke="#D8D3C8" stroke-width="1.5"/>
   <rect x="36.0" y="86.0" width="300.0" height="420.0" rx="3.0" fill="#EFF4FA" stroke="#1E4D8C" stroke-width="1.35"/>
-  <text x="50.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#1E4D8C" letter-spacing="0.06em">INGRESS CLIENTS</text>
-  <text x="50.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">人机前端入口</text>
+  <text x="50.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#1E4D8C" letter-spacing="0.06em">INGRESS CLIENTS</text>
+  <text x="50.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">人机前端入口</text>
   <rect x="368.0" y="86.0" width="464.0" height="420.0" rx="3.0" fill="#F3F0E8" stroke="#D8D3C8" stroke-width="1.35"/>
-  <text x="382.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">BOUNDED BACKPRESSURE GATEWAY (:8090)</text>
-  <text x="382.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">有界队列与 20 ms 排空适配器</text>
+  <text x="382.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">INTENT &amp; QUOTA GATEWAY (:18640/:18641)</text>
+  <text x="382.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">只读分流、草稿确认与有界并发队列</text>
   <rect x="864.0" y="86.0" width="300.0" height="420.0" rx="3.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.35"/>
-  <text x="878.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">DOWNSTREAM &amp; READ-ONLY PUSH</text>
-  <text x="878.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">编排消费与 SSE 推流</text>
+  <text x="878.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">DOWNSTREAM &amp; READ-ONLY PUSH</text>
+  <text x="878.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">编排消费与 SSE 推流</text>
   <g class="arch-edge" data-from="voice_ui" data-to="gw_origin" data-flow="ingress">
     <path d="M 314.0 197.0 L 339.0 197.0 Q 344.0 197.0 344.0 192.0 L 344.0 179.0 Q 344.0 174.0 349.0 174.0 L 400.0 174.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sub-gateway-async-drain-arrow-slate)"/>
-    <rect x="344.2" y="165.0" width="55.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
-    <text x="372.0" y="177.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">ASR 文本</text>
+    <rect x="316.2" y="176.5" width="55.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
+    <text x="344.0" y="188.5" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">ASR 文本</text>
   </g>
   <g class="arch-edge" data-from="web_c01" data-to="gw_origin" data-flow="ingress">
     <path d="M 314.0 357.0 L 351.0 357.0 Q 356.0 357.0 356.0 352.0 L 356.0 195.0 Q 356.0 190.0 361.0 190.0 L 400.0 190.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sub-gateway-async-drain-arrow-slate)"/>
@@ -67,39 +67,39 @@
     <text x="1014.0" y="296.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">状态回执</text>
   </g>
   <g class="arch-edge" data-from="sse_hub" data-to="voice_ui" data-flow="stream">
-    <path d="M 886.0 388.0 L 853.0 388.0 Q 848.0 388.0 848.0 393.0 L 848.0 471.0 Q 848.0 476.0 843.0 476.0 L 191.0 476.0 Q 186.0 476.0 186.0 471.0 L 186.0 234.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sub-gateway-async-drain-arrow-slate)"/>
-    <rect x="489.2" y="467.0" width="55.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
-    <text x="517.0" y="479.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">只读 SSE</text>
+    <path d="M 886.0 388.0 L 817.0 388.0 Q 812.0 388.0 812.0 383.0 L 812.0 239.0 Q 812.0 234.0 807.0 234.0 L 186.0 234.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sub-gateway-async-drain-arrow-slate)"/>
+    <rect x="471.2" y="225.0" width="55.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
+    <text x="499.0" y="237.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">只读 SSE</text>
   </g>
   <g class="arch-node-card" data-node-id="voice_ui">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="voice_ui" data-flows="all,ingress,stream" aria-expanded="false" aria-label="InteractionRuntime (:8088)（VAD / ASR / TTS 流）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="voice_ui" data-flows="all,ingress,stream" aria-expanded="false" aria-label="车间语音交互终端（说话人分离 · 流式播报）">
       <rect class="arch-node-box" x="58.0" y="160.0" width="256.0" height="74.0" rx="3.0" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.35"/>
-      <text class="arch-node-title" x="70.0" y="185.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">InteractionRuntime (:8088)</text>
-      <text class="arch-node-role" x="70.0" y="220.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">VAD / ASR / TTS 流</text>
+      <text class="arch-node-title" x="70.0" y="185.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">车间语音交互终端</text>
+      <text class="arch-node-role" x="70.0" y="220.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">说话人分离 · 流式播报</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#flow" aria-label="前往「InteractionRuntime (:8088)」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/01-agent-authority.html#s4-1-2" aria-label="前往「车间语音交互终端」对应章节">
       <rect x="286.0" y="164.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="298.0" y="180.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="web_c01">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="web_c01" data-flows="all,ingress" aria-expanded="false" aria-label="Web 协作台 C01 入口（:18640 · 条件写入）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="web_c01" data-flows="all,ingress" aria-expanded="false" aria-label="态势台受控任务入口（仅限实时在线态授权）">
       <rect class="arch-node-box" x="58.0" y="320.0" width="256.0" height="74.0" rx="3.0" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.35"/>
-      <text class="arch-node-title" x="70.0" y="345.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">Web 协作台 C01 入口</text>
-      <text class="arch-node-role" x="70.0" y="380.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">:18640 · 条件写入</text>
+      <text class="arch-node-title" x="70.0" y="345.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">态势台受控任务入口</text>
+      <text class="arch-node-role" x="70.0" y="380.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">仅限实时在线态授权</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#origins" aria-label="前往「Web 协作台 C01 入口」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/01-agent-authority.html#s4-1-1" aria-label="前往「态势台受控任务入口」对应章节">
       <rect x="286.0" y="324.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="298.0" y="340.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="gw_origin">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="gw_origin" data-flows="all,drain,ingress" aria-expanded="false" aria-label="Origin 与鉴权守门（:8090 · 拒绝跨源）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="gw_origin" data-flows="all,drain,ingress" aria-expanded="false" aria-label="同源与会话权限守门器（跨源与回放写入拦截）">
       <rect class="arch-node-box" x="400.0" y="140.0" width="400.0" height="68.0" rx="3.0" fill="#FDF3EE" stroke="#B04A1A" stroke-width="1.35"/>
-      <text class="arch-node-title" x="412.0" y="165.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">Origin 与鉴权守门</text>
-      <text class="arch-node-role" x="412.0" y="194.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">:8090 · 拒绝跨源</text>
+      <text class="arch-node-title" x="412.0" y="165.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">同源与会话权限守门器</text>
+      <text class="arch-node-role" x="412.0" y="194.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">跨源与回放写入拦截</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#principles" aria-label="前往「Origin 与鉴权守门」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/01-agent-authority.html#s4-1-2" aria-label="前往「同源与会话权限守门器」对应章节">
       <rect x="772.0" y="144.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="784.0" y="160.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
@@ -110,7 +110,7 @@
       <text class="arch-node-title" x="412.0" y="275.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">有界队列 Queue(32)</text>
       <text class="arch-node-role" x="412.0" y="304.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">maxsize=32 · 背压保护</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#principles" aria-label="前往「有界队列 Queue(32)」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/01-agent-authority.html#s4-1-2" aria-label="前往「有界队列 Queue(32)」对应章节">
       <rect x="772.0" y="254.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="784.0" y="270.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -121,7 +121,7 @@
       <text class="arch-node-title" x="412.0" y="385.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">20 ms Drain 排空器</text>
       <text class="arch-node-role" x="412.0" y="414.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">每次 &lt;=8 条 · 8s 超时</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#paradigm" aria-label="前往「20 ms Drain 排空器」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/01-agent-authority.html#s4-1-1" aria-label="前往「20 ms Drain 排空器」对应章节">
       <rect x="772.0" y="364.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="784.0" y="380.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -132,7 +132,7 @@
       <text class="arch-node-title" x="898.0" y="205.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">TeamPlanner 调度消费</text>
       <text class="arch-node-role" x="898.0" y="242.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">5D 编译 / 取消</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#flow" aria-label="前往「TeamPlanner 调度消费」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/01-agent-authority.html#s4-1-2" aria-label="前往「TeamPlanner 调度消费」对应章节">
       <rect x="1114.0" y="184.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="1126.0" y="200.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -143,7 +143,7 @@
       <text class="arch-node-title" x="898.0" y="355.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">LiveHub SSE 只读流</text>
       <text class="arch-node-role" x="898.0" y="392.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">/api/live/stream</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#contracts" aria-label="前往「LiveHub SSE 只读流」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/02-intent-to-goal.html#s4-2-2" aria-label="前往「LiveHub SSE 只读流」对应章节">
       <rect x="1114.0" y="334.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="1126.0" y="350.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -156,9 +156,9 @@
   <text x="255.6" y="537.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="10.5" font-weight="500" fill="#434853">Queue(32) 与 SSE 只读推流</text>
   <rect x="413.8" y="527.0" width="14.0" height="12.0" rx="2.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.20"/>
   <text x="435.8" y="537.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="10.5" font-weight="500" fill="#434853">20 ms 平滑排空调度</text>
-  <text x="1164.0" y="537.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="500" fill="#6B707B" text-anchor="end">Queue(maxsize=32) 与 20 ms drain() 彻底吸收突发流量，防止阻塞 GIL</text>
+  <text x="1164.0" y="537.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="500" fill="#6B707B" text-anchor="end">有界队列与周期平滑排空调度彻底吸收突发交互流量，防止干扰任务核心</text>
   <text x="36.0" y="30.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="700" fill="#B04A1A" letter-spacing="0.08em">L3 SUBSYSTEM 02A · INTERACTION GATEWAY ASYNC DRAIN</text>
   <text x="36.0" y="56.0" font-family="&quot;Noto Serif SC&quot;, &quot;Source Han Serif SC&quot;, Georgia, serif" font-size="19.5" font-weight="700" fill="#16181D">交互网关异步排空通路: 语音/UI 接入 -&gt; Queue(32) -&gt; 20 ms Drain -&gt; SSE</text>
-  <text x="1164.0" y="54.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#6B707B" text-anchor="end">127.0.0.1:8090 / :8088 · 背压有界生产者-消费者</text>
+  <text x="1164.0" y="54.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#6B707B" text-anchor="end">:18640 门户 -&gt; :18641 SystemCore -&gt; :18080 配额信号量(32/8)</text>
   <line x1="36.0" y1="70.0" x2="1164.0" y2="70.0" stroke="#D8D3C8" stroke-width="1.20"/>
 </svg>

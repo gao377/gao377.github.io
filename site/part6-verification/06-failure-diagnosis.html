@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="揭示外观相同的任务失败背后跨越感知、规划、控制与外部设施的异质故障树机理，阐述如何沿统一时间线构建可被对照实验证伪的根因假设，并以四号机
+V0 失败与 V1 通过配对档案演示经验复验闭环。" />
+  <title>6.6
+失败诊断与经验沉淀 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 6 部分 · 结果验证、运行证据与演化</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part6-verification/01-goal-predicates.html">6.1 目标与成功判据</a></li>
+        <li><a href="../part6-verification/02-independent-verification.html">6.2 独立核验与结果判定</a></li>
+        <li><a href="../part6-verification/03-evidence-chain.html">6.3 运行证据的记录与关联</a></li>
+        <li><a href="../part6-verification/04-replay-and-causality.html">6.4 回放、重建与因果分析</a></li>
+        <li><a href="../part6-verification/05-verification-tiers.html">6.5 验证层级与结论适用范围</a></li>
+        <li><a href="../part6-verification/06-failure-diagnosis.html" aria-current="page">6.6 失败诊断与经验沉淀</a></li>
+        <li><a href="../part6-verification/07-constrained-evolution.html">6.7 受约束演化与改进验证</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+    <li><a href="../part6-verification/06-failure-diagnosis.html" aria-current="page">6.6 失败诊断与经验沉淀</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 6 部分 · 结果验证、运行证据与演化</div>
+        <h1 class="title">6.6 失败诊断与经验沉淀</h1>
+        <p class="subtitle">同构表象下的异质故障树分解、基于时间线的可证伪假设构建及同初态失败对照归档复验</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s6-6-1">6.6.1 同一种失败现象可能有不同成因</h2>
+<p>在产线试运行中，观察到的任务失败往往具有高度相似的外观表现，例如：<strong>「四号双足机器人双手抱着金属工装走到二区加工站门前，停在原地未把工装放进机床，随后本轮任务宣告中止」</strong>。</p>
+<p>面对相同的外观现象，如果缺少跨层故障树分析（Fault Tree Analysis,
+FTA）规程，不同模块人员容易按各自方向猜测修改：控制方向怀疑进站末拍停靠偏斜，运动规划方向怀疑窄门逆运动学陷入局部极值，视觉方向怀疑工位相机曝光异常，认知方向则直接修改提示词。未经证据消去的盲目修改不仅难以修复真实缺陷，还容易在正常模块中引入新的退化。</p>
+<p>从系统因果结构拆解，「携件抵站却未完成投料即中止」这一表层现象，可能由以下<strong>四条机理与修复位置正交的故障树分支</strong>之一触发：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>候选故障树分支</th>
+<th>所属架构平面与子域</th>
+<th>物理或逻辑失效机理</th>
+<th>在四元证据图中的判别特征</th>
+<th>误改其他模块的副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>分支 F1：近场驻车稳态几何超差</strong></td>
+<td>端侧控制面 / 导航末端伺服域</td>
+<td>进站刹停俯仰耗散后，骨盆稳态位姿残差越出 <code>50 mm / 5.0°</code>
+靶心包络且未做二次校偏，使深腔落点超出腰臂可达流形</td>
+<td>激光配准流显示稳态
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi>e</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">∥</mo><mo>&gt;</mo><mn>50</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm</mtext></mrow></mrow><annotation encoding="application/x-tex">\|e_p\| &gt; 50\text{ mm}</annotation></semantics></math>
+，能力准入核返回
+<code>RejectedBeforeMotion (IK_OUT_OF_REACH)</code></td>
+<td>若误去放宽碰撞包络，机械臂会在偏置驻车位强行伸入擦碰门框</td>
+</tr>
+<tr>
+<td><strong>分支 F2：深腔闭链避障零空间无解</strong></td>
+<td>端侧控制面 / 双臂逆运动学域</td>
+<td>驻车命中靶心且舱门已开，但双掌锁距伸入窄门时未利用七轴冗余零空间内收双肘，全部候选触碰门柱防撞胶囊</td>
+<td>驻车误差 <code>&lt; 25 mm</code> 且设施 <code>READY</code> ，但
+<code>49</code> 候选全序列预检无碰撞通过率为 <code>0</code></td>
+<td>若误去重调底盘导航参数，无法改善肘部外张碰柱问题</td>
+</tr>
+<tr>
+<td><strong>分支 F3：外部观测失明或重启未决</strong></td>
+<td>世界表征面 / 设施预写账本域</td>
+<td>工位传感器掉线超时，或独立设施网关经历异常重启使账本处于
+<code>UNKNOWN</code> 未决态，前置安全门禁保守拒止盲动</td>
+<td>认知视界
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math>
+内目标工位可信度低于门槛或状态显式为 <code>UNKNOWN</code></td>
+<td>若误当作「正常加工忙碌」原地等待，会对已断电故障的设备长期空耗电量</td>
+</tr>
+<tr>
+<td><strong>分支 F4：上下游节拍错位策略缺口</strong></td>
+<td>认知决策面 / 任务协调策略域</td>
+<td><strong>定位达标、运动学可解、设施通信亦实时在线</strong>；仅因前序切削未完使机床如实上报
+<code>BUSY (receiver_ready = false)</code>
+，而初版策略缺少「遇忙抱件稳等复查」转移边，遇到非就绪即放弃退出</td>
+<td>驻车达标、持物完好、设施状态为新鲜 <code>BUSY</code>（非
+<code>UNKNOWN</code>），决策记录命中
+<code>RECEIVER_CONDITION_UNHANDLED -&gt; STOP_ATTEMPT</code></td>
+<td>属协调状态机分支缺失；修改底层步态、逆解或视觉参数无法解决该问题</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>失败归因消去公理
+6.6（先定量证伪排除、后定点建立假设公理）</strong>：面对跨层复合表象的具身任务失败，在修改策略或控制参数前，须先依据单调时钟证据链对上游物理前置分支（定位、平衡、夹持、传感新鲜度）逐一实施<strong>定量证伪消去（Falsification-Based
+Branch
+Elimination）</strong>；仅当其余分支均被实测数据排除，且剩余唯一分支在认知视界
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math>
+内复现出确定性状态转移缺口时，才确立修复假设。</p>
+  
+</aside>
+<h2 id="s6-6-2">6.6.2 从时间线建立可检验的诊断假设</h2>
+<p>下面基于 <code>2026-11-24</code> 封存的四号双足本体原始失败档案
+<strong><code>FACTORY-20261124T122131-6ba0</code>（初始基线策略
+<code>V0</code>）</strong>，说明如何通过四分支故障树定量消去锁定根因，并建立可检验的修复假设：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-fault-elimination-tree" data-fig-uid="flow-fault-elimination-tree-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 6.6-1：表面相同的「操作未达成」可能源于感知遮挡、通信纪元拒止、受限逆解无解或指垫摩擦滑脱四类截然不同的物理根因；通过三步断面证据查询即可唯一锁定真因。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-fault-elimination-tree-v0-drawer-sym_top" class="diagram-drawer-panel" data-node-drawer="sym_top" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">表象症状：工位取放任务超时中断</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Symptom Root · 待归因事件</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「表象症状：工位取放任务超时中断」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">排障起点。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>调取该 case_id 的四元证据包与认知视界快照</dd></div>
+      <div><dt>边界约束</dt><dd>严禁在未定位断面偏离前盲目放宽容差阈值</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/06-failure-diagnosis.html#s6-6-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-fault-elimination-tree-v0-drawer-chk_perc" class="diagram-drawer-panel" data-node-drawer="chk_perc" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">分支 A 核查：目标置信度 c(t_d^-) &lt; 0.25?</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Branch A · Perception · 核查断面 S1/S2</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「分支 A 核查：目标置信度 c(t_d^-) &lt; 0.25?」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">定位感知输入源暂失。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>检查相机视野是否被双臂自遮挡或急停瞬态模糊</dd></div>
+      <div><dt>边界约束</dt><dd>确诊对策：转入原地静稳驻留重观测（如 R4 V1 修复）</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/06-failure-diagnosis.html#s6-6-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-fault-elimination-tree-v0-drawer-chk_epoch" class="diagram-drawer-panel" data-node-drawer="chk_epoch" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">分支 B 核查：门禁拒止计数 e_cmd &lt; e_active?</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Branch B · Comm &amp; Lease · 核查断面 S3</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「分支 B 核查：门禁拒止计数 e_cmd &lt; e_active?」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">定位跨层通信与租约交接异常。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>检查端侧门禁日志是否存在纪元过期或非持锁写者拦截</dd></div>
+      <div><dt>边界约束</dt><dd>确诊对策：排查上游无线排队抖动或状态机抢占时序</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/06-failure-diagnosis.html#s6-6-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-fault-elimination-tree-v0-drawer-chk_ik" class="diagram-drawer-panel" data-node-drawer="chk_ik" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">分支 C 核查：49 候选全序列可解率 == 0?</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Branch C · Kinematics · 核查断面 S3</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「分支 C 核查：49 候选全序列可解率 == 0?」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">定位构型可达性与窄门碰撞阻断。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>检查进站终端精停位姿是否偏离工位标定锚点</dd></div>
+      <div><dt>边界约束</dt><dd>确诊对策：核查导航割线偏置估计与工位前移几何余量</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/06-failure-diagnosis.html#s6-6-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-fault-elimination-tree-v0-drawer-chk_slip" class="diagram-drawer-panel" data-node-drawer="chk_slip" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">分支 D 核查：轨迹发完但 f_z / LVDT 未翻转?</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Branch D · Contact &amp; Tool · 核查断面 S4/S5</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「分支 D 核查：轨迹发完但 f_z / LVDT 未翻转?」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">定位物理接触力学或外部设施联锁故障。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>指令已达末端但指垫法向夹紧力跌落或夹具未松开</dd></div>
+      <div><dt>边界约束</dt><dd>确诊对策：核查指垫接触刚度、台面高程与工装预写账本</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/06-failure-diagnosis.html#s6-6-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-fault-elimination-tree", "kicker": "L2 CAUSAL DIAGNOSIS · FOUR-BRANCH FAULT ELIMINATION TREE", "title": "同一表象「工位操作超时未完成」的四分支正交证据排除诊断树", "meta": "禁止凭表象盲调控制增益 · 按断面不变量逐支证伪", "rankdir": "TB", "nodes": [{"id": "sym_top", "title": "表象症状：工位取放任务超时中断", "role_pill": "后置谓词 Post 未在 T_max 内成立", "layer": "Symptom Root", "freq": "待归因事件", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "调取该 case_id 的四元证据包与认知视界快照", "contracts": "严禁在未定位断面偏离前盲目放宽容差阈值", "summary": "排障起点。", "target": "part6-verification/06-failure-diagnosis.html#s6-6-1", "target_href": "../part6-verification/06-failure-diagnosis.html#s6-6-1", "same_page": true}, {"id": "chk_perc", "title": "分支 A 核查：目标置信度 c(t_d^-) < 0.25?", "role_pill": "感知遮挡或急停俯仰未平息", "layer": "Branch A · Perception", "freq": "核查断面 S1/S2", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "检查相机视野是否被双臂自遮挡或急停瞬态模糊", "contracts": "确诊对策：转入原地静稳驻留重观测（如 R4 V1 修复）", "summary": "定位感知输入源暂失。", "target": "part6-verification/06-failure-diagnosis.html#s6-6-2", "target_href": "../part6-verification/06-failure-diagnosis.html#s6-6-2", "same_page": true}, {"id": "chk_epoch", "title": "分支 B 核查：门禁拒止计数 e_cmd < e_active?", "role_pill": "在途迟到报文或租约争用", "layer": "Branch B · Comm & Lease", "freq": "核查断面 S3", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "检查端侧门禁日志是否存在纪元过期或非持锁写者拦截", "contracts": "确诊对策：排查上游无线排队抖动或状态机抢占时序", "summary": "定位跨层通信与租约交接异常。", "target": "part6-verification/06-failure-diagnosis.html#s6-6-2", "target_href": "../part6-verification/06-failure-diagnosis.html#s6-6-2", "same_page": true}, {"id": "chk_ik", "title": "分支 C 核查：49 候选全序列可解率 == 0?", "role_pill": "停靠位偏置超出 17 轴可达包络", "layer": "Branch C · Kinematics", "freq": "核查断面 S3", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "检查进站终端精停位姿是否偏离工位标定锚点", "contracts": "确诊对策：核查导航割线偏置估计与工位前移几何余量", "summary": "定位构型可达性与窄门碰撞阻断。", "target": "part6-verification/06-failure-diagnosis.html#s6-6-3", "target_href": "../part6-verification/06-failure-diagnosis.html#s6-6-3", "same_page": true}, {"id": "chk_slip", "title": "分支 D 核查：轨迹发完但 f_z / LVDT 未翻转?", "role_pill": "接触摩擦滑脱或工装事务悬疑", "layer": "Branch D · Contact & Tool", "freq": "核查断面 S4/S5", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "指令已达末端但指垫法向夹紧力跌落或夹具未松开", "contracts": "确诊对策：核查指垫接触刚度、台面高程与工装预写账本", "summary": "定位物理接触力学或外部设施联锁故障。", "target": "part6-verification/06-failure-diagnosis.html#s6-6-3", "target_href": "../part6-verification/06-failure-diagnosis.html#s6-6-3", "same_page": true}], "edges": [{"source": "sym_top", "target": "chk_perc", "label": "1. 查认知视界置信度", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "sym_top", "target": "chk_epoch", "label": "2. 查双时钟与租约门禁", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "sym_top", "target": "chk_ik", "label": "3. 查 49 候选逆解可行性", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "sym_top", "target": "chk_slip", "label": "4. 查接触力与工装回执", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<h3 id="一基于案例-6ba0-原始单调时间线的四步定量消去">一、基于案例
+<code>6ba0</code> 原始单调时间线的四步定量消去</h3>
+<ol type="1">
+<li><strong>第一步（核查
+<code>[0.00 s, 194.20 s]</code>，排除上料抓取与携物步态失稳）</strong>：
+<ul>
+<li>查阅时序容器与独立核验账本：四号机完成一区上料台精准进站、近场按钮使能、双臂零吸附纯摩擦提取四号工装、逆序退舱及胸前对称抱持收拢，<code>50 Hz</code>
+携物跨区行走全程合成质心处于支撑核内，前 <code>2 / 9</code>
+项业务目标已获独立核验签发 <code>VERIFIED_PASS</code> 。</li>
+</ul></li>
+<li><strong>第二步（核查 <code>t = 194.23 s</code> 断面，排除分支 F1
+导航超差与分支 F3 感知掉线）</strong>：
+<ul>
+<li>提取 <code>194.23 s</code>
+二区加工站门前驻车快照：激光配准平面残差与航向残差均处于
+<code>50 mm / 5.0°</code> 合格域内，躯干角速度已收敛静稳（<strong>排除
+F1</strong>）；独立设施通道心跳新鲜度 <code>&lt; 50 ms</code>
+，状态寄存器报告 <code>state = BUSY, receiver_ready = false</code>
+，并非通信断流或 <code>UNKNOWN</code> 未决态（<strong>排除
+F3</strong>）；因尚未进入伸臂规划阶段，也非逆运动学碰撞无解（<strong>排除
+F2</strong>）。</li>
+</ul></li>
+<li><strong>第三步（定位 <code>t_d = 194.231 s</code> 认知视界
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math>
+内的策略缺口，命中分支 F4）</strong>：
+<ul>
+<li>重建该时刻协调状态机的输入截断集可见：当输入谓词组合为
+<code>HoldingValidWorkpiece(r_4) == true</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+<code>FacilityState(station_z2) == BUSY</code> 时，初版策略
+<code>V0</code>
+仅定义了「就绪即派发伸臂放件」与「非就绪即报受阻退出」两条分支，触发
+<code>STOP_ATTEMPT</code> ，使四号机在 <code>t = 200.08 s</code>
+提前终止作业（停在 <code>2 / 9</code>
+目标，<code>FAIL</code>），其余未遇节拍冲突的友机子图正常运行。</li>
+</ul></li>
+<li><strong>第四步（写出形式化可证伪修复假设
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℋ</mi><mtext mathvariant="normal">fix</mtext></msub><annotation encoding="application/x-tex">\mathcal{H}_{\text{fix}}</annotation></semantics></math>）</strong>：
+<ul>
+<li><strong>修复假设声明</strong>：在不放宽任何空间停靠容差、防撞胶囊裕度、纯摩擦夹持标准及全部
+<strong><code>540</code>
+项冻结安全精度判据</strong>的前提下，针对前置条件子空间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ω</mi><mtext mathvariant="normal">wait</mtext></msub><mo>≡</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">Holding</mtext><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><mi>⌀</mi><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Facility</mtext><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">KNOWN_BUSY</mtext><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msub><mi>t</mi><mtext mathvariant="normal">wait</mtext></msub><mo>≤</mo><msub><mi>T</mi><mrow><mtext mathvariant="normal">wait</mtext><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\Omega_{\text{wait}} \equiv \{\text{Holding}(r) \neq \varnothing \;\land\; \text{Facility}(f) = \text{KNOWN\_BUSY} \;\land\; t_{\text{wait}} \le T_{\text{wait},\max}\}</annotation></semantics></math>
+增补<strong>「原位胸前安全抱件驻留 +
+固定周期重观测接收许可（<code>Hold &amp; Reobserve</code>）+
+许可翻真后续接深腔投料」</strong>闭环转移律，四号机在相同初态与工位忙碌节拍下应能跨越忙碌窗口完成全部
+<code>9 / 9</code> 项业务目标。</li>
+</ul></li>
+</ol>
+<p>四号机 <code>V0</code>（受阻中止）与
+<code>V1</code>（抱件驻留跨越两次忙碌全通）的时间轴状态演化曲线及实录对比如下：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="chart" data-viz-id="chart-r4-hold-reobserve" data-fig-uid="chart-r4-hold-reobserve-v1">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">定量曲线 C-06：离线诊断将「目标短暂遮挡立即判败」修正为「原地安全驻留重观测」后，R4 在 76.8 s 自主恢复闭环，全车队连续 949.83 s 完成全部 9 项工位流转。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "chart", "id": "chart-r4-hold-reobserve", "kicker": "QUANTITATIVE CURVE 06 · V0 BLIND ABORT VS V1 HOLD-AND-REOBSERVE", "title": "四机协同 R4 视觉目标暂失演化对照：V0 200.08 s 异常中断 vs V1 76.8 s 驻留恢复跑通 9 项任务", "xLabel": "多机连续仿真物理时间", "xUnit": "s", "yLabel": "累计达成物理目标数", "yUnit": "goals", "xValues": [0, 60, 120, 180, 200, 240, 280, 360, 480, 600, 720, 840, 950], "series": [{"label": "演化前 V0：200.08 s 目标暂失中断退出", "tone": "terracotta", "dashed": true, "values": [0, 1, 2, 2, 2, null, null, null, null, null, null, null, null]}, {"label": "演化后 V1：76.8 s 驻留重观测恢复 (949.83 s 9/9 达成)", "tone": "forest", "width": 2.6, "fillAlpha": 0.13, "values": [0, 1, 2, 2, 2, 3, 4, 5, 6, 7, 8, 8.6, 9]}], "thresholds": [{"value": 9.0, "label": "四区全流程 9 项物理目标满额线", "tone": "slate"}]}</script>
+</figure>
+<div class="media-gallery-grid">
+<figure class="doc-video" data-media-id="MED-RSI-01">
+<video controls playsinline loading="lazy" preload="none" width="1280" height="800" poster="../assets/posters/MED-RSI-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-r4-main-v0-fail-15x.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>四号机初始 V0 策略受阻中止同初态对照（15x 加速）（2026-11-24 · 15x
+· 13.5 s / 原片 200.1 s · FACTORY-20261124T122131-6ba0 ·
+SHA256:15d37f3d4d）</span><span
+class="doc-media-badge">PHYSICAL_SIM_FAILURE_EVIDENCE</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-RSI-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-RSI-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-rsi-hold-and-reobserve-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>下游设备忙碌时的持物原地等待与定时复查机制解析（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:7126d152d1）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-SYS-03">
+<video controls playsinline loading="lazy" preload="none" width="1280" height="800" poster="../assets/posters/MED-SYS-03.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-r4-main-v1-pass-20x.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>四号机策略修正后 V1 全工序连续验证通过（20x 加速）（2026-11-24 ·
+20x · 47.6 s / 原片 949.8 s · FACTORY-20261124T135216-a706 ·
+SHA256:95c46a15d5）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+</div>
+<h2 id="s6-6-3">6.6.3 用下一次相似事件检验旧经验</h2>
+<p>针对单次失败提炼出的改进规则，不能仅在原故障工位复验通过即沉淀入长期策略基线，还须经过<strong>跨工位同类事件零特化泛化检验</strong>与<strong>明确退出边界核验</strong>：</p>
+<h3
+id="一从二区机床到三区质检台的零特化泛化实证">一、从二区机床到三区质检台的零特化泛化实证</h3>
+<p>在随后执行的同初态对照验证案例
+<strong><code>FACTORY-20261124T135216-a706</code>（改进策略
+<code>V1</code>）</strong>中，同一条通用规则在同一场连续运行内先后经历了两处不同工位类别的忙碌节拍考验：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>运行演化阶段</th>
+<th>发生工位与单调时间戳窗口</th>
+<th>现场触发的物理节拍冲突</th>
+<th><code>V1</code> 通用经验规则的闭环响应表现</th>
+<th>独立核验结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一阶段复验（原故障工位）</strong></td>
+<td>四号二区数控加工站 <code>[138.79 s, 233.97 s]</code></td>
+<td>四号机抱件抵达时，二区机床尚处前序切削忙碌周期（<code>receiver_ready = false</code>）</td>
+<td>命中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ω</mi><mtext mathvariant="normal">wait</mtext></msub><annotation encoding="application/x-tex">\Omega_{\text{wait}}</annotation></semantics></math>
+，四号机在专属缓冲区稳态双足抱件驻留并周期复查；<code>233.97 s</code>
+机床开门后续接深腔放件与双阶段按钮启动</td>
+<td>二区投料与加工目标一次闭合 <code>VERIFIED_PASS</code></td>
+</tr>
+<tr>
+<td><strong>第二阶段复验（跨工位泛化）</strong></td>
+<td>四号三区光学视觉质检站 <code>[346.38 s, 474.97 s]</code></td>
+<td>四号机从二区取出加工件携往三区质检台时，<strong>在另一类工位上再次遭遇前序检测未完忙碌</strong></td>
+<td>无工位硬编码分支，状态机直接复用同一条
+<code>Hold &amp; Reobserve</code> 规则抱件驻留，直至
+<code>474.97 s</code> 质检台腾空后完成送检、四区装箱与
+<code>943.98 s</code> 回充归位</td>
+<td>全流程 <strong><code>9 / 9</code> 项业务目标达成</strong>（总历时
+<code>949.83 s</code>）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二经验规则的适用边界与原始失败档案保留制度">二、经验规则的适用边界与原始失败档案保留制度</h3>
+<ol type="1">
+<li><strong>区分「掉线未知（<code>UNKNOWN</code>）」与「正常忙碌（<code>KNOWN_BUSY</code>）」</strong>：入库的
+<code>V1</code>
+规则带有明确的前置状态边界：若原地等待中途外部设施心跳中断或网关重启导致状态翻转为
+<code>UNKNOWN</code>
+，状态机立即退出等待并转入待核实安全挂起，不对可能已断电停机的故障设备持续等待。</li>
+<li><strong>有界最大安全驻留时限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mtext mathvariant="normal">wait</mtext><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><annotation encoding="application/x-tex">T_{\text{wait},\max}</annotation></semantics></math></strong>：原地双足抱持重物需要上肢与下肢电机持续输出静态维持力矩。当等待时长达到预设上限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mtext mathvariant="normal">wait</mtext><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><annotation encoding="application/x-tex">T_{\text{wait},\max}</annotation></semantics></math>
+仍未获接收许可时，策略退出原地驻留，向上层规划器申请跨空闲工位重排或请求现场工程师排障。</li>
+<li><strong>原始失败档案永久封存</strong>：案例
+<code>FACTORY-20261124T122131-6ba0</code>
+的全套失败时序容器、核验否决单与未剪辑失败实录视频（<code>MED-RSI-01</code>）作为法定负例记录封存于归档库中，不因后续改进通过而删除或覆盖历史失败计数。</li>
+</ol>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part6-verification/05-verification-tiers.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">6.5 验证层级与结论适用范围</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part6-verification/07-constrained-evolution.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">6.7 受约束演化与改进验证</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s6-6-1" id="toc-s6-6-1">6.6.1
+同一种失败现象可能有不同成因</a></li>
+<li><a href="#s6-6-2" id="toc-s6-6-2">6.6.2
+从时间线建立可检验的诊断假设</a>
+<ul>
+<li><a href="#一基于案例-6ba0-原始单调时间线的四步定量消去"
+id="toc-一基于案例-6ba0-原始单调时间线的四步定量消去">一、基于案例
+<code>6ba0</code> 原始单调时间线的四步定量消去</a></li>
+</ul></li>
+<li><a href="#s6-6-3" id="toc-s6-6-3">6.6.3
+用下一次相似事件检验旧经验</a>
+<ul>
+<li><a href="#一从二区机床到三区质检台的零特化泛化实证"
+id="toc-一从二区机床到三区质检台的零特化泛化实证">一、从二区机床到三区质检台的零特化泛化实证</a></li>
+<li><a href="#二经验规则的适用边界与原始失败档案保留制度"
+id="toc-二经验规则的适用边界与原始失败档案保留制度">二、经验规则的适用边界与原始失败档案保留制度</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

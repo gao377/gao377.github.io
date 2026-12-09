@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · article theme" />
+  <meta name="description" content="以「进站停稳」与「可靠释放」揭示单帧瞬时触碰不等同于物理目标达成的动力学根源，采用时序逻辑形式化定义包含作用对象、空间容差、速度上限与连续驻留窗口的目标谓词，并用过冲、稳态与中途缺测三类边界样本验证判定完备性。" />
+  <title>6.1 目标与成功判据 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-article.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-article">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 6 部分 · 结果验证、运行证据与演化</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">6.1 目标与成功判据</a></li>
+        <li><a href="../part6-verification/02-independent-verification.html">6.2 独立核验与结果判定</a></li>
+        <li><a href="../part6-verification/03-evidence-chain.html">6.3 运行证据的记录与关联</a></li>
+        <li><a href="../part6-verification/04-replay-and-causality.html">6.4 回放、重建与因果分析</a></li>
+        <li><a href="../part6-verification/05-verification-tiers.html">6.5 验证层级与结论适用范围</a></li>
+        <li><a href="../part6-verification/06-failure-diagnosis.html">6.6 失败诊断与经验沉淀</a></li>
+        <li><a href="../part6-verification/07-constrained-evolution.html">6.7 受约束演化与改进验证</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+    <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">6.1 目标与成功判据</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 6 部分 · 结果验证、运行证据与演化</div>
+        <h1 class="title">6.1 目标与成功判据</h1>
+        <p class="subtitle">瞬时过冲与稳态达成的物理区别、时空驻留目标谓词形式化定义及边界异常样本判定检验</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s6-1-1">6.1.1 为什么执行结束后，仍可能说不清任务是否完成</h2>
+<p>在纯数字离散计算中，排序函数返回时只要输出数组满足单调非减偏序
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>≤</mo><msub><mi>a</mi><mn>2</mn></msub><mo>≤</mo><mi>…</mi><mo>≤</mo><msub><mi>a</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">a_1 \le a_2 \le \dots \le a_n</annotation></semantics></math>
+，计算任务便宣告完成，无需继续等待两秒观察数组是否会因重力滑落或因弹性反弹。但在受惯性、重力势能与刚柔接触支配的连续物理环境中，<strong>「执行器发完了轨迹规划的最后一帧指令」或「被测几何量在某一瞬间落入目标容差带内」，都不等价于物理任务已经达成</strong>。</p>
+<p>在工业具身机器人现场，单点瞬时布尔判据容易在三类物理瞬态现象下产生<strong>假阳性放行（False-Positive
+Premature Completion）</strong>：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>物理瞬态伪达成形态</th>
+<th>连续相空间动力学机理</th>
+<th>单帧几何判据（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∃</mo><mi>t</mi><mo>,</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">∥</mo><mo>≤</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\exists t,\, \|e(t)\| \le \epsilon</annotation></semantics></math>）的误判时刻</th>
+<th>提前解锁下游工序引发的次生失效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 动态过冲掠过靶心（Dynamic Overshoot
+Crossing）</strong></td>
+<td>几何位置虽瞬时穿过零误差面，但一阶动量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒑</mi><mo>=</mo><mi>M</mi><mi mathvariant="bold-italic">𝒗</mi></mrow><annotation encoding="application/x-tex">\mathbf{p} = M\mathbf{v}</annotation></semantics></math>
+尚未耗散，状态轨线仅横截穿越目标域而未收敛于不动点</td>
+<td>双足本体在 <code>t = 0.40 s</code> 减速进站途中，骨盆中心滑过
+<code>50 mm</code> 靶心圆，此时线速度仍达 <code>0.25 m/s</code>
+；<code>200 ms</code> 后因惯性越出靶心 <code>+82 mm</code></td>
+<td>系统在 <code>0.40 s</code>
+提前判定「进站完成」并交接双臂伸舱租约，移动中的躯干带动前伸手掌擦碰机柜门柱</td>
+</tr>
+<tr>
+<td><strong>2. 刹停俯仰回弹（Braking Pitch Rebound）</strong></td>
+<td>双足欠驱动倒立摆在脚掌刹停瞬间，躯干上部角动量转化为踝髋弹性俯仰振荡
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mtext mathvariant="normal">pitch</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\theta_{\text{pitch}}(t)</annotation></semantics></math></td>
+<td>脚底虽已踩定，躯干前倾峰值短暂使腰部基准进入容差球，随后反向回弹摆动逾
+<code>600 ms</code> 才趋于静稳</td>
+<td>在回弹峰值瞬间采样的位姿快照带有较大俯仰角偏置，使后续
+<code>49</code> 候选逆解空间基准整体倾斜</td>
+</tr>
+<tr>
+<td><strong>3. 弹性回跳与斜边悬卡释放（Elastic Bounce &amp; Edge
+Hang-up）</strong></td>
+<td>刚体碰撞恢复系数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">rest</mtext></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e_{\text{rest}} &gt; 0</annotation></semantics></math>
+或局部静摩擦卡在夹具倒角斜面上，处于亚稳态而非台面稳定支撑态</td>
+<td>夹爪张开的首个 <code>40 ms</code>
+内，工装底面擦过台面高度区间，随后回跳侧倾或沿导向斜边滑脱</td>
+<td>编排器在开爪当拍核销持物账本并触发加工舱闭门，卡在门框边缘的工装与舱门发生干涉</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>下方三维相空间时空驻留管道实验台横跨「几何位置误差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi>e</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">∥</mo></mrow><annotation encoding="application/x-tex">\|e_p\|</annotation></semantics></math>
+— 运动速度范数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒗</mi><mo stretchy="false" form="postfix">∥</mo></mrow><annotation encoding="application/x-tex">\|\mathbf{v}\|</annotation></semantics></math>
+— 连续演化时间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>」三个正交坐标轴，对比了样本甲过冲穿管而出、样本乙中途采样断流缺口、样本丙平滑进入驻留管道并连续驻满窗口三条相轨线的差异：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="3d" data-viz-id="phase-space-dwell-tube" data-fig-uid="phase-space-dwell-tube-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">三维交互实验台 3D-08：在三维相空间收敛圆柱内对比「高速瞬态掠过反弹」「临界振荡出界重置」与「阻尼收敛连续 2.00 s 静稳驻留」三条轨迹的谓词判定过程。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "3d", "sceneId": "phase-space-dwell-tube", "kicker": "3D LAB 08 · PHASE-SPACE STL CONTINUOUS DWELL TUBE", "title": "相空间 (e_x, e_y, ||v||) 连续驻留目标谓词管道与瞬态伪达成辨析实验台"}</script>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>物理达成判定公理
+6.1（相空间吸引盆连续驻留公理）</strong>：在二阶惯性动力学系统中，物理工序的完成判定须同时在<strong>广义坐标与广义速度张成的联合相空间（Joint
+Phase
+Space）</strong>内进入低动能目标邻域，并在大于本体特征振荡周期的<strong>连续时间闭区间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{dwell}}</annotation></semantics></math></strong>
+上保持密集可观测驻留；单帧几何位置命中不构成完工充分条件。</p>
+  
+</aside>
+<h2 id="s6-1-2">6.1.2 把任务目标写成可观测的结果条件</h2>
+<p>为将上述动力学要求转化为机器可求值的形式规范，风行·天枢采用<strong>信号时序逻辑（Signal
+Temporal Logic,
+STL）</strong>与离散采样完备性约束，规定进入全局任务图与独立核验器的每项成功判据（Goal
+Predicate）均编码为五参<strong>时空连续驻留谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math></strong>
+。</p>
+<p>设被核验目标实体为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math>
+，其在权威参考系
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">ref</mtext></msub><annotation encoding="application/x-tex">\mathcal{F}_{\text{ref}}</annotation></semantics></math>
+下的连续物理相状态为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒚</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi mathvariant="bold-italic">𝒑</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo>,</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝜽</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo>,</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝒗</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo>,</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝝎</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><msup><mo stretchy="false" form="postfix">]</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{y}_o(t) = [\mathbf{p}_o(t)^\top,\, \boldsymbol{\theta}_o(t)^\top,\, \mathbf{v}_o(t)^\top,\, \boldsymbol{\omega}_o(t)^\top]^\top</annotation></semantics></math>
+。采用时序逻辑全局算子
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mo>□</mo><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">]</mo></mrow></msub><annotation encoding="application/x-tex">\Box_{[a,b]}</annotation></semantics></math>（在闭区间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a,b]</annotation></semantics></math>
+内恒成立），目标谓词在评估终点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mo>*</mo></msup><annotation encoding="application/x-tex">t^*</annotation></semantics></math>
+处判定为真当且仅当：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">𝒴</mi><mi>o</mi></msub><mo>;</mo><mspace width="0.167em"></mspace><msup><mi mathvariant="bold-italic">𝒙</mi><mo>*</mo></msup><mo>,</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">tol</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>N</mi><mi mathvariant="normal">min</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">gap</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>≡</mo><mspace width="0.278em"></mspace><msub><mo>□</mo><mrow><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">[</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">]</mo></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">phase</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi mathvariant="bold-italic">𝒙</mi><mo>*</mo></msup><mo>,</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">tol</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">density</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">𝒮</mi><mrow><mo stretchy="false" form="prefix">[</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">]</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Phi\!\left(\mathcal{Y}_o;\, \mathbf{x}^*,\, \mathcal{E}_{\text{tol}},\, \Delta T_{\text{dwell}},\, N_{\min},\, \Delta t_{\text{gap}}\right) \;\equiv\; \Box_{\,[t^* - \Delta T_{\text{dwell}},\, t^*]}\!\left(\mathbf{y}_o(t) \in \mathcal{B}_{\text{phase}}\!\left(\mathbf{x}^*,\, \mathcal{E}_{\text{tol}}\right)\right) \;\land\; \Psi_{\text{density}}\!\left(\mathcal{S}_{[t^* - \Delta T_{\text{dwell}},\, t^*]}\right)</annotation></semantics></math></p>
+<p>其中，<strong>离散采样密度完备性伴随谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">density</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{density}}</annotation></semantics></math></strong>
+定义为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">density</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">𝒮</mi><mrow><mo stretchy="false" form="prefix">[</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">]</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>≡</mo><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≥</mo><msub><mi>N</mi><mi mathvariant="normal">min</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><munder><mi mathvariant="normal">max</mi><mrow><mn>1</mn><mo>≤</mo><mi>k</mi><mo>&lt;</mo><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">|</mo></mrow></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mi>k</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">gap</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">|</mo></mrow></msub><mo>≤</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">gap</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Psi_{\text{density}}\!\left(\mathcal{S}_{[t^* - \Delta T_{\text{dwell}},\, t^*]}\right) \;\equiv\; \left(\left|\mathcal{S}\right| \ge N_{\min}\right) \;\land\; \left(\max_{1 \le k &lt; |\mathcal{S}|} \left(t_{s, k+1} - t_{s, k}\right) \le \Delta t_{\text{gap}}\right) \;\land\; \left(t^* - t_{s, |\mathcal{S}|} \le \Delta t_{\text{gap}}\right)</annotation></semantics></math></p>
+<h3
+id="一目标谓词五项正交形式参数的职责与约束">一、目标谓词五项正交形式参数的职责与约束</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>谓词形式化参数</th>
+<th>符号与典型工程量纲</th>
+<th>施加的数学不等式约束</th>
+<th>防范的瞬态假象或采样缺口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 被测作用实体与参考系</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">ref</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msup><mi mathvariant="bold-italic">𝒙</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(o,\; \mathcal{F}_{\text{ref}},\; \mathbf{x}^*)</annotation></semantics></math></td>
+<td>显式绑定受作用刚体相对于目标工位基准系的位姿</td>
+<td><strong>防止错绑被测对象</strong>：放件核验测量「工装相对于承托台面」，不得以「撤离中的夹爪末端位置」替代</td>
+</tr>
+<tr>
+<td><strong>2. 零阶几何位姿容差球</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>ϵ</mi><mtext mathvariant="normal">pos</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>ϵ</mi><mtext mathvariant="normal">yaw/rot</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">tol</mtext></msub></mrow><annotation encoding="application/x-tex">(\epsilon_{\text{pos}},\; \epsilon_{\text{yaw/rot}}) \in \mathcal{E}_{\text{tol}}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒑</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msup><mi mathvariant="bold-italic">𝒑</mi><mo>*</mo></msup><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><msub><mi>ϵ</mi><mtext mathvariant="normal">pos</mtext></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">|</mo><mi mathvariant="normal">Δ</mi><msub><mi>ψ</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">|</mo><mo>≤</mo><msub><mi>ϵ</mi><mtext mathvariant="normal">yaw</mtext></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{p}_o(t) - \mathbf{p}^*\|_2 \le \epsilon_{\text{pos}} \;\land\; \lvert\Delta \psi_o(t)\rvert \le \epsilon_{\text{yaw}}</annotation></semantics></math></td>
+<td>保证进站驻车点落在双臂 <code>49</code>
+候选逆运动学可达核内，或保证工件落入夹具定位销槽</td>
+</tr>
+<tr>
+<td><strong>3. 一阶相速度静稳门限</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi mathvariant="normal">max</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>ω</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">tol</mtext></msub></mrow><annotation encoding="application/x-tex">(v_{\max},\; \omega_{\max}) \in \mathcal{E}_{\text{tol}}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><msub><mi>v</mi><mi mathvariant="normal">max</mi></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝝎</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><msub><mi>ω</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{v}_o(t)\|_2 \le v_{\max} \;\land\; \|\boldsymbol{\omega}_o(t)\|_2 \le \omega_{\max}</annotation></semantics></math></td>
+<td>从相空间动能上界
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msubsup><mi>v</mi><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\frac{1}{2}m v_{\max}^2</annotation></semantics></math>
+约束残余惯性，剔除高速过冲掠过靶心与刹停俯仰未平息帧</td>
+</tr>
+<tr>
+<td><strong>4. 最小连续驻留时间窗</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">\Delta T_{\text{dwell}} \in \mathbb{R}^+</annotation></semantics></math></td>
+<td>覆盖至少
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>∼</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2 \sim 3</annotation></semantics></math>
+个本体低频俯仰或接触振荡固有周期（如进站 <code>2.0 s</code>）</td>
+<td>单帧越界即令连续驻留积分归零重计，过滤弹性回跳与临界滑脱亚稳态</td>
+</tr>
+<tr>
+<td><strong>5. 采样基数与最大断流上界</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mi mathvariant="normal">min</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">gap</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(N_{\min},\; \Delta t_{\text{gap}})</annotation></semantics></math></td>
+<td>窗口内有效独立源帧数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><msub><mi>N</mi><mi mathvariant="normal">min</mi></msub></mrow><annotation encoding="application/x-tex">\ge N_{\min}</annotation></semantics></math>
+且任意相邻两帧源时间差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">gap</mtext></msub></mrow><annotation encoding="application/x-tex">\le \Delta t_{\text{gap}}</annotation></semantics></math></td>
+<td><strong>拦截稀疏断流盲区</strong>：防止传感器仅在
+<code>t = 0.0 s</code> 和 <code>t = 2.0 s</code>
+首尾各返回一帧合格值、中间断流 <code>1.9 s</code>
+期间产生越界未被捕获</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二三值认识论输出语义true-false-unverified">二、三值认识论输出语义（<code>True</code>
+/ <code>False</code> / <code>Unverified</code>）</h3>
+<p>当几何与速度不等式在已采到的稀疏样本点上均未违背，仅伴随密度条件
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">density</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{density}}</annotation></semantics></math>
+因通信丢包或相机遮挡未能满足时，谓词求值器既不直接判为 <code>True</code>
+，也不直接判为动作失败 <code>False</code> ，而是输出第三态
+<strong><code>Unknown / Unverified</code>（证据密度不足待补齐）</strong>，驱动系统维持安全静止姿态延长观测窗口，直至补齐完整的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{dwell}}</annotation></semantics></math>
+连续采样序列。</p>
+<h2 id="s6-1-3">6.1.3 用边界样本检验判据是否准确</h2>
+<p>在验证规范中，新编写的目标谓词在上线前均须通过<strong>边界对抗轨迹集（Adversarial
+Boundary Trajectory
+Suite）</strong>的离线真值表核验，同时检验正常阻尼收敛轨迹的放行能力与过冲、回弹及断流样本的拦截能力。</p>
+<p>下表以制造车间的<strong>「工位精准进站静稳达成谓词」</strong>（平面容差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϵ</mi><mtext mathvariant="normal">pos</mtext></msub><mo>=</mo><mn>50</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm</mtext></mrow></mrow><annotation encoding="application/x-tex">\epsilon_{\text{pos}} = 50\text{ mm}</annotation></semantics></math>
+，航向容差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϵ</mi><mtext mathvariant="normal">yaw</mtext></msub><mo>=</mo><msup><mn>5.0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\epsilon_{\text{yaw}} = 5.0^\circ</annotation></semantics></math>
+，线速度门限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>0.03</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m/s</mtext></mrow></mrow><annotation encoding="application/x-tex">v_{\max} = 0.03\text{ m/s}</annotation></semantics></math>
+，角速度门限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>0.05</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow></mrow><annotation encoding="application/x-tex">\omega_{\max} = 0.05\text{ rad/s}</annotation></semantics></math>
+，连续驻留窗
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub><mo>=</mo><mn>2.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta T_{\text{dwell}} = 2.0\text{ s}</annotation></semantics></math>
+，最小帧数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">N_{\min} = 20</annotation></semantics></math>
+，最大采样间隔
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">gap</mtext></msub><mo>=</mo><mn>0.25</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta t_{\text{gap}} = 0.25\text{ s}</annotation></semantics></math>）为例，对比三组边界样本的求值过程：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>边界检验样本</th>
+<th>评估时间窗内的物理轨迹与采样序列</th>
+<th>单帧几何判据结论</th>
+<th>时空连续驻留谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+的逐项代数求值</th>
+<th>核验器输出与后续动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>样本甲：高速掠过加刹停俯仰超差</strong></td>
+<td><code>t = 0.40 s</code> 骨盆距靶心降至
+<code>32 mm</code>（<code>&lt; 50 mm</code>），此时实测线速度为
+<code>0.18 m/s</code> ；<code>t = 0.85 s</code>
+脚掌刹停，躯干前倾回弹使稳态位置停在靶外 <code>78 mm</code> 处静止</td>
+<td><strong>误判 <code>PASS</code></strong>（在 <code>0.40 s</code>
+掠过圆心时提前放行）</td>
+<td><code>t = 0.40 s</code> 处因
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.18</mn><mo>&gt;</mo><mn>0.03</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m/s</mtext></mrow></mrow><annotation encoding="application/x-tex">0.18 &gt; 0.03\text{ m/s}</annotation></semantics></math>
+速度谓词为假；<code>t \ge 0.85 s</code> 速度达标后又因
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>78</mn><mo>&gt;</mo><mn>50</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm</mtext></mrow></mrow><annotation encoding="application/x-tex">78 &gt; 50\text{ mm}</annotation></semantics></math>
+位置谓词为假；连续合取驻留积分恒为 <code>0.00 s &lt; 2.00 s</code></td>
+<td><strong>判否（<code>False</code>）</strong>；拒绝交接双臂租约，触发
+<code>0.75</code> 阻尼比例近场稳态微调校偏</td>
+</tr>
+<tr>
+<td><strong>样本乙：首尾合格但中途长时缺测</strong></td>
+<td><code>t = 0.00 s</code> 与 <code>t = 2.10 s</code> 首尾各收到
+<code>2</code> 帧满足位置 <code>24 mm</code> 、线速度
+<code>0.005 m/s</code> ；<code>[0.15 s, 1.95 s]</code>
+期间定位流因网络闪断存在 <code>1.80 s</code> 空白区</td>
+<td><strong>误判 <code>PASS</code></strong>（仅核对首尾时间差
+<code>2.10 - 0.00 &gt;= 2.00 s</code>）</td>
+<td>相空间数值虽在已采样 <code>4</code> 帧上成立，但相邻源时间戳最大间隙
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mi>s</mi></msub><mo>=</mo><mn>1.80</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow><mo>&gt;</mo><mn>0.25</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">\max \Delta t_s = 1.80\text{ s} &gt; 0.25\text{ s}</annotation></semantics></math>
+且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>4</mn><mo>&lt;</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">|\mathcal{S}| = 4 &lt; 20</annotation></semantics></math>
+，伴随密度谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">density</mtext></msub><mo>=</mo><mtext mathvariant="normal">False</mtext></mrow><annotation encoding="application/x-tex">\Psi_{\text{density}} = \text{False}</annotation></semantics></math></td>
+<td><strong>判为证据不足（<code>Unverified</code>）</strong>；维持零速站立平衡继续采样，不在
+<code>1.80 s</code> 观测盲窗上外推安全假设</td>
+</tr>
+<tr>
+<td><strong>样本丙：俯仰耗散后连续稳态驻留</strong></td>
+<td>机器人于 <code>t = 2.80 s</code> 完成刹停俯仰衰减；在
+<code>[3.00 s, 5.00 s]</code> 闭区间内按 <code>20 Hz</code> 连续送达
+<code>41</code> 帧独立源样本，峰值位置误差 <code>21 mm</code> 、航向误差
+<code>1.8°</code> 、峰值线速度 <code>0.004 m/s</code></td>
+<td>判为 <code>PASS</code></td>
+<td>相空间四项不等式在完整 <code>2.00 s</code> 区间逐帧恒真，且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>41</mn><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">|\mathcal{S}| = 41 \ge 20</annotation></semantics></math>
+、最大采样间隔 <code>0.052 s &lt;= 0.25 s</code>
+，主谓词与密度谓词同时闭合</td>
+<td><strong>判定通过（<code>True</code>）</strong>；签发带校验摘要的核验结论，解锁单写者上肢操作租约</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>判据完备性三项自检</strong>：编写物理技能成功判据时，可逐一核对三项边界条件：第一，以
+<code>0.3 m/s</code>
+冲过目标点是否会被速度门限拦下；第二，触碰台面后回跳滑落是否会被连续驻留窗
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">dwell</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{dwell}}</annotation></semantics></math>
+拦下；第三，传感器中途断流两秒是否会被最大采样间隙
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">gap</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta t_{\text{gap}}</annotation></semantics></math>
+拦下。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part5-execution/07-observability-timing-diag.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">5.7 运行观测与时序诊断</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part6-verification/02-independent-verification.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">6.2 独立核验与结果判定</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s6-1-1" id="toc-s6-1-1">6.1.1
+为什么执行结束后，仍可能说不清任务是否完成</a></li>
+<li><a href="#s6-1-2" id="toc-s6-1-2">6.1.2
+把任务目标写成可观测的结果条件</a>
+<ul>
+<li><a href="#一目标谓词五项正交形式参数的职责与约束"
+id="toc-一目标谓词五项正交形式参数的职责与约束">一、目标谓词五项正交形式参数的职责与约束</a></li>
+<li><a href="#二三值认识论输出语义true-false-unverified"
+id="toc-二三值认识论输出语义true-false-unverified">二、三值认识论输出语义（<code>True</code>
+/ <code>False</code> / <code>Unverified</code>）</a></li>
+</ul></li>
+<li><a href="#s6-1-3" id="toc-s6-1-3">6.1.3
+用边界样本检验判据是否准确</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

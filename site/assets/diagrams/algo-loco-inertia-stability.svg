@@ -28,15 +28,16 @@
   <rect x="0" y="0" width="1200" height="550" fill="url(#algo-loco-inertia-stability-dot-grid)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="548.5" fill="none" stroke="#D8D3C8" stroke-width="1.5"/>
   <rect x="36.0" y="86.0" width="560.0" height="412.0" rx="3.0" fill="#FAF4E8" stroke="#8A5A19" stroke-width="1.35"/>
-  <text x="50.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#8A5A19" letter-spacing="0.06em">OPERATION SNAPSHOT HANDOFF</text>
-  <text x="50.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">导航原生动力学 &lt;-&gt; 操作期固定上肢惯性张量</text>
+  <text x="50.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#8A5A19" letter-spacing="0.06em">OPERATION SNAPSHOT HANDOFF</text>
+  <text x="50.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">导航原生动力学 &lt;-&gt; 操作期固定上肢惯性张量</text>
   <rect x="624.0" y="86.0" width="540.0" height="412.0" rx="3.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.35"/>
-  <text x="638.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">STABILITY &amp; EXCURSION GUARD</text>
-  <text x="638.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">滑窗判稳、位移越界记录与 SIM_ONLY 范围</text>
+  <text x="638.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">STABILITY &amp; EXCURSION GUARD</text>
+  <text x="638.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">滑窗判稳、位移越界记录与 SIM_ONLY 范围</text>
   <g class="arch-edge" data-from="nav_dyn" data-to="op_snap" data-flow="inertia">
     <path d="M 304.0 189.0 L 332.0 189.0" fill="none" stroke="#8A5A19" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#algo-loco-inertia-stability-arrow-ochre)"/>
-    <rect x="292.2" y="180.0" width="51.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#8A5A19" stroke-width="0.8"/>
-    <text x="318.0" y="192.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#8A5A19" text-anchor="middle">解锁捕获</text>
+    <line x1="318.0" y1="189.0" x2="318.0" y2="131.0" stroke="#8A5A19" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="292.2" y="122.0" width="51.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#8A5A19" stroke-width="0.8"/>
+    <text x="318.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#8A5A19" text-anchor="middle">解锁捕获</text>
   </g>
   <g class="arch-edge" data-from="op_snap" data-to="relock_rst" data-flow="inertia">
     <path d="M 452.0 226.0 L 452.0 281.0 Q 452.0 286.0 447.0 286.0 L 325.0 286.0 Q 320.0 286.0 320.0 291.0 L 320.0 326.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#algo-loco-inertia-stability-arrow-slate)"/>
@@ -55,8 +56,9 @@
   </g>
   <g class="arch-edge" data-from="stab_mon" data-to="excur_guard" data-flow="stability">
     <path d="M 886.0 189.0 L 906.0 189.0" fill="none" stroke="#16181D" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#algo-loco-inertia-stability-arrow-ink)"/>
-    <rect x="870.2" y="180.0" width="51.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
-    <text x="896.0" y="192.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">40ms 窗</text>
+    <line x1="896.0" y1="189.0" x2="896.0" y2="131.0" stroke="#16181D" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="870.2" y="122.0" width="51.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
+    <text x="896.0" y="134.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">40ms 窗</text>
   </g>
   <g class="arch-edge" data-from="excur_guard" data-to="sim_only" data-flow="stability">
     <path d="M 1022.0 226.0 L 1022.0 281.0 Q 1022.0 286.0 1017.0 286.0 L 905.0 286.0 Q 900.0 286.0 900.0 291.0 L 900.0 326.0" fill="none" stroke="#B04A1A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#algo-loco-inertia-stability-arrow-terracotta)"/>
@@ -69,7 +71,7 @@
       <text class="arch-node-title" x="76.0" y="177.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">导航期原生动力学</text>
       <text class="arch-node-role" x="76.0" y="212.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">初始上肢不冻结</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/locomotion-and-state.html#origins" aria-label="前往「导航期原生动力学」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/02-multiscale-closed-loop.html#s5-2-1" aria-label="前往「导航期原生动力学」对应章节">
       <rect x="276.0" y="156.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="288.0" y="172.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -80,7 +82,7 @@
       <text class="arch-node-title" x="344.0" y="177.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">operation_snapshot 捕获</text>
       <text class="arch-node-role" x="344.0" y="212.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#8A5A19">解锁捕获上肢惯性张量</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/locomotion-and-state.html#principles" aria-label="前往「operation_snapshot 捕获」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/02-multiscale-closed-loop.html#s5-2-2" aria-label="前往「operation_snapshot 捕获」对应章节">
       <rect x="544.0" y="156.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#8A5A19" stroke-width="0.85"/>
       <text x="556.0" y="172.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#8A5A19" text-anchor="middle">↗</text>
     </a>
@@ -91,7 +93,7 @@
       <text class="arch-node-title" x="202.0" y="351.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">重锁恢复原动力学</text>
       <text class="arch-node-role" x="202.0" y="386.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">apply_device_command</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/locomotion-and-state.html#contracts" aria-label="前往「重锁恢复原动力学」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/03-usable-world-state.html#s2-3-2" aria-label="前往「重锁恢复原动力学」对应章节">
       <rect x="422.0" y="330.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="434.0" y="346.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -102,7 +104,7 @@
       <text class="arch-node-title" x="666.0" y="177.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">BodyStabilityMonitor</text>
       <text class="arch-node-role" x="666.0" y="212.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">滑窗倾角判稳 (10°)</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/locomotion-and-state.html#paradigm" aria-label="前往「BodyStabilityMonitor」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/02-multiscale-closed-loop.html#s5-2-1" aria-label="前往「BodyStabilityMonitor」对应章节">
       <rect x="858.0" y="156.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="870.0" y="172.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -113,7 +115,7 @@
       <text class="arch-node-title" x="918.0" y="177.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">SimPositionExcursionGuard</text>
       <text class="arch-node-role" x="918.0" y="212.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">100 ms 位移越界守卫</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/locomotion-and-state.html#evidence" aria-label="前往「SimPositionExcursionGuard」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/02-multiscale-closed-loop.html#s5-2-3" aria-label="前往「SimPositionExcursionGuard」对应章节">
       <rect x="1110.0" y="156.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="1122.0" y="172.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -124,7 +126,7 @@
       <text class="arch-node-title" x="732.0" y="351.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">SIM_ONLY 能力边界声明</text>
       <text class="arch-node-role" x="732.0" y="386.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">不签 REAL 步行资质</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/locomotion-and-state.html#evidence" aria-label="前往「SIM_ONLY 能力边界声明」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/02-multiscale-closed-loop.html#s5-2-3" aria-label="前往「SIM_ONLY 能力边界声明」对应章节">
       <rect x="1052.0" y="330.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="1064.0" y="346.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>

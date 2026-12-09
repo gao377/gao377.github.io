@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="interactive-arch-svg" data-diagram-id="arch-system-four-planes" viewBox="0 0 1200 610" width="1200" height="610" role="group" aria-labelledby="arch-system-four-planes-title" aria-describedby="arch-system-four-planes-desc">
   <title id="arch-system-four-planes-title">系统架构全景: 四平面垂直职责边界与降频隔离骨架</title>
-  <desc id="arch-system-four-planes-desc">展示表现交互、系统编排、单机 C++20 4+1 与对称硬件执行四个正交平面的核心组件与边界数据流。</desc>
+  <desc id="arch-system-four-planes-desc">展示表现交互、系统编排、端侧 Rust 多进程与对称硬件执行四个正交平面的核心组件与边界数据流。</desc>
   <defs>
     <pattern id="arch-system-four-planes-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="1" cy="1" r="0.9" fill="#E6E1D6"/>
@@ -28,21 +28,21 @@
   <rect x="0" y="0" width="1200" height="610" fill="url(#arch-system-four-planes-dot-grid)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="608.5" fill="none" stroke="#D8D3C8" stroke-width="1.5"/>
   <rect x="36.0" y="86.0" width="1128.0" height="108.0" rx="3.0" fill="#EFF4FA" stroke="#1E4D8C" stroke-width="1.35"/>
-  <text x="50.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#1E4D8C" letter-spacing="0.06em">PLANE 01 · INTERACTION &amp; QUOTA</text>
-  <text x="50.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">交互与表现平面（帧率驱动 / 推理配额限流）</text>
+  <text x="50.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#1E4D8C" letter-spacing="0.06em">PLANE 01 · INTERACTION &amp; QUOTA</text>
+  <text x="50.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">交互与表现平面（帧率驱动 / 推理配额限流）</text>
   <rect x="36.0" y="206.0" width="1128.0" height="108.0" rx="3.0" fill="#F3F0E8" stroke="#D8D3C8" stroke-width="1.35"/>
-  <text x="50.0" y="225.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">PLANE 02 · SYSTEM ORCHESTRATION &amp; RSI</text>
-  <text x="50.0" y="242.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">系统编排与离线演化平面（Python 0.0002 s GIL）</text>
+  <text x="50.0" y="222.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">PLANE 02 · SYSTEM ORCHESTRATION &amp; RSI</text>
+  <text x="50.0" y="237.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">系统智能体编排与受约束离线演化平面</text>
   <rect x="36.0" y="326.0" width="1128.0" height="112.0" rx="3.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.35"/>
-  <text x="50.0" y="345.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">PLANE 03 · ROBOTAPP C++20 4+1 REALTIME</text>
-  <text x="50.0" y="362.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">单机实时与算法平面（独立绑核 + 无锁 SHM）</text>
+  <text x="50.0" y="342.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#2C5E3F" letter-spacing="0.06em">PLANE 03 · EDGE MULTIPROCESS RT</text>
+  <text x="50.0" y="357.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">单机多进程隔离与 200 Hz 实时控制平面</text>
   <rect x="36.0" y="450.0" width="1128.0" height="108.0" rx="3.0" fill="#FAF4E8" stroke="#8A5A19" stroke-width="1.35"/>
-  <text x="50.0" y="469.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#8A5A19" letter-spacing="0.06em">PLANE 04 · HARDWARE &amp; FACILITY EXECUTION</text>
-  <text x="50.0" y="486.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">硬件与仿真执行平面（SIM_SAL / REAL_HAL / WAL）</text>
+  <text x="50.0" y="466.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#8A5A19" letter-spacing="0.06em">PLANE 04 · HARDWARE &amp; FACILITY EXECUTION</text>
+  <text x="50.0" y="481.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">对称硬件仿真抽象与独立设施执行平面</text>
   <g class="arch-edge" data-from="p1_ui" data-to="p2_planner" data-flow="northbound">
     <path d="M 300.0 182.0 L 300.0 246.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arch-system-four-planes-arrow-slate)"/>
-    <rect x="267.2" y="205.0" width="65.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
-    <text x="300.0" y="217.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">Queue(32)</text>
+    <rect x="267.2" y="187.1" width="65.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
+    <text x="300.0" y="199.1" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">Queue(32)</text>
   </g>
   <g class="arch-edge" data-from="p2_planner" data-to="p1_model" data-flow="northbound">
     <path d="M 530.0 274.0 L 595.0 274.0 Q 600.0 274.0 600.0 269.0 L 600.0 159.0 Q 600.0 154.0 605.0 154.0 L 670.0 154.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#arch-system-four-planes-arrow-slate)"/>
@@ -57,41 +57,41 @@
   <g class="arch-edge" data-from="p2_runtime" data-to="p3_sup" data-flow="realtime">
     <path d="M 670.0 290.0 L 595.0 290.0 Q 590.0 290.0 590.0 295.0 L 590.0 391.0 Q 590.0 396.0 585.0 396.0 L 530.0 396.0" fill="none" stroke="#16181D" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arch-system-four-planes-arrow-ink)"/>
     <rect x="569.1" y="334.0" width="41.8" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#16181D" stroke-width="0.8"/>
-    <text x="590.0" y="346.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">ROS 2</text>
+    <text x="590.0" y="346.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#16181D" text-anchor="middle">Zenoh</text>
   </g>
   <g class="arch-edge" data-from="p2_runtime" data-to="p4_fac" data-flow="hal">
-    <path d="M 980.0 302.0 L 980.0 488.0" fill="none" stroke="#8A5A19" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arch-system-four-planes-arrow-ochre)"/>
-    <rect x="950.2" y="386.0" width="59.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#8A5A19" stroke-width="0.8"/>
-    <text x="980.0" y="398.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#8A5A19" text-anchor="middle">HTTP/WAL</text>
+    <path d="M 980.0 302.0 L 1137.0 302.0 Q 1142.0 302.0 1142.0 307.0 L 1142.0 483.0 Q 1142.0 488.0 1137.0 488.0 L 980.0 488.0" fill="none" stroke="#8A5A19" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arch-system-four-planes-arrow-ochre)"/>
+    <rect x="1112.2" y="333.9" width="59.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#8A5A19" stroke-width="0.8"/>
+    <text x="1142.0" y="345.9" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#8A5A19" text-anchor="middle">HTTP/WAL</text>
   </g>
   <g class="arch-edge" data-from="p3_sup" data-to="p3_workers" data-flow="realtime">
     <path d="M 530.0 396.0 L 670.0 396.0" fill="none" stroke="#2C5E3F" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arch-system-four-planes-arrow-forest)"/>
-    <rect x="572.2" y="387.0" width="55.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
-    <text x="600.0" y="399.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">绑核+SHM</text>
+    <rect x="567.3" y="387.0" width="65.5" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
+    <text x="600.0" y="399.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">进程组+SHM</text>
   </g>
   <g class="arch-edge" data-from="p3_workers" data-to="p4_hal" data-flow="hal">
     <path d="M 670.0 412.0 L 595.0 412.0 Q 590.0 412.0 590.0 417.0 L 590.0 511.0 Q 590.0 516.0 585.0 516.0 L 530.0 516.0" fill="none" stroke="#2C5E3F" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arch-system-four-planes-arrow-forest)"/>
-    <rect x="554.2" y="455.0" width="71.5" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
-    <text x="590.0" y="467.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">SalWire v2</text>
+    <rect x="560.2" y="455.0" width="59.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
+    <text x="590.0" y="467.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">iceoryx2</text>
   </g>
   <g class="arch-node-card" data-node-id="p1_ui">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="p1_ui" data-flows="all,northbound" aria-expanded="false" aria-label="Web 协作与语音前端（:18640 / :8088）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="p1_ui" data-flows="all,northbound" aria-expanded="false" aria-label="多模态交互与只读视口（状态展示零控制副作用）">
       <rect class="arch-node-box" x="70.0" y="126.0" width="460.0" height="56.0" rx="3.0" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.35"/>
-      <text class="arch-node-title" x="82.0" y="149.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">Web 协作与语音前端</text>
-      <text class="arch-node-role" x="82.0" y="170.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">:18640 / :8088</text>
+      <text class="arch-node-title" x="82.0" y="149.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">多模态交互与只读视口</text>
+      <text class="arch-node-role" x="82.0" y="170.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">状态展示零控制副作用</text>
     </g>
-    <a class="arch-node-jump" href="handbook://guides/platform-ui.html" aria-label="前往「Web 协作与语音前端」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/05-sim2real-online-mapping.html#s2-5-3" aria-label="前往「多模态交互与只读视口」对应章节">
       <rect x="502.0" y="130.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="514.0" y="146.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="p1_model">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="p1_model" data-flows="all,northbound" aria-expanded="false" aria-label="ModelGateway 服务（:18080 · 并发配额）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="p1_model" data-flows="all,northbound" aria-expanded="false" aria-label="推理并发配额沙箱（慢速推理与控制环隔离）">
       <rect class="arch-node-box" x="670.0" y="126.0" width="460.0" height="56.0" rx="3.0" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.35"/>
-      <text class="arch-node-title" x="682.0" y="149.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">ModelGateway 服务</text>
-      <text class="arch-node-role" x="682.0" y="170.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">:18080 · 并发配额</text>
+      <text class="arch-node-title" x="682.0" y="149.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">推理并发配额沙箱</text>
+      <text class="arch-node-role" x="682.0" y="170.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">慢速推理与控制环隔离</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/interaction-and-gateway.html#principles" aria-label="前往「ModelGateway 服务」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/01-agent-authority.html#s4-1-2" aria-label="前往「推理并发配额沙箱」对应章节">
       <rect x="1102.0" y="130.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="1114.0" y="146.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -102,18 +102,18 @@
       <text class="arch-node-title" x="82.0" y="269.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">TeamPlanner &amp; Gateway</text>
       <text class="arch-node-role" x="82.0" y="290.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">Queue(32) · 5D DAG</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/system-agent-and-rsi.html#flow" aria-label="前往「TeamPlanner &amp; Gateway」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/05-planning-methods.html#s4-5-2" aria-label="前往「TeamPlanner &amp; Gateway」对应章节">
       <rect x="502.0" y="250.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="514.0" y="266.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="p2_runtime">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="p2_runtime" data-flows="all,hal,northbound,realtime" aria-expanded="false" aria-label="TeamRuntime &amp; Verifier（StarFleetBus · 核验）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="p2_runtime" data-flows="all,hal,northbound,realtime" aria-expanded="false" aria-label="TeamRuntime &amp; Verifier（TeamRuntime · 核验）">
       <rect class="arch-node-box" x="670.0" y="246.0" width="460.0" height="56.0" rx="3.0" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.35"/>
       <text class="arch-node-title" x="682.0" y="269.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">TeamRuntime &amp; Verifier</text>
-      <text class="arch-node-role" x="682.0" y="290.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">StarFleetBus · 核验</text>
+      <text class="arch-node-role" x="682.0" y="290.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">TeamRuntime · 核验</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/system-agent-and-rsi.html#principles" aria-label="前往「TeamRuntime &amp; Verifier」对应章节">
+    <a class="arch-node-jump" href="handbook://part4-agent-decision/05-planning-methods.html#s4-5-2" aria-label="前往「TeamRuntime &amp; Verifier」对应章节">
       <rect x="1102.0" y="250.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="1114.0" y="266.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -124,7 +124,7 @@
       <text class="arch-node-title" x="82.0" y="391.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">robot_supervisor (+1)</text>
       <text class="arch-node-role" x="82.0" y="412.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">TopologyProbe · 25ms</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#flow" aria-label="前往「robot_supervisor (+1)」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「robot_supervisor (+1)」对应章节">
       <rect x="502.0" y="372.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="514.0" y="388.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
@@ -135,29 +135,29 @@
       <text class="arch-node-title" x="682.0" y="391.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">P0–P3 实时子进程</text>
       <text class="arch-node-role" x="682.0" y="412.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">200 Hz FIFO · 无锁 SHM</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-multiprocess-cpp.html#principles" aria-label="前往「P0–P3 实时子进程」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/03-runtime-communication.html#s5-3-2" aria-label="前往「P0–P3 实时子进程」对应章节">
       <rect x="1102.0" y="372.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="1114.0" y="388.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="p4_hal">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="p4_hal" data-flows="all,hal" aria-expanded="false" aria-label="IHalDriver &amp; SalWire（6 .so · 1472B/2052B）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="p4_hal" data-flows="all,hal" aria-expanded="false" aria-label="本体对称硬件仿真抽象（200 Hz 定长状态与指令）">
       <rect class="arch-node-box" x="70.0" y="488.0" width="460.0" height="56.0" rx="3.0" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.35"/>
-      <text class="arch-node-title" x="82.0" y="511.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">IHalDriver &amp; SalWire</text>
-      <text class="arch-node-role" x="82.0" y="532.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">6 .so · 1472B/2052B</text>
+      <text class="arch-node-title" x="82.0" y="511.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">本体对称硬件仿真抽象</text>
+      <text class="arch-node-role" x="82.0" y="532.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">200 Hz 定长状态与指令</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/robot-hal-sal-wire.html#flow" aria-label="前往「IHalDriver &amp; SalWire」对应章节">
+    <a class="arch-node-jump" href="handbook://part3-embodiment/05-embodiment-adaptation.html#s3-5-2" aria-label="前往「本体对称硬件仿真抽象」对应章节">
       <rect x="502.0" y="492.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="514.0" y="508.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="p4_fac">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="p4_fac" data-flows="all,hal" aria-expanded="false" aria-label="FacilityHAL 设施网关（:18642 · AckJournal）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="p4_fac" data-flows="all,hal" aria-expanded="false" aria-label="独立工业设施事务网关（预写日志与未决保护）">
       <rect class="arch-node-box" x="670.0" y="488.0" width="460.0" height="56.0" rx="3.0" fill="#FDF3EE" stroke="#B04A1A" stroke-width="1.35"/>
-      <text class="arch-node-title" x="682.0" y="511.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">FacilityHAL 设施网关</text>
-      <text class="arch-node-role" x="682.0" y="532.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">:18642 · AckJournal</text>
+      <text class="arch-node-title" x="682.0" y="511.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">独立工业设施事务网关</text>
+      <text class="arch-node-role" x="682.0" y="532.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">预写日志与未决保护</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/facility-hal-equipment.html#flow" aria-label="前往「FacilityHAL 设施网关」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「独立工业设施事务网关」对应章节">
       <rect x="1102.0" y="492.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="1114.0" y="508.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
