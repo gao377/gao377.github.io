@@ -22,6 +22,9 @@
       themeBtn.textContent = THEME_LABELS[val];
       themeBtn.setAttribute('data-scheme', val);
     }
+    try {
+      window.dispatchEvent(new CustomEvent('facri-theme-change', { detail: { mode: val } }));
+    } catch (e) {}
   }
 
   try {

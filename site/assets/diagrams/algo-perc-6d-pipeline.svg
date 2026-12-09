@@ -28,15 +28,16 @@
   <rect x="0" y="0" width="1200" height="560" fill="url(#algo-perc-6d-pipeline-dot-grid)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="558.5" fill="none" stroke="#D8D3C8" stroke-width="1.5"/>
   <rect x="36.0" y="86.0" width="800.0" height="420.0" rx="3.0" fill="#EFF4FA" stroke="#1E4D8C" stroke-width="1.35"/>
-  <text x="50.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#1E4D8C" letter-spacing="0.06em">MAINLINE 6D REGISTRATION PIPELINE (P1)</text>
-  <text x="50.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">主线双目 RGB-D、基准跟踪与单实例 6D 配准</text>
+  <text x="50.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#1E4D8C" letter-spacing="0.06em">MAINLINE 6D REGISTRATION PIPELINE (P1)</text>
+  <text x="50.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">主线双目 RGB-D、基准跟踪与单实例 6D 配准</text>
   <rect x="864.0" y="86.0" width="300.0" height="420.0" rx="3.0" fill="#F3F0E8" stroke="#D8D3C8" stroke-width="1.35"/>
-  <text x="878.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">BRANCH ISOLATION &amp; TARGET</text>
-  <text x="878.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">特性分支隔离与最终抓点绑定</text>
+  <text x="878.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">BRANCH ISOLATION &amp; TARGET</text>
+  <text x="878.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">特性分支隔离与最终抓点绑定</text>
   <g class="arch-edge" data-from="zed_rgbd" data-to="apriltag" data-flow="mainline">
     <path d="M 290.0 182.0 L 320.0 182.0" fill="none" stroke="#2C5E3F" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#algo-perc-6d-pipeline-arrow-forest)"/>
-    <rect x="289.1" y="173.0" width="31.8" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
-    <text x="305.0" y="185.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">源帧</text>
+    <line x1="305.0" y1="182.0" x2="305.0" y2="136.0" stroke="#2C5E3F" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="289.1" y="127.0" width="31.8" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
+    <text x="305.0" y="139.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">源帧</text>
   </g>
   <g class="arch-edge" data-from="zed_rgbd" data-to="yolo_seg" data-flow="mainline">
     <path d="M 174.0 218.0 L 174.0 243.0 Q 174.0 248.0 179.0 248.0 L 691.0 248.0 Q 696.0 248.0 696.0 243.0 L 696.0 218.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#algo-perc-6d-pipeline-arrow-slate)"/>
@@ -69,18 +70,18 @@
       <text class="arch-node-title" x="70.0" y="171.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">ZED 2i / RealSense RGB-D</text>
       <text class="arch-node-role" x="70.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">双目深度 · 源时间戳</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/workpiece-perception.html#flow" aria-label="前往「ZED 2i / RealSense RGB-D」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/03-usable-world-state.html#s2-3-1" aria-label="前往「ZED 2i / RealSense RGB-D」对应章节">
       <rect x="262.0" y="150.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="274.0" y="166.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="apriltag">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="apriltag" data-flows="all,mainline" aria-expanded="false" aria-label="AprilTagTracker (P1)（C++20 10 Hz 基准跟踪）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="apriltag" data-flows="all,mainline" aria-expanded="false" aria-label="AprilTagTracker (P1)（Rust 10 Hz 基准跟踪）">
       <rect class="arch-node-box" x="320.0" y="146.0" width="232.0" height="72.0" rx="3.0" fill="#EEF6F1" stroke="#2C5E3F" stroke-width="1.35"/>
       <text class="arch-node-title" x="332.0" y="171.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">AprilTagTracker (P1)</text>
-      <text class="arch-node-role" x="332.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">C++20 10 Hz 基准跟踪</text>
+      <text class="arch-node-role" x="332.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">Rust 10 Hz 基准跟踪</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/workpiece-perception.html#paradigm" aria-label="前往「AprilTagTracker (P1)」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/02-multisource-alignment.html#s2-2-1" aria-label="前往「AprilTagTracker (P1)」对应章节">
       <rect x="524.0" y="150.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="536.0" y="166.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -91,7 +92,7 @@
       <text class="arch-node-title" x="592.0" y="171.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">YOLOv8-seg 实例分割</text>
       <text class="arch-node-role" x="592.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">目标掩膜提取</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/workpiece-perception.html#principles" aria-label="前往「YOLOv8-seg 实例分割」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/03-usable-world-state.html#s2-3-1" aria-label="前往「YOLOv8-seg 实例分割」对应章节">
       <rect x="784.0" y="150.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="796.0" y="166.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -102,7 +103,7 @@
       <text class="arch-node-title" x="152.0" y="341.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">FoundationPose 6D 配准</text>
       <text class="arch-node-role" x="152.0" y="376.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">5+2 候选姿态精配准</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/workpiece-perception.html#contracts" aria-label="前往「FoundationPose 6D 配准」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/03-usable-world-state.html#s2-3-3" aria-label="前往「FoundationPose 6D 配准」对应章节">
       <rect x="392.0" y="320.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="404.0" y="336.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -113,7 +114,7 @@
       <text class="arch-node-title" x="492.0" y="341.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">单实例防误抓门禁</text>
       <text class="arch-node-role" x="492.0" y="376.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">剔除多目标混淆</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/workpiece-perception.html#principles" aria-label="前往「单实例防误抓门禁」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/03-usable-world-state.html#s2-3-1" aria-label="前往「单实例防误抓门禁」对应章节">
       <rect x="732.0" y="320.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="744.0" y="336.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
@@ -124,7 +125,7 @@
       <text class="arch-node-title" x="896.0" y="171.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">pft_workpiece_sr (BRANCH)</text>
       <text class="arch-node-role" x="896.0" y="206.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#8A5A19">五阶段超分待并入主线</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/workpiece-perception.html#paradigm" aria-label="前往「pft_workpiece_sr (BRANCH)」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/02-multisource-alignment.html#s2-2-1" aria-label="前往「pft_workpiece_sr (BRANCH)」对应章节">
       <rect x="1116.0" y="150.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#8A5A19" stroke-width="0.85"/>
       <text x="1128.0" y="166.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#8A5A19" text-anchor="middle">↗</text>
     </a>
@@ -135,7 +136,7 @@
       <text class="arch-node-title" x="896.0" y="341.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">ManipulationTarget 输出</text>
       <text class="arch-node-role" x="896.0" y="376.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">绑定真实双抓点</text>
     </g>
-    <a class="arch-node-jump" href="handbook://algorithms/workpiece-perception.html#evidence" aria-label="前往「ManipulationTarget 输出」对应章节">
+    <a class="arch-node-jump" href="handbook://part2-world-twin/07-state-credibility.html#s2-7-3" aria-label="前往「ManipulationTarget 输出」对应章节">
       <rect x="1116.0" y="320.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="1128.0" y="336.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -151,6 +152,6 @@
   <text x="1164.0" y="537.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="500" fill="#6B707B" text-anchor="end">主线明确区分已上线 6D 配准与特性分支螺母超分，绝不提前虚报合入状态</text>
   <text x="36.0" y="30.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="700" fill="#B04A1A" letter-spacing="0.08em">L4 ALGO 04B · SINGLE-INSTANCE 6D POSE PIPELINE</text>
   <text x="36.0" y="56.0" font-family="&quot;Noto Serif SC&quot;, &quot;Source Han Serif SC&quot;, Georgia, serif" font-size="19.5" font-weight="700" fill="#16181D">ZED 2i / RealSense -&gt; YOLOv8-seg + FoundationPose 单实例 6D 配准与分支标记</text>
-  <text x="1164.0" y="54.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#6B707B" text-anchor="end">P1 AprilTag + 6D 配准 · 透明标注 pft_workpiece_sr (BRANCH)</text>
+  <text x="1164.0" y="30.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#6B707B" text-anchor="end">P1 AprilTag + 6D 配准 · 透明标注 pft_workpiece_sr (BRANCH)</text>
   <line x1="36.0" y1="70.0" x2="1164.0" y2="70.0" stroke="#D8D3C8" stroke-width="1.20"/>
 </svg>

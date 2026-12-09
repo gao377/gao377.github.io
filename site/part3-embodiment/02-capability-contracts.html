@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析跨构型同名动作无法盲目互换的物理语义根源，借鉴程序验证中的霍尔逻辑建立包含输入域、前置条件、占用资源、后置谓词与结构化失败分类的能力契约理论，并对比同一契约在不同具身本体上的异构物理实现。" />
+  <title>3.2
+能力契约：怎样把「能做什么」说清楚 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html" aria-current="page">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 3 部分 · 具身本体与能力建模</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part3-embodiment/01-embodiment-representation.html">3.1 本体表征：怎样描述一个具身行动主体</a></li>
+        <li><a href="../part3-embodiment/02-capability-contracts.html" aria-current="page">3.2 能力契约：怎样把「能做什么」说清楚</a></li>
+        <li><a href="../part3-embodiment/03-physical-constraints.html">3.3 物理约束与交互条件</a></li>
+        <li><a href="../part3-embodiment/04-capability-convergence.html">3.4 从声明能力到当前可用能力</a></li>
+        <li><a href="../part3-embodiment/05-embodiment-adaptation.html">3.5 本体适配：能力如何绑定到实际执行</a></li>
+        <li><a href="../part3-embodiment/06-registration-and-discovery.html">3.6 能力注册、发现与比较</a></li>
+        <li><a href="../part3-embodiment/07-onboarding-and-qualification.html">3.7 新本体接入与能力资格</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+    <li><a href="../part3-embodiment/02-capability-contracts.html" aria-current="page">3.2 能力契约：怎样把「能做什么」说清楚</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 3 部分 · 具身本体与能力建模</div>
+        <h1 class="title">3.2 能力契约：怎样把「能做什么」说清楚</h1>
+        <p class="subtitle">基于霍尔逻辑的前置条件、作用可供性、资源占用、后置状态与结构化失效域的能力形式化定义</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s3-2-1">3.2.1 同名能力为什么未必可以互换</h2>
+<p>在早期机器人脚本与简单的大模型工具调用（Tool-Calling）提示词中，常以单个动词字符串定义机器人技能，例如统一命名为
+<code>pick(target)</code> 、<code>place(station)</code> 或
+<code>move_to(pose)</code>
+。一旦进入多构型物理现场，函数同名并不代表物理因果等价，把裸动词当作能力接口容易引发两类物理语义错位：</p>
+<ol type="1">
+<li><strong>接触力学机制与可供性（Affordance）差异</strong>：同样称为「提取物料」，双足人形机器人执行的是<strong>水平对向纯摩擦闭合抓取</strong>，要求目标工装两侧具备平行夹持立面、质量不超过双臂力矩与全身质心倾覆上限，且在提离台面后收拢至胸前低惯量区；机坪无人叉举车执行的则是<strong>底部几何插入法向托举</strong>，要求目标托盘底部具备标准叉孔净空并预留数米长的直线对准引道。若因二者都叫
+<code>pick</code>
+而直接互换指派，双足机器人无法抬起半吨货盘，宽体叉举车则可能与加工机柜发生碰撞。</li>
+<li><strong>准静态初值与终态收敛条件失配</strong>：同样称为「移动到目标点」，静态稳定的全向轮式底盘在坐标进入容差带且车轮停转时即可视为刚体静止；而欠驱动双足人形机器人在双脚迈入容差圆的最初半秒内，躯干与腰部仍处于弹性俯仰振荡期（如下方
+<code>2026-11-23</code> 实录视口 <code>MED-LOCO-02</code>
+中双足双手抱件行进与重心动态配平所示）。若缺少对终态角速度与连续驻留窗口的形式化约束，下游伸臂动作便会在基座晃动尚未衰减时过早启动。</li>
+</ol>
+<figure class="doc-video" data-media-id="MED-LOCO-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-LOCO-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-bimanual-chest-carry-balance-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>双手胸前抱件重心前移配平与全身耦合稳步控制（2026-11-23 · 1x · 15.0
+s · FACTORY-20261123T015358-4026 · SHA256:27ff847cc3）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<p>因此，具身能力建模需要放弃无约束的裸函数名，用可计算、可证伪的连续时间物理契约明确界定前置物理条件、独占自由度与空间租约、过程安全不变式以及异源完成判据。</p>
+<h2 id="s3-2-2">3.2.2 用前置条件、作用对象和结果定义能力</h2>
+<p>借鉴程序形式化验证中的霍尔逻辑（Hoare
+Logic）与混合系统信号时序逻辑（Signal Temporal Logic,
+STL），风行·天枢将每项标准原子能力
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>k</mi></msub><mo>∈</mo><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">C_k \in \Sigma</annotation></semantics></math>
+定义为<strong>连续时间霍尔契约六元组</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒦</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">⟨</mo><msub><mi mathvariant="script">𝒰</mi><mtext mathvariant="normal">dim</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">inv</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">ℛ</mi><mtext mathvariant="normal">lease</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">⟨</mo><msub><mi>T</mi><mi mathvariant="normal">max</mi></msub><mo>,</mo><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">fail</mtext></msub><mo stretchy="false" form="postfix">⟩</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\mathcal{K}(C_k) = \big\langle \mathcal{U}_{\text{dim}},\; \Psi_{\text{pre}},\; \mathcal{I}_{\text{inv}},\; \mathcal{R}_{\text{lease}},\; \Phi_{\text{post}},\; \langle T_{\max}, \mathcal{F}_{\text{fail}} \rangle \big\rangle</annotation></semantics></math></p>
+<p>其运行时数学语义由时序蕴含式刻画：当且仅当启动瞬时
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math>
+前置谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{pre}}</annotation></semantics></math>
+成立且排他租约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℛ</mi><mtext mathvariant="normal">lease</mtext></msub><annotation encoding="application/x-tex">\mathcal{R}_{\text{lease}}</annotation></semantics></math>
+获取成功时，执行器受控演化并在有界时限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>f</mi></msub><mo>≤</mo><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><msub><mi>T</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">t_f \le t_0 + T_{\max}</annotation></semantics></math>
+内要么全程保持不变式
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">inv</mtext></msub><annotation encoding="application/x-tex">\mathcal{I}_{\text{inv}}</annotation></semantics></math>
+直至达成后置驻留谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><annotation encoding="application/x-tex">\Phi_{\text{post}}</annotation></semantics></math>
+，要么收敛至安全退避终态
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">fail</mtext></msub><annotation encoding="application/x-tex">\mathcal{F}_{\text{fail}}</annotation></semantics></math>
+：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>∧</mo><mtext mathvariant="normal">Held</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">ℛ</mi><mtext mathvariant="normal">lease</mtext></msub><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>⟹</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><msub><mo>□</mo><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow></msub><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">inv</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∨</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">SafeState</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">fail</mtext></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Psi_{\text{pre}}(t_0) \land \text{Held}(\mathcal{R}_{\text{lease}}, t_0) \implies \Big(\Box_{[t_0, t_f]} \mathcal{I}_{\text{inv}}(t)\Big) \;\land\; \Big(\Phi_{\text{post}}(t_f) \;\lor\; \text{SafeState}(t_f) \in \mathcal{F}_{\text{fail}}\Big)</annotation></semantics></math></p>
+<p>能力契约六元组从前置准入、全程 <code>200 Hz</code>
+不变式巡检到异源后置达成或安全退避的状态流转如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-hoare-contract-sextuple" data-fig-uid="flow-hoare-contract-sextuple-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 3.2-1：标准原子能力不是黑盒函数名，而是由前置准入条件 Pre、全程不变式 Inv、资源租约 Res、到期时限 T_max、后置达成谓词 Post 与确定性退避态 Fail 组成的闭环契约。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-hoare-contract-sextuple-v0-drawer-c_pre" class="diagram-drawer-panel" data-node-drawer="c_pre" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Pre 前置物理准入谓词</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gate 1 · Precondition · 启动前核验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Pre 前置物理准入谓词」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止在错误的物理初值上强行启动动作。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>不满足即当场拒止 (零物理发力)</dd></div>
+      <div><dt>边界约束</dt><dd>如：停稳误差 ≤ 25 mm 且目标位姿新鲜度有效</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-hoare-contract-sextuple-v0-drawer-c_res" class="diagram-drawer-panel" data-node-drawer="c_res" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Res 资源与写者租约绑定</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gate 2 · Resource Lease · 原子获取</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Res 资源与写者租约绑定」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">从源头杜绝双控制器并发写同一关节组。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>显式声明独占自由度与空间区间</dd></div>
+      <div><dt>边界约束</dt><dd>未获完整租约集不得进入活跃态</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-hoare-contract-sextuple-v0-drawer-c_inv" class="diagram-drawer-panel" data-node-drawer="c_inv" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Inv 连续时域安全不变式</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Runtime · Invariant · 200 Hz 巡检</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Inv 连续时域安全不变式」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在连续物理演化过程中持续守护安全包络。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>动作执行每一拍均须成立的硬约束</dd></div>
+      <div><dt>边界约束</dt><dd>结合 T_max 到期看门狗防止无限卡死</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-hoare-contract-sextuple-v0-drawer-c_post" class="diagram-drawer-panel" data-node-drawer="c_post" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Post 异源驻留后置谓词</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Exit A · Postcondition · 异源核验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Post 异源驻留后置谓词」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为下游能力节点建立严格可依赖的物理初值。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>达标后原子更新持物/工位状态并释锁</dd></div>
+      <div><dt>边界约束</dt><dd>禁止控制器自报成功，须经独立状态核实</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-hoare-contract-sextuple-v0-drawer-c_fail" class="diagram-drawer-panel" data-node-drawer="c_fail" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Fail 受控安全退避终态</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Exit B · Safe Fallback · 异常收敛</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Fail 受控安全退避终态」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保失败后本体处于静稳可接管态而非半空失控。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>不变式破缺或超时后的确定性收敛姿态</dd></div>
+      <div><dt>边界约束</dt><dd>必须显式上报结构化失败码与精确持物真值</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-hoare-contract-sextuple", "kicker": "L2 CAPABILITY CONTRACT · CONTINUOUS-TIME HOARE SEXTUPLE", "title": "具身原子能力霍尔契约六元组 (Pre, Inv, Post, Res, T_max, Fail) 生命周期图", "meta": "{Pre} Action {Post} subject to □[0, T_max] Inv", "rankdir": "LR", "nodes": [{"id": "c_pre", "title": "Pre 前置物理准入谓词", "role_pill": "空间误差 · 置信度 · 持物态", "layer": "Gate 1 · Precondition", "freq": "启动前核验", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "不满足即当场拒止 (零物理发力)", "contracts": "如：停稳误差 ≤ 25 mm 且目标位姿新鲜度有效", "summary": "防止在错误的物理初值上强行启动动作。", "target": "part3-embodiment/02-capability-contracts.html#s3-2-1", "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": true}, {"id": "c_res", "title": "Res 资源与写者租约绑定", "role_pill": "关节组写锁 · 空间走廊令牌", "layer": "Gate 2 · Resource Lease", "freq": "原子获取", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "显式声明独占自由度与空间区间", "contracts": "未获完整租约集不得进入活跃态", "summary": "从源头杜绝双控制器并发写同一关节组。", "target": "part3-embodiment/02-capability-contracts.html#s3-2-2", "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-2", "same_page": true}, {"id": "c_inv", "title": "Inv 连续时域安全不变式", "role_pill": "□[0, T_max] (防撞 ∧ 平衡 ∧ 夹持)", "layer": "Runtime · Invariant", "freq": "200 Hz 巡检", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "动作执行每一拍均须成立的硬约束", "contracts": "结合 T_max 到期看门狗防止无限卡死", "summary": "在连续物理演化过程中持续守护安全包络。", "target": "part3-embodiment/02-capability-contracts.html#s3-2-2", "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-2", "same_page": true}, {"id": "c_post", "title": "Post 异源驻留后置谓词", "role_pill": "几何到位 ∧ 连续静稳 ∧ 传感器确认", "layer": "Exit A · Postcondition", "freq": "异源核验", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "达标后原子更新持物/工位状态并释锁", "contracts": "禁止控制器自报成功，须经独立状态核实", "summary": "为下游能力节点建立严格可依赖的物理初值。", "target": "part3-embodiment/02-capability-contracts.html#s3-2-3", "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-3", "same_page": true}, {"id": "c_fail", "title": "Fail 受控安全退避终态", "role_pill": "前缀倒放退手 / 原地驻留保持", "layer": "Exit B · Safe Fallback", "freq": "异常收敛", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "不变式破缺或超时后的确定性收敛姿态", "contracts": "必须显式上报结构化失败码与精确持物真值", "summary": "确保失败后本体处于静稳可接管态而非半空失控。", "target": "part3-embodiment/02-capability-contracts.html#s3-2-3", "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-3", "same_page": true}], "edges": [{"source": "c_pre", "target": "c_res", "label": "Pre 成立", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "c_res", "target": "c_inv", "label": "租约就绪启动", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "c_inv", "target": "c_post", "label": "满足连续驻留谓词", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "c_inv", "target": "c_fail", "label": "Inv 违背或超 T_max", "tone": "terracotta", "flow": "all", "dashed": true, "both": false}, {"source": "c_pre", "target": "c_fail", "label": "Pre 不成立拒止", "tone": "terracotta", "flow": "all", "dashed": true, "both": false}]}</script>
+</figure>
+<p>核心能力词典中五类代表性原子能力的霍尔契约六元组规格如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>标准原子能力</th>
+<th>强量纲输入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒰</mi><mtext mathvariant="normal">dim</mtext></msub><annotation encoding="application/x-tex">\mathcal{U}_{\text{dim}}</annotation></semantics></math></th>
+<th>启动前置谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{pre}}</annotation></semantics></math></th>
+<th>全程安全不变式
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">inv</mtext></msub><annotation encoding="application/x-tex">\mathcal{I}_{\text{inv}}</annotation></semantics></math></th>
+<th>独占资源租约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℛ</mi><mtext mathvariant="normal">lease</mtext></msub><annotation encoding="application/x-tex">\mathcal{R}_{\text{lease}}</annotation></semantics></math></th>
+<th>异源后置谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><annotation encoding="application/x-tex">\Phi_{\text{post}}</annotation></semantics></math>
+与失败退避
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">fail</mtext></msub><annotation encoding="application/x-tex">\mathcal{F}_{\text{fail}}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 受限走廊导航精停</strong></td>
+<td>目标锚点 <code>SE(2)</code>（<code>m, rad</code>）+ 地图摘要
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mtext mathvariant="normal">map</mtext></msub><annotation encoding="application/x-tex">h_{\text{map}}</annotation></semantics></math></td>
+<td>流形连通一致
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+激光定位新鲜
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+上肢已处于收拢行进位形</td>
+<td>锁紧腰部零位
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+碰撞胶囊净距 <code>&gt; δ</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+质心位于支撑多边形内</td>
+<td>本机移动写租约 + 途经窄走廊区间令牌</td>
+<td>位姿误差 <code>≤ 25 mm / 0.04 rad</code>
+且连续驻留静稳；超时则平缓刹停转 <code>LOCAL_HOLD</code></td>
+</tr>
+<tr>
+<td><strong>2. 近场双阶按钮操作</strong></td>
+<td>按钮锚点 ID + 触发深度与保持时限（<code>s</code>）</td>
+<td>已在操作位静稳驻留
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+空手或指定单手空闲
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+工装网关在线</td>
+<td>抓取末端中心进入按钮 <code>50 mm</code> 触发球域且法向速度受限</td>
+<td>本机上肢操作租约 + 当前工位独占区间锁</td>
+<td>端侧行程到位 <strong>且</strong>
+独立设施预写账本返回使能翻转回执；失败沿已发关节前缀原路倒放退回</td>
+</tr>
+<tr>
+<td><strong>3. 窄门双臂闭链提取</strong></td>
+<td>工装实体 ID + 夹持可供性对称面 + 质量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>g</mi></msub><annotation encoding="application/x-tex">m_g</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h = 0</annotation></semantics></math>（空手）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>≥</mo><msub><mi>m</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">m_{\text{eff}} \ge m_g</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+舱门独立状态为敞开
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+<code>49</code> 候选全序列可解</td>
+<td>双掌闭链相对位姿恒定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="bold-italic">𝑻</mi><mi>L</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi mathvariant="bold-italic">𝑻</mi><mi>R</mi></msub><mo>=</mo><mtext mathvariant="normal">const</mtext></mrow><annotation encoding="application/x-tex">\mathbf{T}_L^{-1}\mathbf{T}_R = \text{const}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+腰限位未超
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+四垫摩擦自锁</td>
+<td>本机 <code>17</code> 轴腰臂写租约 + 工位跨步区间锁</td>
+<td>双爪建立约 <code>2.45 N</code>
+夹紧力、台面托力归零、沿前缀倒放退至走廊清场并原子置
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>:=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h := 1</annotation></semantics></math>
+；无解则零发力拒止</td>
+</tr>
+<tr>
+<td><strong>4. 柔顺导纳受控安放</strong></td>
+<td>目标承托台锚点 + 释放抬升余量（如 <code>+5 cm</code>）</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h = 1</annotation></semantics></math>（正持目标件）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+下游台面空闲净空确认
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+基座静稳</td>
+<td>腕旋定向阻尼抑制奇异抖振
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+下降接触冲击力受控</td>
+<td>本机 <code>17</code> 轴腰臂写租约 + 目标工位独占锁</td>
+<td>独立检测到台面垂直支撑反力
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>z</mi></msub><mo>≥</mo><mn>0.90</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> N</mtext></mrow></mrow><annotation encoding="application/x-tex">f_z \ge 0.90\text{ N}</annotation></semantics></math>
+连续驻留后开爪、前缀倒放退手并核销
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>:=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h := 0</annotation></semantics></math>
+；未检出支撑禁止松爪</td>
+</tr>
+<tr>
+<td><strong>5. 静稳驻留视觉复检</strong></td>
+<td>待检目标锚点 / 手持端盖姿态 + 最低置信阈值</td>
+<td>基座与上肢角速度低于静稳门控
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+推理沙箱配额可用</td>
+<td>曝光窗口内保持零相对运动以抑制运动模糊</td>
+<td>本机姿态保持锁 + 推理网关单槽位信号量</td>
+<td>获取新鲜源时刻图像并输出三分类孔位或 <code>6D</code>
+位姿（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≥</mo><mn>0.55</mn></mrow><annotation encoding="application/x-tex">c \ge 0.55</annotation></semantics></math>）；遮挡则输出显式
+<code>SELF_OCCLUDED</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>契约设计公理
+3.2（前置不满足零发力与失败终态确定性公理）</strong>：当
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{pre}}</annotation></semantics></math>
+不成立或全序列碰撞预检无解时，原子能力须在<strong>零电机位移</strong>状态下直接返回结构化拒止码，不得先执行半段前缀试探；一旦进入发力阶段后遭遇
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">inv</mtext></msub><annotation encoding="application/x-tex">\mathcal{I}_{\text{inv}}</annotation></semantics></math>
+临界告警，退避动作（沿已发送关节前缀逆序倒放）共享同一控制租约与安全限幅，不得在半空直接掉电卸力。</p>
+  
+</aside>
+<h2 id="s3-2-3">3.2.3 用同一契约比较两种不同实现</h2>
+<p>契约化抽象的作用在于统一外部物理语义、隔离内部机构控制差异。高层任务图编译器无需关心底层机器人依靠双腿迈步还是依靠全向轮滑行，即可获得一致的边界条件保证。</p>
+<p>下表以公共能力契约<strong>「工位精准进站并移交操作准备（<code>navigate_and_settle</code>）」</strong>为例，对比双足双臂人形本体与全向轮式双臂本体在履行同一份六元组契约时的内部物理实现差异：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>契约审查阶段</th>
+<th>契约统一规定的高层不变量</th>
+<th>双足人形本体（欠驱动浮动基座）物理实现</th>
+<th>全向轮式双臂本体（完整静态稳定底盘）物理实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 准入校验
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{pre}}</annotation></semantics></math></strong></td>
+<td>目标同属连通流形、通道净宽大于保守碰撞包络、持物负载未超上限</td>
+<td>核验双臂已收拢至胸前对称平衡位形、腰三轴已回零锁定、足底接地稳定</td>
+<td>核验升降立柱已降至安全行驶高度、底盘全向轮驱动无滑移告警</td>
+</tr>
+<tr>
+<td><strong>2. 过程控制与
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">inv</mtext></msub><annotation encoding="application/x-tex">\mathcal{I}_{\text{inv}}</annotation></semantics></math>
+守护</strong></td>
+<td>沿无碰撞走廊平滑逼近，全程不越出走廊互斥区与倾覆边界</td>
+<td>启用 <code>1.3 Hz</code> 步态横摆陷波中心线引导 +
+<code>0.31 s</code> 步态相位滞后前馈；<code>50 Hz</code>
+步态策略实时平衡全身角动量</td>
+<td>启用平面三自由度（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>x</mi></msub><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mo>,</mo><msub><mi>ω</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">v_x, v_y, \omega_z</annotation></semantics></math>）解耦轨迹跟踪与全向轮速分配，无需主动平衡倒立摆</td>
+</tr>
+<tr>
+<td><strong>3. 终端收敛与
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><annotation encoding="application/x-tex">\Phi_{\text{post}}</annotation></semantics></math>
+达成</strong></td>
+<td>位置与航向误差进入精停带，且全身角速度衰减达标并连续驻留后，方可释放移动租约</td>
+<td>经同心三态施密特滞回带与零先验割线侧滑偏置估计消差，<strong>额外等待刹停后躯干俯仰弹性振荡平息</strong></td>
+<td>平面速度平滑归零并经驻车制动抱死后，直接核验二维激光近场稳态残差驻留窗口</td>
+</tr>
+<tr>
+<td><strong>4. 异常退避
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℱ</mi><mtext mathvariant="normal">fail</mtext></msub><annotation encoding="application/x-tex">\mathcal{F}_{\text{fail}}</annotation></semantics></math></strong></td>
+<td>通道长期封堵或定位失锁时平稳归零速并上报统一枚举码</td>
+<td>按受限减速度平滑收步恢复双足对称直立保持态（<code>LOCAL_HOLD</code>），避免单脚悬停急刹</td>
+<td>四轮同步线性减速抱闸驻车，保持上装零移动</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>接口划分要点</strong>：若把「等待躯干俯仰振荡衰减」写死在高层全局任务规划器中，轮式机器人会额外损失工序节拍；若高层规划器只判断「坐标进圈即完成」，双足机器人则会在晃动未平息时伸臂擦碰机柜。把「基座与上部躯干角速度连续满足静稳上限」放入原子能力契约的<strong>后置谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><annotation encoding="application/x-tex">\Phi_{\text{post}}</annotation></semantics></math></strong>
+，可同时兼顾高层编排简洁性与底层动力学安全性。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part3-embodiment/01-embodiment-representation.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">3.1 本体表征：怎样描述一个具身行动主体</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part3-embodiment/03-physical-constraints.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">3.3 物理约束与交互条件</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s3-2-1" id="toc-s3-2-1">3.2.1
+同名能力为什么未必可以互换</a></li>
+<li><a href="#s3-2-2" id="toc-s3-2-2">3.2.2
+用前置条件、作用对象和结果定义能力</a></li>
+<li><a href="#s3-2-3" id="toc-s3-2-3">3.2.3
+用同一契约比较两种不同实现</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

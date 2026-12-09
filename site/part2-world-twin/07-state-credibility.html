@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="揭示多界面一致显示背后的单源回声风险，建立包含生产主体、会话代际、源采样时间、变换算子链与显式缺失态的状态血缘溯源模型，并演示从高层世界状态断言一路反查至原始物理采样的审计方法。" />
+  <title>2.7
+世界状态的可信度与证据边界 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html" aria-current="page">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 2 部分 · 世界感知与数字孪生</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part2-world-twin/01-world-representation.html">2.1 世界表征：系统需要知道什么</a></li>
+        <li><a href="../part2-world-twin/02-multisource-alignment.html">2.2 多源感知与时空对齐</a></li>
+        <li><a href="../part2-world-twin/03-usable-world-state.html">2.3 从观测到可用的世界状态</a></li>
+        <li><a href="../part2-world-twin/04-digital-twin-modeling.html">2.4 数字孪生建模：形、物理与行为</a></li>
+        <li><a href="../part2-world-twin/05-sim2real-online-mapping.html">2.5 虚实映射与在线运行</a></li>
+        <li><a href="../part2-world-twin/06-rollout-replay-transfer.html">2.6 推演、回放与虚实迁移</a></li>
+        <li><a href="../part2-world-twin/07-state-credibility.html" aria-current="page">2.7 世界状态的可信度与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+    <li><a href="../part2-world-twin/07-state-credibility.html" aria-current="page">2.7 世界状态的可信度与证据边界</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 2 部分 · 世界感知与数字孪生</div>
+        <h1 class="title">2.7 世界状态的可信度与证据边界</h1>
+        <p class="subtitle">同源多视图共谋假象、状态血缘溯源代数以及从高层语义断言回溯原始物理采样的终止判据</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s2-7-1">2.7.1
+为什么多个界面显示一致，仍可能只有一个证据来源</h2>
+<p>在多进程具身协同系统中，容易误导排查的一类故障是全系统多视图口径一致的「假成功」：三维数字孪生画面显示工装已平放于检测台中央，全局任务面板亮起「放置工序已完成」，语音播报「四号件投料就绪」，库存计数账本也同步加一；然而车间物理台面上并无工件，真实工装正卡在机柜门框下沿。</p>
+<p>四路监控视图之所以同时给出相同的错误结论，根源在于分布式状态估计中的<strong>同源回声室效应（Single-Source
+Echo Chamber Fallacy）</strong>。</p>
+<p>设客观物理真值为随机变量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mtext mathvariant="normal">phys</mtext></msub><annotation encoding="application/x-tex">X_{\text{phys}}</annotation></semantics></math>
+，某单一内部节点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>（例如端侧执行器状态机输出的「开爪轨迹已发完」内部标志，或同一帧受强反光干扰的单目图像
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">cam</mtext></msub><annotation encoding="application/x-tex">S_{\text{cam}}</annotation></semantics></math>）向下游扇出生成了
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+条派生表征或界面视图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><msub><mi>g</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><msub><mi>g</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><mi>…</mi><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>V</mi><mi>K</mi></msub><mo>=</mo><msub><mi>g</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V_1 = g_1(A),\, V_2 = g_2(A),\, \dots,\, V_K = g_K(A)</annotation></semantics></math>
+。由于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mtext mathvariant="normal">phys</mtext></msub><mo>→</mo><mi>A</mi><mo>→</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>V</mi><mi>K</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X_{\text{phys}} \to A \to (V_1, \dots, V_K))</annotation></semantics></math>
+构成严格马尔可夫链，由数据处理不等式（Data Processing Inequality,
+DPI）可得：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mtext mathvariant="normal">phys</mtext></msub><mo>;</mo><mspace width="0.167em"></mspace><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><msub><mi>V</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>V</mi><mi>K</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>I</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mtext mathvariant="normal">phys</mtext></msub><mo>;</mo><mspace width="0.167em"></mspace><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>V</mi><mi>K</mi></msub><mo>∣</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mi>j</mi></msub><mo>∣</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">I\!\left(X_{\text{phys}};\, V_1, V_2, \dots, V_K\right) \le I\!\left(X_{\text{phys}};\, A\right), \qquad P\!\left(V_1, \dots, V_K \mid A\right) = \prod_{j=1}^{K} P(V_j \mid A)</annotation></semantics></math></p>
+<p>上式对应两条状态融合约束：</p>
+<ol type="1">
+<li><strong>派生扇出零信息增益</strong>：无论下游从同一上游信号
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+衍生出多少路图表、日志或重投影特征，它们联合提供的关于真实物理世界
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mtext mathvariant="normal">phys</mtext></msub><annotation encoding="application/x-tex">X_{\text{phys}}</annotation></semantics></math>
+的互信息，都不会超过上游单一根节点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+本身的信息量。</li>
+<li><strong>朴素独立融合导致伪高置信</strong>：若状态融合器未追踪上游血缘，误把同源派生的两路特征（例如从同一张模糊图像帧
+<code>#402</code> 提取的二维检测框
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>1</mn></msub><annotation encoding="application/x-tex">V_1</annotation></semantics></math>
+与边缘角点位姿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>2</mn></msub><annotation encoding="application/x-tex">V_2</annotation></semantics></math>
+，假定各自单路置信度为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.70</mn><annotation encoding="application/x-tex">0.70</annotation></semantics></math>）当作条件独立观测执行朴素贝叶斯对数几率相加，合成置信度会虚高至
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>0.7</mn><mo>×</mo><mn>0.7</mn></mrow><mrow><mn>0.7</mn><mo>×</mo><mn>0.7</mn><mo>+</mo><mn>0.3</mn><mo>×</mo><mn>0.3</mn></mrow></mfrac><mo>≈</mo><mn>0.845</mn></mrow><annotation encoding="application/x-tex">\frac{0.7 \times 0.7}{0.7 \times 0.7 + 0.3 \times 0.3} \approx 0.845</annotation></semantics></math>
+（扇出四路时升至
+<code>0.988</code>），使系统对单帧伪影给出过高的置信评分。</li>
+</ol>
+<p>「单帧同源派生回声折叠」与「物理异源通道正交注入」的血缘结构对比如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-provenance-markov-dag" data-fig-uid="flow-provenance-markov-dag-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 2.7-1：世界孪生为每条状态结论维护完整上游传感器血缘集合；同源派生的多路特征在融合时按共同祖先去重，唯有物理异源通道交汇才允许晋升确认态。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-provenance-markov-dag-v0-drawer-cam_raw" class="diagram-drawer-panel" data-node-drawer="cam_raw" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">同一单目 RGB 原始帧 #402</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Root Sensor A · t_s = 12.40 s</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「同一单目 RGB 原始帧 #402」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">光学反光或运动模糊会同时污染其所有派生分支。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>赋予唯一源帧血缘标识</dd></div>
+      <div><dt>边界约束</dt><dd>下游一切重投影与裁剪均继承祖先标签 {S_cam}</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/07-state-credibility.html#s2-7-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-provenance-markov-dag-v0-drawer-det_2d" class="diagram-drawer-panel" data-node-drawer="det_2d" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">分支 1：2D 语义检测框</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Derived Feature 1 · 同源派生</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「分支 1：2D 语义检测框」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">从同一图像帧提取的目标包围盒。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>开放词汇目标框提取</dd></div>
+      <div><dt>边界约束</dt><dd>与分支 2 条件非独立：I(B1;B2 | S_cam) = 0</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/07-state-credibility.html#s2-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-provenance-markov-dag-v0-drawer-pose_pnp" class="diagram-drawer-panel" data-node-drawer="pose_pnp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">分支 2：几何角点重投影</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Derived Feature 2 · 同源派生</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「分支 2：几何角点重投影」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">同样依赖帧 #402 的像素梯度。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>边缘拟合位姿估计</dd></div>
+      <div><dt>边界约束</dt><dd>若与分支 1 简单贝叶斯相乘将制造伪高置信回声</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/07-state-credibility.html#s2-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-provenance-markov-dag-v0-drawer-lidar_ tactile" class="diagram-drawer-panel" data-node-drawer="lidar_ tactile" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">异源物理传感器 (激光/指垫力/LVDT)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Orthogonal Root B · 物理正交模态</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「异源物理传感器 (激光/指垫力/LVDT)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供与相机光照无关的独立物理观测。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>几何测距与机械位移独立采样</dd></div>
+      <div><dt>边界约束</dt><dd>失效模态与光学纹理完全正交</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/07-state-credibility.html#s2-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-provenance-markov-dag-v0-drawer-lineage_guard" class="diagram-drawer-panel" data-node-drawer="lineage_guard" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">血缘祖先去重融合核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Provenance Arbiter · 防回声门禁</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「血缘祖先去重融合核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">彻底阻断单帧幻觉自我循环证实。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>按不相交根传感器集合计算有效信息增益</dd></div>
+      <div><dt>边界约束</dt><dd>单根血缘上限封顶 c ≤ 0.65，双异源根方可晋升 ≥ 0.90</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/07-state-credibility.html#s2-7-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-provenance-markov-dag", "kicker": "L2 EPISTEMIC PROVENANCE · ANTI-ECHO-CHAMBER LINEAGE GRAPH", "title": "同源回声伪高置信反例 vs 异源独立马尔可夫血缘融合图", "meta": "共享上游根传感器节点不得重复累加独立证据权重", "rankdir": "LR", "nodes": [{"id": "cam_raw", "title": "同一单目 RGB 原始帧 #402", "role_pill": "根源节点 S_cam", "layer": "Root Sensor A", "freq": "t_s = 12.40 s", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "赋予唯一源帧血缘标识", "contracts": "下游一切重投影与裁剪均继承祖先标签 {S_cam}", "summary": "光学反光或运动模糊会同时污染其所有派生分支。", "target": "part2-world-twin/07-state-credibility.html#s2-7-1", "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-1", "same_page": true}, {"id": "det_2d", "title": "分支 1：2D 语义检测框", "role_pill": "血缘 = {S_cam}", "layer": "Derived Feature 1", "freq": "同源派生", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "开放词汇目标框提取", "contracts": "与分支 2 条件非独立：I(B1;B2 | S_cam) = 0", "summary": "从同一图像帧提取的目标包围盒。", "target": "part2-world-twin/07-state-credibility.html#s2-7-2", "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-2", "same_page": true}, {"id": "pose_pnp", "title": "分支 2：几何角点重投影", "role_pill": "血缘 = {S_cam}", "layer": "Derived Feature 2", "freq": "同源派生", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "边缘拟合位姿估计", "contracts": "若与分支 1 简单贝叶斯相乘将制造伪高置信回声", "summary": "同样依赖帧 #402 的像素梯度。", "target": "part2-world-twin/07-state-credibility.html#s2-7-2", "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-2", "same_page": true}, {"id": "lidar_ tactile", "title": "异源物理传感器 (激光/指垫力/LVDT)", "role_pill": "血缘 = {S_lidar, S_lvdt}", "layer": "Orthogonal Root B", "freq": "物理正交模态", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "几何测距与机械位移独立采样", "contracts": "失效模态与光学纹理完全正交", "summary": "提供与相机光照无关的独立物理观测。", "target": "part2-world-twin/07-state-credibility.html#s2-7-2", "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-2", "same_page": true}, {"id": "lineage_guard", "title": "血缘祖先去重融合核", "role_pill": "|Ancestors| 独立度计权", "layer": "Provenance Arbiter", "freq": "防回声门禁", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "按不相交根传感器集合计算有效信息增益", "contracts": "单根血缘上限封顶 c ≤ 0.65，双异源根方可晋升 ≥ 0.90", "summary": "彻底阻断单帧幻觉自我循环证实。", "target": "part2-world-twin/07-state-credibility.html#s2-7-3", "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-3", "same_page": true}], "edges": [{"source": "cam_raw", "target": "det_2d", "label": "派生路径 A", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "cam_raw", "target": "pose_pnp", "label": "派生路径 B", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "det_2d", "target": "lineage_guard", "label": "同根折叠 (不重复计权)", "tone": "terracotta", "flow": "all", "dashed": true, "both": false}, {"source": "pose_pnp", "target": "lineage_guard", "label": "同根折叠 {S_cam}", "tone": "terracotta", "flow": "all", "dashed": true, "both": false}, {"source": "lidar_ tactile", "target": "lineage_guard", "label": "异源正交证据注入", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>认识论公理
+2.7（共同祖先去重与异源晋升公理）</strong>：多路状态证据在融合提升置信度前，必须按其上游传感器根血缘集合
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mtext mathvariant="normal">Ancestors</mtext><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{L} = \text{Ancestors}(V)</annotation></semantics></math>
+执行幂等去重；共享同一物理采样根的多路派生特征严禁累加独立证据权重，唯有物理失效模态相互正交的异源根节点（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mo>⋃</mo><msub><mi mathvariant="script">ℒ</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">|\bigcup \mathcal{L}_j| \ge 2</annotation></semantics></math>）一致印证，方可晋升至高安全动作确认态。</p>
+  
+</aside>
+<h2 id="s2-7-2">2.7.2 状态溯源与证据表达</h2>
+<p>为使规划器、独立核验器与审计人员能够随时核查任一世界状态断言的物理依据，进入世界五元组的状态记录不存储裸数值，而是封装为携带<strong>五维血缘护照（Five-Dimensional
+Provenance Passport）</strong>的强类型结构：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒮</mi><mtext mathvariant="normal">prov</mtext></msub><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">⟨</mo><mtext mathvariant="normal">Val</mtext><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>τ</mi><mtext mathvariant="normal">origin</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">ProdID</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mtext mathvariant="normal">case</mtext></msub><mo>,</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">roots</mtext></msub><mo>∘</mo><msub><mi mathvariant="script">ℋ</mi><mtext mathvariant="normal">ops</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">DegCode</mtext><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\mathcal{S}_{\text{prov}} = \big\langle \text{Val},\; \tau_{\text{origin}},\; \text{ProdID}(s_{\text{case}}, e),\; (t_s, t_{\text{mono}}),\; \mathcal{L}_{\text{roots}} \circ \mathcal{H}_{\text{ops}},\; \text{DegCode} \big\rangle</annotation></semantics></math></p>
+<p>五维血缘元数据的等级划分与下游消费门禁规则如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>血缘护照维度</th>
+<th>法定枚举值或代数结构</th>
+<th>物理与认识论含义</th>
+<th>下游规划与核验消费约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 证据出身等级
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mtext mathvariant="normal">origin</mtext></msub><annotation encoding="application/x-tex">\tau_{\text{origin}}</annotation></semantics></math></strong></td>
+<td><code>RAW_MEAS</code>（直接物理测量）/
+<code>FUSED_EST</code>（多源滤波）/
+<code>SIM_CONTACT_GT</code>（纯接触仿真采样）/
+<code>CONFIG_ASSUMED</code>（静态配置推定）/
+<code>LEDGER_PROJ</code>（内部账本推演）</td>
+<td>区分「外部传感器实测」与「内部计划推演」</td>
+<td>安全门禁与完成核验<strong>禁止采信 <code>LEDGER_PROJ</code>
+自证</strong>；<code>CONFIG_ASSUMED</code>
+仅限拓扑编排，不作真机动力学背书</td>
+</tr>
+<tr>
+<td><strong>2. 权威生产者与会话纪元
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">ProdID</mtext><annotation encoding="application/x-tex">\text{ProdID}</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msub><mi>s</mi><mtext mathvariant="normal">case</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">NodeID</mtext><mo>,</mo><mspace width="0.167em"></mspace><mi>e</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle s_{\text{case}},\, \text{NodeID},\, e \rangle</annotation></semantics></math></td>
+<td>锁定产生该断言的硬件/进程实例与活跃控制纪元</td>
+<td>跨会话旧包或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>&lt;</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub></mrow><annotation encoding="application/x-tex">e &lt; e_{\text{active}}</annotation></semantics></math>
+的过时血缘分支在入口直接剪除</td>
+</tr>
+<tr>
+<td><strong>3. 双时钟记录
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t_s, t_{\text{mono}})</annotation></semantics></math></strong></td>
+<td>源物理采样瞬时
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
++ 单调接收瞬时
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><annotation encoding="application/x-tex">t_{\text{mono}}</annotation></semantics></math></td>
+<td>分离「世界发生时刻」与「消息传输排队耗时」</td>
+<td>外参变换强制用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+；保质期老化强制按
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>t</mi><mtext mathvariant="normal">now</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>−</mo><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub></mrow><annotation encoding="application/x-tex">t_{\text{now}}^{\text{mono}} - t_{\text{mono}}</annotation></semantics></math>
+实时扣减</td>
+</tr>
+<tr>
+<td><strong>4. 根传感器集与算子链
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">roots</mtext></msub><mo>∘</mo><msub><mi mathvariant="script">ℋ</mi><mtext mathvariant="normal">ops</mtext></msub></mrow><annotation encoding="application/x-tex">\mathcal{L}_{\text{roots}} \circ \mathcal{H}_{\text{ops}}</annotation></semantics></math></strong></td>
+<td>根集合如 <span class="math inline">$\{S_{\text{cam}#402}\}$</span>
+或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>S</mi><mtext mathvariant="normal">enc</mtext></msub><mo>,</mo><msub><mi>S</mi><mtext mathvariant="normal">lvdt</mtext></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{S_{\text{enc}}, S_{\text{lvdt}}\}</annotation></semantics></math>
+；算子链摘要（外参版本、陷波、超分拟合）</td>
+<td>记录全部上游物理传感器祖先集合与经历的数学变换</td>
+<td>融合核按
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">roots</mtext></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|\mathcal{L}_{\text{roots}}|</annotation></semantics></math>
+计权：单根血缘置信度封顶 <code>≤ 0.65</code> ，双正交根方可晋升
+<code>≥ 0.90</code></td>
+</tr>
+<tr>
+<td><strong>5. 显式缺失与降级原因码
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">DegCode</mtext><annotation encoding="application/x-tex">\text{DegCode}</annotation></semantics></math></strong></td>
+<td><code>OK</code> / <code>TIMEOUT_STALE</code> /
+<code>SELF_OCCLUDED</code> / <code>WAL_UNKNOWN_RECOVERY</code> /
+<code>CHECKSUM_ERR</code></td>
+<td>标明此刻缺测的具体原因，避免静默零值填充</td>
+<td>非 <code>OK</code> 状态统一路由至三值逻辑的 <code>Degraded</code> 或
+<code>Unknown</code> 安全驻留分支</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>为什么不能把未决状态填成 <code>0</code>
+或保留上一帧旧值？</strong>
+如果激光测距超量程无回波时驱动层静默返回浮点数 <code>0.0</code>
+，避障器会误判鼻尖贴近障碍物而急剧后仰；反之若传感器断线时驱动层持续重发断线前最后一帧读数
+<code>1.50 m</code>
+并刷新时间戳，机器人就会在失明状态下继续前移。携带显式
+<code>DegCode</code> 的血缘类型系统从接口层排除了用魔法数字（Magic
+Numbers）掩盖缺测的做法。</p>
+  
+</aside>
+<h2 id="s2-7-3">2.7.3 从一条状态声明追回原始依据</h2>
+<p>检验状态记录是否诚实，可以直接执行<strong>逆向血缘剥离审计（Backward
+Provenance Peeling
+Audit）</strong>：任选界面或报告中的一条高层结论，沿着血缘指针逐层回查其生产主体、传感器通道与源采样时刻，直至抵达不可再分的<strong>原始物理采样终点</strong>或<strong>显式声明的推定边界</strong>。</p>
+<p>对系统内三条跨场景代表性状态断言执行逆向血缘剥离直至终点的审计记录如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>待审计的高层状态断言</th>
+<th>第 1 层剥离：合成裁决与血缘根数</th>
+<th>第 2 层剥离：正交物理通道记录</th>
+<th>不可再分的物理采样终点（Ground Truth Endpoint）</th>
+<th>证据效力边界说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>断言
+A：「四号工装已在四区目标台面可靠安放就位」</strong></td>
+<td>独立核验报告 <code>PASS</code> ，根血缘集合
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>S</mi><mtext mathvariant="normal">joint_enc</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>S</mi><mtext mathvariant="normal">contact_fz</mtext></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{L} = \{S_{\text{joint\_enc}},\, S_{\text{contact\_fz}}\}</annotation></semantics></math>
+，异源根数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>2</mn><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">|\mathcal{L}| = 2 \ge 2</annotation></semantics></math></td>
+<td>通道 1：端侧双爪张开行程到位且沿前缀倒放退手；通道
+2：目标台面接触支撑力传感器连续 <code>2.0 s</code> 测得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>z</mi></msub><mo>≥</mo><mn>0.90</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> N</mtext></mrow></mrow><annotation encoding="application/x-tex">f_z \ge 0.90\text{ N}</annotation></semantics></math>
+且工装速度 <code>≤ 0.03 m/s</code></td>
+<td>源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+处连续刚柔接触动力学求解器（<code>PHYSICAL_SIM</code>）输出的多点法向接触反力采样帧与零虚拟吸附校验位</td>
+<td>已在连续物理仿真下闭环证实（消除历史无支撑自证反例）；迁往物理车间现场时，通道
+2 须绑定工位真实称重/光电微动开关或独立复检相机</td>
+</tr>
+<tr>
+<td><strong>断言 B：「送检铝合金端盖圆周第 2、5 号孔位真实漏装螺母，第 4
+号孔免报」</strong></td>
+<td>质检特征报告，根血缘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>S</mi><mtext mathvariant="normal">station_cam</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>S</mi><mtext mathvariant="normal">arm_fk</mtext></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{L} = \{S_{\text{station\_cam}},\, S_{\text{arm\_fk}}\}</annotation></semantics></math></td>
+<td>通道 1：工位工业相机曝光原图经 <code>4×</code>
+超分与去阴影后的环形梯度响应；通道
+2：机械臂停稳时刻正运动学计算的夹爪三维实体在像平面投影掩膜
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">gripper</mtext></msub><annotation encoding="application/x-tex">\mathcal{P}_{\text{gripper}}</annotation></semantics></math></td>
+<td><strong>实体真机工位相机</strong>（<code>REAL_SUBSYSTEM</code>，<code>2026-11-25</code>
+归档）在停稳瞬时采集的带 SHA-256 指纹原始未压缩图像帧</td>
+<td>第 2、5 号孔属视野暴露区确定性缺件；第 4 号孔终止于
+<code>SELF_OCCLUDED</code>（被夹爪遮挡），若工艺要求 <code>100%</code>
+全孔位放行须旋转腕角补采第二视角</td>
+</tr>
+<tr>
+<td><strong>断言 C：「C919
+机坪三号无人传送带车可对接前货舱门作业」</strong></td>
+<td>在线能力发现表匹配通过，根血缘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>S</mi><mtext mathvariant="normal">pod_yaml</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>S</mi><mtext mathvariant="normal">kin_agent</mtext></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{L} = \{S_{\text{pod\_yaml}},\, S_{\text{kin\_agent}}\}</annotation></semantics></math>
+，出身标签含 <code>CONFIG_ASSUMED</code></td>
+<td>通道 1：四层本体声明规约记载其高程流形为机坪地面
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>
+且举升包络匹配；通道 2：独立端侧智能体进程在线心跳与走廊锁协议正常</td>
+<td>终止于静态构型规约文件与多进程轻量运动学积分环回（<code>SCENE_AND_KINEMATIC_T3</code>，<code>2026-11-20</code>
+归档）</td>
+<td><strong>审计终点止步于拓扑与协议编排级</strong>：尚未接入实车液压传送带机电驱动与刚体碰撞力学，不得外推为机坪实车靠机安全认证</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>第二部分边界小结</strong>：源时刻动态外参对齐、置信度时域衰减、纯摩擦接触约束与异源根血缘去重共同构成了世界表征的可信底座。在此基础上，第三部分与第四部分将进一步展开具身本体的物理能力边界与智能体受限决策机制。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part2-world-twin/06-rollout-replay-transfer.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">2.6 推演、回放与虚实迁移</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part3-embodiment/01-embodiment-representation.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">3.1 本体表征：怎样描述一个具身行动主体</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s2-7-1" id="toc-s2-7-1">2.7.1
+为什么多个界面显示一致，仍可能只有一个证据来源</a></li>
+<li><a href="#s2-7-2" id="toc-s2-7-2">2.7.2 状态溯源与证据表达</a></li>
+<li><a href="#s2-7-3" id="toc-s2-7-3">2.7.3
+从一条状态声明追回原始依据</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析在线运行期物理现场与数字孪生逐渐偏离的四大机理，建立实体双射绑定、上行观测与下行控制严格分离的不对称映射公理，以及实时态势、历史回放与静态预览三态强隔离机制。" />
+  <title>2.5
+虚实映射与在线运行 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html" aria-current="page">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 2 部分 · 世界感知与数字孪生</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part2-world-twin/01-world-representation.html">2.1 世界表征：系统需要知道什么</a></li>
+        <li><a href="../part2-world-twin/02-multisource-alignment.html">2.2 多源感知与时空对齐</a></li>
+        <li><a href="../part2-world-twin/03-usable-world-state.html">2.3 从观测到可用的世界状态</a></li>
+        <li><a href="../part2-world-twin/04-digital-twin-modeling.html">2.4 数字孪生建模：形、物理与行为</a></li>
+        <li><a href="../part2-world-twin/05-sim2real-online-mapping.html" aria-current="page">2.5 虚实映射与在线运行</a></li>
+        <li><a href="../part2-world-twin/06-rollout-replay-transfer.html">2.6 推演、回放与虚实迁移</a></li>
+        <li><a href="../part2-world-twin/07-state-credibility.html">2.7 世界状态的可信度与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+    <li><a href="../part2-world-twin/05-sim2real-online-mapping.html" aria-current="page">2.5 虚实映射与在线运行</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 2 部分 · 世界感知与数字孪生</div>
+        <h1 class="title">2.5 虚实映射与在线运行</h1>
+        <p class="subtitle">物理实体与数字对应体的双射绑定、上行观测与下行控制不对称公理及实时回放预览三态隔离</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s2-5-1">2.5.1 现场与数字对应体为什么会逐渐失去一致</h2>
+<p>即便在会话启动时已将数字孪生空间与物理现场对齐到毫米级，随着多机并发连续作业的推进，物理世界真实演化态
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑿</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{X}_{\text{phys}}(t)</annotation></semantics></math>
+与数字对应体投影态
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi mathvariant="bold-italic">𝑿</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">twin</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{\mathbf{X}}_{\text{twin}}(t)</annotation></semantics></math>
+之间仍会积累时变偏差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑬</mi><mtext mathvariant="normal">sync</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="bold-italic">𝑿</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mover><mi mathvariant="bold-italic">𝑿</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">twin</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{E}_{\text{sync}}(t) = \mathbf{X}_{\text{phys}}(t) - \hat{\mathbf{X}}_{\text{twin}}(t)</annotation></semantics></math>
+。若操作员或监控脚本把屏幕上的三维画面直接等同于物理现实，容易掩盖未观测扰动与通信延迟。</p>
+<p>在线虚实失步主要源于四类机制：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>虚实偏离产生机理</th>
+<th>数学演化特征</th>
+<th>现场诱发实例</th>
+<th>若界面隐瞒偏差将导致的后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 视锥外未观测扰动漂移</strong></td>
+<td>在未刷新区间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_s, t]</annotation></semantics></math>
+内，外部扰动使
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝑬</mi><mtext mathvariant="normal">sync</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">∥</mo></mrow><annotation encoding="application/x-tex">\|\mathbf{E}_{\text{sync}}(t)\|</annotation></semantics></math>
+随时间增长</td>
+<td>人工临时挪动了料箱，或工装在传送带微震下偏转了
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>6</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">6^\circ</annotation></semantics></math>
+，尚处机器人视野盲区</td>
+<td>屏幕上工装依然端正静止，诱使人工误判无需重新视觉对正</td>
+</tr>
+<tr>
+<td><strong>2. 表现层降频抽样与背压丢帧</strong></td>
+<td><code>200 Hz</code> 物理环降采样至 <code>15–30 Hz</code>
+推流，慢浏览器触发主动丢帧</td>
+<td>远程终端无线拥塞或浏览器标签页切入后台休眠数秒</td>
+<td>画面跳过中间碰撞瞬态，或停留在断流前的「假在线」静止帧</td>
+</tr>
+<tr>
+<td><strong>3. 同构多实例身份错绑</strong></td>
+<td>置换映射
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">\pi(i) \neq i</annotation></semantics></math>
+导致遥测流错位</td>
+<td>四台外观相同的双足本体或跨轮次残留报文混入同一渲染场景</td>
+<td>二号机的关节角驱动了三号机虚拟模型，在屏幕上产生穿墙假象</td>
+</tr>
+<tr>
+<td><strong>4. 实时、回放与预览模态混淆</strong></td>
+<td>历史记录流
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒳</mi><mtext mathvariant="normal">bag</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{X}_{\text{bag}}(\tau)</annotation></semantics></math>
+与在线流
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒳</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{X}_{\text{live}}(t)</annotation></semantics></math>
+共享同一套三维视口组件</td>
+<td>工程师正在复盘前一日的失败回放，旁侧人员误以为当前车间机器人异常而误拍急停或下发指令</td>
+<td><strong>跨会话误操作</strong>：对着历史录像向正在正常作业的在线机器下达冲突干预</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+2.5（展示旁路只读与真实断流暴露公理）</strong>：可视化视口与数字孪生投影面相对于实时控制闭环属于<strong>零反作用只读旁路观察者</strong>（打开、卡顿或关闭浏览器窗口对
+<code>200 Hz</code>
+物理环无反作用）；当上行遥测断流或超时，视口必须在毫秒级灰化冻结并显示陈旧时长，禁止用客户端外推插值或伪造
+<code>LIVE</code> 绿灯掩盖失联。</p>
+  
+</aside>
+<h2 id="s2-5-2">2.5.2 实体绑定、状态来源与同步方向</h2>
+<p>为在并发运行中维持虚实对应关系的可信度，风行·天枢建立了<strong>会话三元组双射绑定</strong>、<strong>上下行不对称同步协议</strong>与
+<strong><code>LIVE / REPLAY / PREVIEW</code>
+三态隔离状态机</strong>：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="guide-ui-readonly-separation" data-fig-uid="guide-ui-readonly-separation-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/guide-ui-readonly-separation.svg" alt="Option W2 :18640 / Studio 只读三态隔离与控制单向边界" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">Option W2 :18640 / Studio 只读三态隔离与控制单向边界</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="guide-ui-readonly-separation-f0-drawer-ui_shell" class="diagram-drawer-panel" data-node-drawer="ui_shell" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">主态势与三维观察视口</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">前端表现 · Shell · 浏览器渲染帧率</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「主态势与三维观察视口」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承载多机协作态势、规划 DAG、技能库与 RsiLab 离线实验面板，无独立控制循环。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>17+ 面板 + C01 条件入口</dd></div>
+      <div><dt>边界约束</dt><dd>P01–P07 核心面板；C01 CollaborationBar 仅在 --enable-control 时激活</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-ui_iframe" class="diagram-drawer-panel" data-node-drawer="ui_iframe" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">同源 3D 视口 iframe</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">前端表现 · 3D 隔离 · DPR &lt;= 1.25 · 双解码</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「同源 3D 视口 iframe」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">隔离高保真场景渲染，精修 WebGL / Lichtblick Studio 外观资产绝不自动赋予物理碰撞或规划资格。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>同源沙箱 + 仅相机 postMessage</dd></div>
+      <div><dt>边界约束</dt><dd>AgX 色调 / PCF 1024；强制标记 preview_only，禁止暴露机器人控制接口</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-ui_voice" class="diagram-drawer-panel" data-node-drawer="ui_voice" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">多模态语音交互终端</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">前端表现 · 观众/运维 · SSE LiveHub 推流</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「多模态语音交互终端」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">分离观众讲解视图与运维页面，通过 SSE 推送只读实时状态快照。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只读快照投影</dd></div>
+      <div><dt>边界约束</dt><dd>P08 /client 零后台入口；P09–P17 运维页；Ctrl+C 不中断后台物理仿真</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-mode_live" class="diagram-drawer-panel" data-node-drawer="mode_live" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">LIVE 实时代理模式</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">三态隔离 · LIVE · 互斥 --system-url/domain</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「LIVE 实时代理模式」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">绑定真实系统端点的活动观测模式，严格禁止前端绕过系统层直连端侧进程。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>受控代理模式</dd></div>
+      <div><dt>边界约束</dt><dd>固定 auto_start=false 防止浏览器访问误起仿真；仅经 facri-system-core 下发指令</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-mode_replay" class="diagram-drawer-panel" data-node-drawer="mode_replay" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">REPLAY 只读归档模式</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">三态隔离 · REPLAY · 静态目录回放</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「REPLAY 只读归档模式」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">以 facri-collab-gateway --data 回放历史归档，所有下发与写入路由全部关闭。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只读归档代理</dd></div>
+      <div><dt>边界约束</dt><dd>批次封存期间返回 503 OBSERVER_FINALIZING；严格区分 LIVE / HISTORY / STALE</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-mode_demo" class="diagram-drawer-panel" data-node-drawer="mode_demo" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">?demo=1 设计预览</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">三态隔离 · DEMO · 静态前端样例</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「?demo=1 设计预览」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">仅用于界面排版与视觉设计预览，与真实运行证据和物理验收严格划清界限。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>防假阳性降级红线</dd></div>
+      <div><dt>边界约束</dt><dd>刷新即清零草稿；LIVE 断连时绝不静默回退至演示假数据</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-roi_guard" class="diagram-drawer-panel" data-node-drawer="roi_guard" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">RoiGatewayGuard</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">带宽门禁 · 安全校验 · 15 s 租约 TTL</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「RoiGatewayGuard」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止多机高分辨率图像流挤占调度与总线带宽，确保感知资源安全只读呈现。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>守门代理 + SHA-256 逐块验真</dd></div>
+      <div><dt>边界约束</dt><dd>全局最多 2 路视频流、640×480 分辨率；readDisplayResource 逐块核验长度与哈希</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-phys_boundary" class="diagram-drawer-panel" data-node-drawer="phys_boundary" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">底层控制隔离边界</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">权威物理 · Rust · 200 Hz 传感回路</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「底层控制隔离边界」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">从架构上确保前端不能创建第二套物理运行器，也不允许渲染结果伪造 L3/L4 通过。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单向观测不可逆红线</dd></div>
+      <div><dt>边界约束</dt><dd>PlanningCore 仅消费 SpatialPosePod 与传感器观测，严禁读取 r180 网格或显示真值</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/05-mechanisms-and-timescales.html#s1-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "guide-ui-readonly-separation", "title": "Option W2 :18640 / Studio 只读三态隔离与控制单向边界", "kicker": "GUIDE 02 · UI ISOLATION & THREE-STATE GUARD", "meta": "Three.js r186 Shell + r180 iframe · preview_only", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "BROWSER PRESENTATION", "title": "双端口只读观测层", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "THREE-STATE ISOLATION", "title": "三态严格隔离墙", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "BANDWIDTH & CONTROL GUARD", "title": "配额防线与物理控制边界", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "ui_shell", "title": "主态势与三维观察视口", "role_pill": "单向投影 · 预览隔离", "layer": "前端表现 · Shell", "freq": "浏览器渲染帧率", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "live", "replay"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": true}, {"id": "ui_iframe", "title": "同源 3D 视口 iframe", "role_pill": "r180 · preview_only", "layer": "前端表现 · 3D 隔离", "freq": "DPR <= 1.25 · 双解码", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "replay"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": true}, {"id": "ui_voice", "title": "多模态语音交互终端", "role_pill": "只读推流 · 意图确认", "layer": "前端表现 · 观众/运维", "freq": "SSE LiveHub 推流", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "live"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "mode_live", "title": "LIVE 实时代理模式", "role_pill": "auto_start=false", "layer": "三态隔离 · LIVE", "freq": "互斥 --system-url/domain", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "guard", "live"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": true}, {"id": "mode_replay", "title": "REPLAY 只读归档模式", "role_pill": "写入门禁全锁死", "layer": "三态隔离 · REPLAY", "freq": "静态目录回放", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "replay"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": true}, {"id": "mode_demo", "title": "?demo=1 设计预览", "role_pill": "零真实证据隔离", "layer": "三态隔离 · DEMO", "freq": "静态前端样例", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "replay"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": true}, {"id": "roi_guard", "title": "RoiGatewayGuard", "role_pill": "<=2 流 · 640p · 15s", "layer": "带宽门禁 · 安全校验", "freq": "15 s 租约 TTL", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_03", "flows": ["all", "guard"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "phys_boundary", "title": "底层控制隔离边界", "role_pill": "禁读显示真值", "layer": "权威物理 · Rust", "freq": "200 Hz 传感回路", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "guard"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}], "edges": [{"source": "ui_shell", "target": "mode_live", "label": "C01 受控代理", "flow": "live", "tone": "forest", "dashed": false, "both": false}, {"source": "ui_shell", "target": "mode_replay", "label": "回放", "flow": "replay", "tone": "ink", "dashed": true, "both": false}, {"source": "ui_iframe", "target": "mode_demo", "label": "设计预览", "flow": "replay", "tone": "ochre", "dashed": true, "both": false}, {"source": "roi_guard", "target": "mode_live", "label": "2 流 640p", "flow": "guard", "tone": "slate", "dashed": true, "both": false}, {"source": "ui_voice", "target": "mode_live", "label": "SSE 只读", "flow": "live", "tone": "slate", "dashed": true, "both": false}, {"source": "mode_live", "target": "phys_boundary", "label": "禁读显示真值", "flow": "guard", "tone": "terracotta", "dashed": true, "both": false}]}</script>
+</figure>
+<h3
+id="一会话级加密指纹双射绑定session-scoped-bijective-binding">一、会话级加密指纹双射绑定（Session-Scoped
+Bijective Binding）</h3>
+<p>每次物理或仿真运行会话启动时，编排底座生成全局唯一案例会话标识
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mtext mathvariant="normal">case</mtext></msub><annotation encoding="application/x-tex">s_{\text{case}}</annotation></semantics></math>
+。物理端侧实例
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub><annotation encoding="application/x-tex">p_i</annotation></semantics></math>
+与数字孪生骨骼节点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>
+通过复合身份键建立双射
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>:</mo><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">live</mtext></msub><mo>↔</mo><msub><mi mathvariant="script">𝒟</mi><mtext mathvariant="normal">twin</mtext></msub></mrow><annotation encoding="application/x-tex">\beta: \mathcal{P}_{\text{live}} \leftrightarrow \mathcal{D}_{\text{twin}}</annotation></semantics></math>
+：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">BindKey</mtext><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">⟨</mo><msub><mi>s</mi><mtext mathvariant="normal">case</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mtext mathvariant="normal">EntityID</mtext><mi>i</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">SHA256</mtext><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">EmbodimentSpec</mtext><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\text{BindKey}(i) = \big\langle s_{\text{case}},\; \text{EntityID}_i,\; \text{SHA256}(\text{EmbodimentSpec}_i) \big\rangle</annotation></semantics></math></p>
+<p>只要输入遥测帧携带的会话标识不属于当前活跃
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mtext mathvariant="normal">case</mtext></msub><annotation encoding="application/x-tex">s_{\text{case}}</annotation></semantics></math>
+（例如后台残留旧进程尾包），或者其构型规约哈希（含 <code>31</code>
+轴关节顺序与连杆尺寸摘要）与孪生骨骼不一致，网关在反序列化入口即予丢弃并触发构型失配告警，防止跨实例错绑。</p>
+<h3
+id="二上行事实投影与下行契约门禁的不对称律">二、上行事实投影与下行契约门禁的不对称律</h3>
+<p>物理空间与数字界面在上下行两个方向上遵循不对称的数据与权限语义：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="normal">Physical Field </mtext><mspace width="0.333em"></mspace></mrow><msub><mi mathvariant="bold-italic">𝑿</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>→</mo><mtext mathvariant="normal">单向无锁抽样 · 零客户端外推</mtext><mtext mathvariant="normal">上行：被动事实投影</mtext></munderover><msub><mover><mi mathvariant="bold-italic">𝑿</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">twin</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">UI Intent </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>I</mi><mtext mathvariant="normal">op</mtext></msub><munderover><mo>→</mo><mtext mathvariant="normal">禁止直写坐标 · 必经五道安全门禁</mtext><mtext mathvariant="normal">下行：受控契约请求</mtext></munderover><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">agent</mtext></msub><mo>→</mo><msub><mi mathvariant="script">𝒦</mi><mtext mathvariant="normal">rt</mtext></msub></mrow><annotation encoding="application/x-tex">\text{Physical Field } \mathbf{X}_{\text{phys}}(t) \xrightarrow[\text{单向无锁抽样 · 零客户端外推}]{\text{上行：被动事实投影}} \hat{\mathbf{X}}_{\text{twin}}(t), \qquad \text{UI Intent } I_{\text{op}} \xrightarrow[\text{禁止直写坐标 · 必经五道安全门禁}]{\text{下行：受控契约请求}} \mathcal{P}_{\text{agent}} \to \mathcal{K}_{\text{rt}}</annotation></semantics></math></p>
+<ul>
+<li><strong>上行由物理端定义数字态</strong>：孪生视口内不运行第二套物理引擎或航位外推脚本；关节角、基座位置与工装开闭
+<code>100%</code>
+源自权威端侧与设施网关带源时间戳的上行样本。推流采用非阻塞环形广播：若某个远程浏览器处理缓慢，推流网关直接丢弃该慢客户端的中间展示帧，不向机内共享内存传递反向背压。</li>
+<li><strong>下行请求须穿过契约门禁</strong>：操作员在界面上不能直接覆写机器人的关节角或目标位姿寄存器。即便在授权的实时在线模式下提交任务，该请求也须从平面一进入平面二系统智能体，依次接受能力半格核验、走廊互斥锁排队、双时钟纪元检查与端侧
+<code>200 Hz</code> 碰撞包络守卫的审查。</li>
+</ul>
+<h3
+id="三实时回放与静态预览三态强隔离真值表">三、实时、回放与静态预览三态强隔离真值表</h3>
+<p>为避免「看回放发真令」与「拿预览充在线」，视口顶层状态机在协议与界面两级执行三态互斥：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>运行模态水印</th>
+<th>唯一合法数据驱动源</th>
+<th>下行任务与管理接口状态</th>
+<th>超时或无数据时的界面表现</th>
+<th>典型使用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>LIVE</code>（实时在线态）</strong></td>
+<td>当前活跃
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mtext mathvariant="normal">case</mtext></msub><annotation encoding="application/x-tex">s_{\text{case}}</annotation></semantics></math>
+实时零拷贝桥接流与设施心跳（心跳年龄 <code>≤ TTL</code>）</td>
+<td>仅在鉴权通过且处于活跃会话时开放任务投递与人工受控停机入口</td>
+<td>任一单机断流超期立即翻转为灰化警示框并跳秒显示失联时长</td>
+<td>产线/机坪在线态势监督、按需抽检机载双路相机流</td>
+</tr>
+<tr>
+<td><strong><code>REPLAY</code>（历史回放态）</strong></td>
+<td>磁盘只读自描述时间轴录制包（锁定历史源时钟轴
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>）</td>
+<td><strong>下行套接字物理未挂载 /
+全按钮禁用</strong>（无网络外发通道）</td>
+<td>如实显示历史帧间隔与原始缺测空白段，支持毫秒级单步断面核查</td>
+<td>事后五断面排障、反后见之明认知视界审计</td>
+</tr>
+<tr>
+<td><strong><code>PREVIEW</code>（静态预览态）</strong></td>
+<td>静态场景布局清单与 <code>preview_only</code> 精修外观网格文件</td>
+<td><strong>无运行会话绑定 / 控制入口隐藏</strong></td>
+<td>固定显示「静态几何预览 · 非运行态」铭牌，不亮绿色在线灯</td>
+<td>新车间/机坪工位布局审查、传感器视场覆盖预评估</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>显示与门户治理边界</strong>：显示与门户启动脚本默认仅以只读归档或观察权限挂载，禁止在脚本或前端代码中硬编码伪造
+<code>LIVE</code>
+在线徽标或伪造任务成功状态。脱离真实后台活跃心跳的模拟绿灯在
+<code>T0/T4</code> 无头前端一致性核验中直接判为不合格。</p>
+  
+</aside>
+<h2 id="s2-5-3">2.5.3 如何观察偏差并恢复可信的对应关系</h2>
+<p>当车间无线闪断、机载感知短暂遮挡或某座工位网关重启导致虚实一致性跌出可信包络时，系统按<strong>「定量新息报警
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+冻结高危交互
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+权威端单向重锚定盘点」</strong>三步恢复对应关系：</p>
+<ol type="1">
+<li><strong>双指标在线失步检测（陈旧度指标 +
+跨源几何新息残差）</strong>：映射核实时计算每台实体的通信陈旧度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub><mo>=</mo><msubsup><mi>t</mi><mtext mathvariant="normal">now</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>−</mo><msubsup><mi>t</mi><mtext mathvariant="normal">last</mtext><mtext mathvariant="normal">mono</mtext></msubsup></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}} = t_{\text{now}}^{\text{mono}} - t_{\text{last}}^{\text{mono}}</annotation></semantics></math>
+以及机载定位位姿与工位外部近场观测之间的归一化新息残差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mtext mathvariant="normal">sync</mtext></msub><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">odom</mtext></msub><mo>−</mo><msub><mover><mi mathvariant="bold-italic">𝒑</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">ext</mtext></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\eta_{\text{sync}} = \|\hat{\mathbf{p}}_{\text{odom}} - \hat{\mathbf{p}}_{\text{ext}}\|_2</annotation></semantics></math>
+。只要
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub><mo>&gt;</mo><msub><mi>τ</mi><mtext mathvariant="normal">ui</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}} &gt; \tau_{\text{ui}}</annotation></semantics></math>
+或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mtext mathvariant="normal">sync</mtext></msub><mo>&gt;</mo><msub><mi>ϵ</mi><mtext mathvariant="normal">dock</mtext></msub></mrow><annotation encoding="application/x-tex">\eta_{\text{sync}} &gt; \epsilon_{\text{dock}}</annotation></semantics></math>
+，立即将该实体的映射可信度降级为 <code>DESYNC_SUSPECT</code> 。</li>
+<li><strong>受影响局部空间交互当即挂起</strong>：处于
+<code>DESYNC_SUSPECT</code>
+期间，禁止基于陈旧孪生画面向该实体下发精细窄门前探或工装松夹指令；机载
+<code>200 Hz</code>
+独立平衡环不受远程视口失步影响，在端侧自主维持物理静稳。</li>
+<li><strong>以物理端为唯一基准的单向重锚定与实物对账</strong>：待网络重连且机器人通过静稳窗口重新获取高置信度几何配准后，数字孪生骨架一次性向端侧权威状态
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>,</mo><msub><mover><mi mathvariant="bold-italic">𝒒</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">meas</mtext></msub><mo>,</mo><msub><mover><mi mathvariant="bold-italic">𝑻</mi><mo accent="true">̂</mo></mover><mrow><mi>W</mi><mo>←</mo><mi>B</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(e_{\text{active}}, \hat{\mathbf{q}}_{\text{meas}}, \hat{\mathbf{T}}_{W \leftarrow B})</annotation></semantics></math>
+对齐（数字态迁就物理端，不反向驱动物理机器人迁就旧数字坐标）；若断流跨越了取放件或工装动作窗口，则联合回读指垫夹持行程与工装独立传感器完成持物账本对账后，再解除局部挂起。</li>
+</ol>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>多机带宽分配建议</strong>：多机并发调试时，无需同时打开全部机器人的高码率原始相机流占用无线信道；常规做法是以低带宽结构化骨骼态势流监控全场，仅在核实局部精细抓取或异常驻留时，按需点选对应单机订阅不超过两路感兴趣区视觉流。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part2-world-twin/04-digital-twin-modeling.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">2.4 数字孪生建模：形、物理与行为</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part2-world-twin/06-rollout-replay-transfer.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">2.6 推演、回放与虚实迁移</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s2-5-1" id="toc-s2-5-1">2.5.1
+现场与数字对应体为什么会逐渐失去一致</a></li>
+<li><a href="#s2-5-2" id="toc-s2-5-2">2.5.2
+实体绑定、状态来源与同步方向</a>
+<ul>
+<li><a href="#一会话级加密指纹双射绑定session-scoped-bijective-binding"
+id="toc-一会话级加密指纹双射绑定session-scoped-bijective-binding">一、会话级加密指纹双射绑定（Session-Scoped
+Bijective Binding）</a></li>
+<li><a href="#二上行事实投影与下行契约门禁的不对称律"
+id="toc-二上行事实投影与下行契约门禁的不对称律">二、上行事实投影与下行契约门禁的不对称律</a></li>
+<li><a href="#三实时回放与静态预览三态强隔离真值表"
+id="toc-三实时回放与静态预览三态强隔离真值表">三、实时、回放与静态预览三态强隔离真值表</a></li>
+</ul></li>
+<li><a href="#s2-5-3" id="toc-s2-5-3">2.5.3
+如何观察偏差并恢复可信的对应关系</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析系统日志或记忆库中「可见的历史记录」为何不能无条件充当当前物理决策依据，建立融合有效世界状态、实时收敛能力、活跃任务责任与空间拓扑版本隔离记忆的四维决策上下文模型，并通过单变量受控扰动验证决策因果敏感性。" />
+  <title>4.3
+决策上下文：智能体依据什么作判断 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html" aria-current="page">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 4 部分 · 智能体与任务决策</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part4-agent-decision/01-agent-authority.html">4.1 智能体的职责与决策权</a></li>
+        <li><a href="../part4-agent-decision/02-intent-to-goal.html">4.2 从人的意图到可判定的任务目标</a></li>
+        <li><a href="../part4-agent-decision/03-decision-context.html" aria-current="page">4.3 决策上下文：智能体依据什么作判断</a></li>
+        <li><a href="../part4-agent-decision/04-task-modeling.html">4.4 任务建模：从目标到可执行计划</a></li>
+        <li><a href="../part4-agent-decision/05-planning-methods.html">4.5 规划方法与选择依据</a></li>
+        <li><a href="../part4-agent-decision/06-allocation-and-coordination.html">4.6 任务分配与多智能体协商边界</a></li>
+        <li><a href="../part4-agent-decision/07-feedback-and-revision.html">4.7 执行反馈与计划修订</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+    <li><a href="../part4-agent-decision/03-decision-context.html" aria-current="page">4.3 决策上下文：智能体依据什么作判断</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 4 部分 · 智能体与任务决策</div>
+        <h1 class="title">4.3 决策上下文：智能体依据什么作判断</h1>
+        <p class="subtitle">可见信息与有效行动依据的区分、空间拓扑版本隔离记忆以及单变量扰动下的决策敏感性分析</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s4-3-1">4.3.1 信息可见，是否意味着此刻可以据此行动</h2>
+<p>在纯文本检索增强生成（RAG）系统中，常见做法是将历史对话、知识库片段与近期日志按语义相似度一并拼接进长上下文窗口。但在物理具身决策中，「存储中可检索（Retrievable）」与「当前物理时刻可作为行动依据（Actionably
+Grounded）」并不是同一概念。</p>
+<p>如果不设时空与拓扑版本围栏而将历史可见信息直接注入规划上下文，容易诱发三类决策污染：</p>
+<ol type="1">
+<li><strong>对话历史中的陈旧瞬态陈述（Stale Conversational Fact
+Ghosting）</strong>：三分钟前操作员曾询问「<code>B2</code>
+加工站空着吗？」，当时系统答复「<code>B2</code>
+当前空闲」，这段问答保留在近期对话缓冲中；但四十秒前二号机已将一件新工装送入
+<code>B2</code>
+闭门加工。若规划上下文允许近期对话文本与实时设施状态混用，模型可能采信三分钟前的历史答复，向正在运转的
+<code>B2</code> 发出冲突投料提议。</li>
+<li><strong>跨场地或产线改建后的旧地图坐标串扰（Cross-Map Coordinate
+Contamination）</strong>：同一套智能体软件栈既服务于航空制造四区十六工位车间，也服务于
+C919 双高程机坪与客舱；即便是同一间制造车间，在工装前移校准（如
+<code>A</code> 区前移 <code>5 cm</code> 、<code>C</code> 区前移
+<code>10 cm</code> 或充电桩 <code>CH1..CH4</code>
+齐平改造）前后，地图几何基准也经历了版本更新。若向量记忆库把旧版地图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>h</mi><mtext mathvariant="normal">map</mtext><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">h_{\text{map}}^{(v1)}</annotation></semantics></math>
+下记录的欧氏停靠坐标召回注入新版地图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>h</mi><mtext mathvariant="normal">map</mtext><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">h_{\text{map}}^{(v2)}</annotation></semantics></math>
+的规划中，历史坐标记录便会转化为固定几何偏差。</li>
+<li><strong>在途物理责任遗漏（In-Flight Obligation
+Amnesia）</strong>：当操作员在运行中途追加新指令时，若决策上下文只读取当前新意图与静态工位表，却遗漏了某台机器人此刻双手正抱持未安放工装（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h(r, t) = 1</annotation></semantics></math>）且持有某段走廊锁的在途状态，新生成的计划便可能指令该机器人在持物状态下再去抓取第二件工装。</li>
+</ol>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>上下文装配公理
+4.3（实时权威覆盖与空间版本围栏公理）</strong>：第一，凡涉及实体位姿、工装开闭与在线能力的瞬态事实，仅以通过有效期检验的在线世界五元组为准，历史对话中的旧状态陈述不具事实效力；第二，凡携带三维欧氏坐标或局部几何偏置的经验记忆，须与当前活跃场景及地图哈希
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mtext mathvariant="normal">map</mtext></msub><annotation encoding="application/x-tex">h_{\text{map}}</annotation></semantics></math>
+<code>100%</code> 精确匹配方可召回，禁止跨地图版本软相似检索。</p>
+  
+</aside>
+<h2 id="s4-3-2">4.3.2 组织世界状态、能力、任务进度与记忆</h2>
+<p>在每次触发任务编译或重规划的时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>d</mi></msub><annotation encoding="application/x-tex">t_d</annotation></semantics></math>
+，确定性上下文装配器按强类型契约合成<strong>四维决策上下文问题实例
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℐ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{I}(t_d)</annotation></semantics></math></strong>。四路信息源经版本与时效围栏过滤汇入规划中间表示（Planner
+IR）的结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-context-version-isolation" data-fig-uid="flow-context-version-isolation-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 4.3-1：大模型先验必须经实时本体能力、在线工装状态、空间版本围栏与验证过的历史经验四维锚定后方可参与规划；任何地图版本不匹配的旧坐标记忆一律硬隔离。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-context-version-isolation-v0-drawer-ctx_cap" class="diagram-drawer-panel" data-node-drawer="ctx_cap" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">实时本体单调能力快照</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Context Dim 1 · 实时心跳</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「实时本体单调能力快照」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供本体维度事实真值。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>反映当前每台代理真实可用自由度与电量</dd></div>
+      <div><dt>边界约束</dt><dd>覆盖静态默认机型表，防止向故障轴派单</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/03-decision-context.html#s4-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-context-version-isolation-v0-drawer-ctx_world" class="diagram-drawer-panel" data-node-drawer="ctx_world" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">在线世界五元组与工装态</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Context Dim 2 · 强一致快照</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「在线世界五元组与工装态」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供环境与设备维度事实真值。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>同步各工位工件在位状态与走廊锁占用表</dd></div>
+      <div><dt>边界约束</dt><dd>过期超阈值条目自动标注为待重观测</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/03-decision-context.html#s4-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-context-version-isolation-v0-drawer-mem_store" class="diagram-drawer-panel" data-node-drawer="mem_store" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">分区化先验知识与经验库</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Memory Bank · 版本化存储</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「分区化先验知识与经验库」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">持久化存储结构化领域知识。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>存储工艺规程、工位锚点与经核验的排障策略</dd></div>
+      <div><dt>边界约束</dt><dd>每条空间坐标强制绑定所属流形与地图哈希</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/03-decision-context.html#s4-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-context-version-isolation-v0-drawer-ver_fence" class="diagram-drawer-panel" data-node-drawer="ver_fence" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">空间版本与流形围栏过滤器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Isolation Fence · 硬匹配校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「空间版本与流形围栏过滤器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">彻底消灭环境改建后的「旧坐标幽灵撞墙」。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>拦截旧厂房布局或不同高程流形的失效坐标</dd></div>
+      <div><dt>边界约束</dt><dd>允许复用抽象工艺逻辑，严禁跨版本复用欧氏坐标</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/03-decision-context.html#s4-3-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-context-version-isolation-v0-drawer-prompt_ir" class="diagram-drawer-panel" data-node-drawer="prompt_ir" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">受物理锚定的规划问题实例</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Planner Input IR · 确定性上下文</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「受物理锚定的规划问题实例」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">喂给下游任务图编译器的纯净物理上下文。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>仅暴露经围栏核准的符号锚点与可用能力集</dd></div>
+      <div><dt>边界约束</dt><dd>规划器只能引用白名单锚点 ID，禁止自由编造浮点数坐标</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-context-version-isolation", "kicker": "L2 GROUNDED MEMORY · FOUR-DIMENSIONAL CONTEXT & MAP VERSION FENCE", "title": "四维实时规划上下文装配与空间地图版本围栏隔离图", "meta": "严禁跨场地或跨高程版本检索历史坐标锚点", "rankdir": "LR", "nodes": [{"id": "ctx_cap", "title": "实时本体单调能力快照", "role_pill": "C_eff(t) · 故障掩码", "layer": "Context Dim 1", "freq": "实时心跳", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "反映当前每台代理真实可用自由度与电量", "contracts": "覆盖静态默认机型表，防止向故障轴派单", "summary": "提供本体维度事实真值。", "target": "part4-agent-decision/03-decision-context.html#s4-3-1", "target_href": "../part4-agent-decision/03-decision-context.html#s4-3-1", "same_page": true}, {"id": "ctx_world", "title": "在线世界五元组与工装态", "role_pill": "持物归属 · 夹具开闭", "layer": "Context Dim 2", "freq": "强一致快照", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "同步各工位工件在位状态与走廊锁占用表", "contracts": "过期超阈值条目自动标注为待重观测", "summary": "提供环境与设备维度事实真值。", "target": "part4-agent-decision/03-decision-context.html#s4-3-1", "target_href": "../part4-agent-decision/03-decision-context.html#s4-3-1", "same_page": true}, {"id": "mem_store", "title": "分区化先验知识与经验库", "role_pill": "附带 (scene_id, map_hash)", "layer": "Memory Bank", "freq": "版本化存储", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "存储工艺规程、工位锚点与经核验的排障策略", "contracts": "每条空间坐标强制绑定所属流形与地图哈希", "summary": "持久化存储结构化领域知识。", "target": "part4-agent-decision/03-decision-context.html#s4-3-2", "target_href": "../part4-agent-decision/03-decision-context.html#s4-3-2", "same_page": true}, {"id": "ver_fence", "title": "空间版本与流形围栏过滤器", "role_pill": "map_hash == active_hash", "layer": "Isolation Fence", "freq": "硬匹配校验", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "拦截旧厂房布局或不同高程流形的失效坐标", "contracts": "允许复用抽象工艺逻辑，严禁跨版本复用欧氏坐标", "summary": "彻底消灭环境改建后的「旧坐标幽灵撞墙」。", "target": "part4-agent-decision/03-decision-context.html#s4-3-3", "target_href": "../part4-agent-decision/03-decision-context.html#s4-3-3", "same_page": true}, {"id": "prompt_ir", "title": "受物理锚定的规划问题实例", "role_pill": "类型完备 · 零幻觉坐标", "layer": "Planner Input IR", "freq": "确定性上下文", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "仅暴露经围栏核准的符号锚点与可用能力集", "contracts": "规划器只能引用白名单锚点 ID，禁止自由编造浮点数坐标", "summary": "喂给下游任务图编译器的纯净物理上下文。", "target": "part4-agent-decision/04-task-modeling.html#s4-4-1", "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-1", "same_page": false}], "edges": [{"source": "ctx_cap", "target": "prompt_ir", "label": "注入在线能力集", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "ctx_world", "target": "prompt_ir", "label": "注入工位与锁状态", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "mem_store", "target": "ver_fence", "label": "候选工艺与锚点记忆", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "ver_fence", "target": "prompt_ir", "label": "版本一致记忆放行", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<p>四维决策上下文的形式化结构定义为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℐ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">⟨</mo><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">fresh</mtext></msub><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">inflight</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">Γ</mi><mtext mathvariant="normal">fence</mtext></msub><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">bank</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>s</mi><mtext mathvariant="normal">scene</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>h</mi><mtext mathvariant="normal">map</mtext></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\mathcal{I}(t_d) = \Big\langle \Pi_{\text{fresh}}\!\big(\mathcal{W}(t_d)\big),\; \mathcal{C}_{\text{live}}(t_d),\; \mathcal{O}_{\text{inflight}}(t_d),\; \Gamma_{\text{fence}}\!\big(\mathcal{M}_{\text{bank}},\, s_{\text{scene}},\, h_{\text{map}}\big) \Big\rangle</annotation></semantics></math></p>
+<p>四个上下文维度的准入算子、剔除规则以及向规划器暴露的符号边界如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>上下文维度</th>
+<th>准入过滤算子</th>
+<th>剔除或降级的污染源</th>
+<th>暴露给下游规划器的形式化数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dim 1：时效裁剪世界五元组
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">fresh</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Pi_{\text{fresh}}(\mathcal{W})</annotation></semantics></math></strong></td>
+<td>核验
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>t</mi><mi>d</mi><mtext mathvariant="normal">mono</mtext></msubsup><mo>−</mo><msubsup><mi>t</mi><mi>i</mi><mtext mathvariant="normal">mono</mtext></msubsup><mo>≤</mo><msub><mi>τ</mi><mrow><mtext mathvariant="normal">ttl</mtext><mo>,</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">t_d^{\text{mono}} - t_i^{\text{mono}} \le \tau_{\text{ttl},i}</annotation></semantics></math>
+且置信度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_i(t_d)</annotation></semantics></math>
+三值映射</td>
+<td>超期未刷新的旧位姿、网关崩溃重启遗留未决工装状态（置为
+<code>UNKNOWN</code>）</td>
+<td>合法符号锚点集、各工位空闲/忙碌/未知三值态、走廊锁占用映射</td>
+</tr>
+<tr>
+<td><strong>Dim 2：机群单调收敛能力集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}(t_d)</annotation></semantics></math></strong></td>
+<td>执行交半格
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">struct</mtext></msub><mo>⊓</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">hw</mtext></msub><mo>⊓</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">policy</mtext></msub><mo>⊓</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">free</mtext></msub></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\text{struct}} \sqcap \mathcal{C}_{\text{hw}} \sqcap \mathcal{C}_{\text{policy}} \sqcap \mathcal{C}_{\text{free}}</annotation></semantics></math></td>
+<td>离线超时节点、局部夹爪过温被裁剪的双臂技能、静态规格表上限</td>
+<td>每台在线实例当前可用的原子能力集合、有效载荷
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><annotation encoding="application/x-tex">m_{\text{eff}}</annotation></semantics></math>
+与流形归属</td>
+</tr>
+<tr>
+<td><strong>Dim 3：在途进度与物理义务集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒪</mi><mtext mathvariant="normal">inflight</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}_{\text{inflight}}(t_d)</annotation></semantics></math></strong></td>
+<td>扫描全局任务账本中已完成节点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mtext mathvariant="normal">done</mtext></msub><annotation encoding="application/x-tex">V_{\text{done}}</annotation></semantics></math>
+与非零持物令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h(r)=1</annotation></semantics></math></td>
+<td>已独立核验达成的不可逆历史工序（防重复加工或重复投料）</td>
+<td>已锁定的前置既成事实 +
+每台机器人须优先核销的在途持物与已持区间锁</td>
+</tr>
+<tr>
+<td><strong>Dim 4：空间版本围栏知识库
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Γ</mi><mtext mathvariant="normal">fence</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">ℳ</mi><mtext mathvariant="normal">bank</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Gamma_{\text{fence}}(\mathcal{M}_{\text{bank}})</annotation></semantics></math></strong></td>
+<td>等式匹配
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">scene</mtext><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><msub><mi>s</mi><mtext mathvariant="normal">scene</mtext></msub><mo>∧</mo><mtext mathvariant="normal">map_hash</mtext><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><msub><mi>h</mi><mtext mathvariant="normal">map</mtext></msub><mo>∧</mo><mtext mathvariant="normal">verified</mtext><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{scene}(e) \equiv s_{\text{scene}} \land \text{map\_hash}(e) \equiv h_{\text{map}} \land \text{verified}(e)</annotation></semantics></math></td>
+<td>其他场站（机坪与车间）记忆、改建前旧地图坐标偏置、未经回归核验的草稿</td>
+<td>当前地图版本权威工艺模板、经验证的异常恢复规则（如遮挡驻留复查策略）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="符号锚点白名单间接寻址">符号锚点白名单间接寻址</h3>
+<p>在组装完成的规划问题实例
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℐ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{I}(t_d)</annotation></semantics></math>
+中，系统实行<strong>符号锚点白名单间接寻址（Symbolic Anchor
+Indirection）</strong>：认知层与高层任务图仅通过受地图版本
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mtext mathvariant="normal">map</mtext></msub><annotation encoding="application/x-tex">h_{\text{map}}</annotation></semantics></math>
+保护的权威符号锚点标识（如 <code>Station_A2_Pick</code>
+、<code>Corridor_Buffer_N1</code>
+、<code>Charger_CH4</code>）引用空间位置；底层精确的六自由度欧氏坐标与进站前移补偿量仅在端侧运动规划层由权威场景注册表查表解引用，从接口语法上避免概率模型生成未经标定的三维浮点坐标。</p>
+<h2 id="s4-3-3">4.3.3 只改变一条信息，决策为何随之改变</h2>
+<p>受限决策系统对四维上下文中的每项物理输入均保持<strong>单变量可预测敏感性（Predictable
+Single-Variable
+Sensitivity）</strong>。在同一任务意图下固定其余三维上下文不变，逐项单变量翻转一条物理输入，规划器输出的变化如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>受控对照实验编号</th>
+<th>唯一翻转的单变量物理事实</th>
+<th>其余锁定的三维基准上下文</th>
+<th>规划器输出的确定性拓扑或指派变化</th>
+<th>对应的系统级物理约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EXP-0（基准正例）</strong></td>
+<td>无扰动：<code>R1</code> 空手距目标
+<code>1.0 m</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mn>18</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\text{eff}}=18\text{ kg}</annotation></semantics></math>），<code>R_Wheel</code>
+距目标
+<code>11.0 m</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mn>35</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\text{eff}}=35\text{ kg}</annotation></semantics></math>），工位空闲，地图
+<code>h_v4</code></td>
+<td>请求将机坪地面 <code>10.0 kg</code> 航材箱转运至交接台</td>
+<td>五维评分 <code>R1 (206.0) &gt; R_Wheel (203.0)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+<strong>编译指派 <code>R1</code> 执行就近取放</strong></td>
+<td>硬门全通条件下缩短空间空驶距离与能耗</td>
+</tr>
+<tr>
+<td><strong>EXP-1（Dim 2 能力微扰）</strong></td>
+<td>仅向 <code>R1</code>
+实时硬件状态注入「右夹爪热保护降额」（或货物质量改为
+<code>22.0 kg</code>）</td>
+<td>人类话语、两机坐标、工位空闲与地图 <code>h_v4</code> 不变</td>
+<td><code>R1</code> 在硬门 1/3 被布尔否决
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+<strong>自动切换为 <code>R_Wheel</code> 承接</strong></td>
+<td>单调能力交半格硬约束优先于距离软代价</td>
+</tr>
+<tr>
+<td><strong>EXP-2（Dim 3 义务微扰）</strong></td>
+<td>仅将 <code>R1</code> 的在途义务改为「双手正持前序未安放工装
+<code>#01</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h(R_1)=1</annotation></semantics></math>）」</td>
+<td><code>R1</code> 硬件全健康、货物仍为 <code>10.0 kg</code> 、距离仍为
+<code>1.0 m</code></td>
+<td><code>R1</code> 空闲抓取槽位为零，<strong>禁止抢占覆盖
+<code>#01</code></strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+新任务改派空闲友机，或排在 <code>#01</code> 异源核验释放节点之后</td>
+<td>线性逻辑持物守恒律（防半空掉件与双件干涉）</td>
+</tr>
+<tr>
+<td><strong>EXP-3（Dim 1 新鲜度微扰）</strong></td>
+<td>仅将目标交接台状态的最后刷新时刻设为超期（置信度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.18</mn><mo>&lt;</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">c(t_d) = 0.18 &lt; 0.25</annotation></semantics></math>
+跌入 <code>Unknown</code>）</td>
+<td>机器能力、空手状态与地图版本不变</td>
+<td>不直接生成盲目下放节点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+<strong>在任务图中前置插入「进站缓冲区驻留状态复核」门控节点</strong></td>
+<td>三值认识论未知态不可静默坍缩公理</td>
+</tr>
+<tr>
+<td><strong>EXP-4（Dim 4 地图版本微扰）</strong></td>
+<td>产线工位前移微调后地图摘要更新为 <code>h_v5</code>
+，记忆库中存有旧版 <code>h_v4</code> 的局部坐标修正记录</td>
+<td>机器人与工艺请求一致</td>
+<td>版本围栏
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Γ</mi><mtext mathvariant="normal">fence</mtext></msub><annotation encoding="application/x-tex">\Gamma_{\text{fence}}</annotation></semantics></math>
+<strong>拦截 <code>h_v4</code> 旧几何偏置记录</strong>，按
+<code>h_v5</code>
+新标定锚点生成轨迹，同时保留与坐标无关的驻留恢复策略</td>
+<td>空间地图版本围栏防止跨代几何记忆错位</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>记忆存储边界</strong>：不得用无结构长文本摘要（LLM
+Text
+Summary）充当机器人的在线物理状态账本。语言模型在多轮对话文本压缩摘要时，容易把「三号工装尚未放稳、四号工装已完成」缩写为「三四号工装均已处理完毕」。在本系统中，持物归属、走廊锁与工序达成态始终存储在强类型状态表中，语言文本仅用于交互解释，不作为事实存储介质。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part4-agent-decision/02-intent-to-goal.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">4.2 从人的意图到可判定的任务目标</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part4-agent-decision/04-task-modeling.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">4.4 任务建模：从目标到可执行计划</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s4-3-1" id="toc-s4-3-1">4.3.1
+信息可见，是否意味着此刻可以据此行动</a></li>
+<li><a href="#s4-3-2" id="toc-s4-3-2">4.3.2
+组织世界状态、能力、任务进度与记忆</a>
+<ul>
+<li><a href="#符号锚点白名单间接寻址"
+id="toc-符号锚点白名单间接寻址">符号锚点白名单间接寻址</a></li>
+</ul></li>
+<li><a href="#s4-3-3" id="toc-s4-3-3">4.3.3
+只改变一条信息，决策为何随之改变</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

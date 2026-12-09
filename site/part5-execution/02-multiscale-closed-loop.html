@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="从欠驱动双足倒立摆动力学阐明慢速认知期间底层必须持续高频响应的物理根源，严格区分控制周期、端到端延迟、周期抖动与样本新鲜度四项时序指标，并推导双手携物全身重心耦合控制与
+0.31 s 步态响应滞后前馈理论。" />
+  <title>5.2
+多时间尺度与本体闭环控制 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html" aria-current="page">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 5 部分 · 实时执行与系统协同</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part5-execution/01-execution-contracts.html">5.1 从任务计划到执行契约</a></li>
+        <li><a href="../part5-execution/02-multiscale-closed-loop.html" aria-current="page">5.2 多时间尺度与本体闭环控制</a></li>
+        <li><a href="../part5-execution/03-runtime-communication.html">5.3 运行通信与数据时效</a></li>
+        <li><a href="../part5-execution/04-authority-and-handoff.html">5.4 控制权、模式切换与动作衔接</a></li>
+        <li><a href="../part5-execution/05-cross-entity-coordination.html">5.5 跨本体、设施与人的协同</a></li>
+        <li><a href="../part5-execution/06-fault-isolation-recovery.html">5.6 异常隔离、干预与恢复</a></li>
+        <li><a href="../part5-execution/07-observability-timing-diag.html">5.7 运行观测与时序诊断</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+    <li><a href="../part5-execution/02-multiscale-closed-loop.html" aria-current="page">5.2 多时间尺度与本体闭环控制</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 5 部分 · 实时执行与系统协同</div>
+        <h1 class="title">5.2 多时间尺度与本体闭环控制</h1>
+        <p class="subtitle">欠驱动本体的连续稳定性需求、控制周期与端到端延迟抖动解耦、步态滞后前馈与携物配平控制</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s5-2-1">5.2.1 上层仍在决策，现场为什么必须持续响应</h2>
+<p>固定底座工业机械臂通过地脚螺栓固连在混凝土地基上，即便上层规划计算机停顿两秒不发新指令，只要关节伺服抱闸或底层位置环锁住，机械臂便可保持静止。双足双臂人形机器人则属于<strong>浮动基座欠驱动非线性动力学系统（Floating-Base
+Underactuated Dynamical System）</strong>：其骨盆基座
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SE</mtext><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{SE}(3)</annotation></semantics></math>
+与车间地面之间没有刚性机械固连，<code>6</code>
+个基座空间自由度全部依赖双脚足底与地面之间的<strong>单向非负法向接触力（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>n</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f_n \ge 0</annotation></semantics></math>
+，地面只能推不能拉）</strong>与<strong>有限库仑摩擦锥（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒇</mi><mi>t</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><mi>μ</mi><msub><mi>f</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{f}_t\|_2 \le \mu f_n</annotation></semantics></math>）</strong>抵抗重力倾覆。</p>
+<p>以三维线性倒立摆（3D-LIPM）特征尺度估算：对于合成质心高度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mtext mathvariant="normal">com</mtext></msub><mo>≈</mo><mn>0.85</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">h_{\text{com}} \approx 0.85\text{ m}</annotation></semantics></math>
+的全尺寸双足人形本体，无控重力倾覆发散模态的特征双曲角频率为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mn>0</mn></msub><mo>=</mo><msqrt><mfrac><mi>g</mi><msub><mi>h</mi><mtext mathvariant="normal">com</mtext></msub></mfrac></msqrt><mo>≈</mo><msqrt><mfrac><mn>9.81</mn><mn>0.85</mn></mfrac></msqrt><mo>≈</mo><mn>3.40</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>τ</mi><mtext mathvariant="normal">div</mtext></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>ω</mi><mn>0</mn></msub></mfrac><mo>≈</mo><mn>294</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\omega_0 = \sqrt{\frac{g}{h_{\text{com}}}} \approx \sqrt{\frac{9.81}{0.85}} \approx 3.40\text{ rad/s}, \qquad \tau_{\text{div}} = \frac{1}{\omega_0} \approx 294\text{ ms}</annotation></semantics></math></p>
+<p>任何未经主动补偿的微小姿态扰动都会按
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mi>/</mi><mn>294</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(t / 294\text{ ms})</annotation></semantics></math>
+指数放大，不足三百毫秒的开环停顿就可能使质心越过足底支撑多边形边界：</p>
+<ul>
+<li><strong>慢速认知与高频重力发散的时间尺度差异</strong>：当系统级认知智能体耗费
+<code>400 ~ 1200 ms</code>
+解析语音意图或执行五维任务规划时，地面微小不平度与重力力矩已在机器人的踝髋关节上经历了数十至上百个动力学演化微步；</li>
+<li><strong>双手携物引发的变惯量与质心前移耦合</strong>：双臂在胸前托举数千克至十余千克的航空金属工装跨区行走时，上肢与工装构成的附加载荷不仅使整机合成质心向前上方偏移
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">com</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">upper</mtext></msub><mo>,</mo><msub><mi>m</mi><mtext mathvariant="normal">load</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta \mathbf{p}_{\text{com}}(\mathbf{q}_{\text{upper}}, m_{\text{load}})</annotation></semantics></math>
+，每次迈步加减速与转向偏航也会通过双臂向躯干反向传递科里奥利力与惯性倾覆力矩。若下肢步态控制器不接入当前双臂的实时抱持角与上一控制拍腿部刚发出的过渡动作相位，起步与刹停时便容易出现前倾或后仰振荡。</li>
+</ul>
+<p>下方三维双足携物支撑多边形与倒立摆动力学实验台支持旋转观察胸前负载引发的合成质心投影偏移、零力矩点（ZMP）安全裕度区与踝髋配平力矩矢量：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="3d" data-viz-id="bipedal-com-polygon" data-fig-uid="bipedal-com-polygon-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">三维交互实验台 3D-07：调节胸前携物负载质量与前伸力臂，对比开启/关闭全身反向配平时的合成质心铅垂投影与双足支撑多边形边界安全裕度。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "3d", "sceneId": "bipedal-com-polygon", "kicker": "3D LAB 07 · FLOATING-BASE COM & SUPPORT POLYGON MARGIN", "title": "欠驱动双足抱件合成质心移位、50 Hz 惯量快照配平与支撑多边形三维实验台"}</script>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>多时间尺度解耦公理
+5.2（慢认知零阻塞快动力学公理）</strong>：在欠驱动具身本体上，高频全身平衡与关节阻抗闭环（<code>200 Hz / 50 Hz</code>）须在操作系统进程空间、内存分配器与通信通道上同慢速认知与全局重规划完全异步解耦；上层推理排队、网络闪断或规划耗时只能改变机器人在安全平衡流形上的期望运动目标，不得阻塞底层每一个
+<code>5 ms</code> 控制拍的力矩闭合。</p>
+  
+</aside>
+<h2 id="s5-2-2">5.2.2 控制周期、端到端延迟、抖动与数据新鲜度</h2>
+<p>在实时控制设计中，常见误区是将「定时器循环频率设为多少赫兹」等同于「闭环实时性能达标」。决定多级级联闭环相位裕度与稳定边界的是四项正交时序指标：</p>
+<h3
+id="一四项正交实时时序物理量的控制论辨析">一、四项正交实时时序物理量的控制论辨析</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>时序物理量</th>
+<th>数学定义</th>
+<th>在频域与离散控制中的物理意义</th>
+<th>指标恶化时的典型控制现象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 标称控制周期
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>c</mi></msub><annotation encoding="application/x-tex">T_c</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>f</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">T_c = 1 / f_c</annotation></semantics></math>（相邻控制输出的设计间隔）</td>
+<td>决定离散闭环的奈奎斯特采样带宽上界
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mtext mathvariant="normal">Nyq</mtext></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msub><mi>T</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_{\text{Nyq}} = 1/(2T_c)</annotation></semantics></math>
+与零阶保持器固有半拍滞后
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ω</mi><msub><mi>T</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\frac{1}{2}\omega T_c</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>c</mi></msub><annotation encoding="application/x-tex">T_c</annotation></semantics></math>
+过大时控制器无法及时抑制刚性接触冲击与倒立摆快发散模态</td>
+</tr>
+<tr>
+<td><strong>2. 端到端环路延迟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><msub><mi>t</mi><mtext mathvariant="normal">actuate</mtext></msub><mo>−</mo><msub><mi>t</mi><mtext mathvariant="normal">sense</mtext></msub></mrow><annotation encoding="application/x-tex">L = t_{\text{actuate}} - t_{\text{sense}}</annotation></semantics></math>（采样到施力总历时）</td>
+<td>在角频率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
+处削减相位裕度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>ω</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">\Delta \phi(\omega) = -\omega L</annotation></semantics></math>
+，且不改变幅频增益</td>
+<td>即便刷新率为 <code>200 Hz</code> ，若队列积压使
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+升至 <code>80 ms</code> ，在 <code>10 rad/s</code> 处即损失
+<code>46°</code> 相位裕度并诱发自激振荡</td>
+</tr>
+<tr>
+<td><strong>3. 周期触发抖动
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mi>k</mi></msub><annotation encoding="application/x-tex">J_k</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo>−</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>T</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">J_k = \lvert (t_k - t_{k-1}) - T_c \rvert</annotation></semantics></math></td>
+<td>破坏等间隔离散差分假设，使速度差分估计
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mover><mi>q</mi><mo accent="true">̇</mo></mover><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>=</mo><mi mathvariant="normal">Δ</mi><msub><mi>q</mi><mi>k</mi></msub><mi>/</mi><msub><mi>T</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\hat{\dot{q}}_k = \Delta q_k / T_c</annotation></semantics></math>
+混入高频乘法噪声</td>
+<td>垃圾回收停顿、互斥锁争用或同步写盘引发尖峰抖动，使阻尼项产生高频力矩抖振</td>
+</tr>
+<tr>
+<td><strong>4. 跨层样本新鲜度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}}</annotation></semantics></math></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mi>t</mi><mtext mathvariant="normal">now</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>−</mo><msubsup><mi>t</mi><mtext mathvariant="normal">src</mtext><mtext mathvariant="normal">mono</mtext></msubsup></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}}(t) = t_{\text{now}}^{\text{mono}} - t_{\text{src}}^{\text{mono}}</annotation></semantics></math></td>
+<td>度量快环当前读取的慢环参考目标距其源观测生成的老化时长</td>
+<td>上游导航进程停滞但旧值仍留在内存中；若不校核
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub><mo>≤</mo><msub><mi>τ</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}} \le \tau_{\max}</annotation></semantics></math>
+，机器人会沿过期速度矢量继续前移</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>为在单一机载计算节点上同时约束这四项指标，端侧采用<strong>四加一受监护原生多进程拓扑</strong>（独立
+<code>200 Hz</code> 全身阻抗与安全网关进程、<code>50 Hz</code>
+全身平衡策略进程、<code>20 Hz</code>
+局部滚动导航进程、按需深腔操作规划进程及独立进程监护器），各层通过无锁最新值共享内存连接：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-robot-4plus1-topology" data-fig-uid="sub-robot-4plus1-topology-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-robot-4plus1-topology.svg" alt="facri-supervisor POSIX 进程组监护与端侧多进程隔离墙" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">facri-supervisor POSIX 进程组监护与端侧多进程隔离墙</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-robot-4plus1-topology-f0-drawer-sup_probe" class="diagram-drawer-panel" data-node-drawer="sup_probe" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">TopologyProbe</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">+1 Supervisor · 探测 · 启动期一次性扫描</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「TopologyProbe」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">自动摸清边缘工控机真实物理核拓扑，避免硬编码核号导致性能劣化。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>硬件拓扑感知策略</dd></div>
+      <div><dt>边界约束</dt><dd>扫描 /sys/devices/system/cpu 与 /proc/interrupts，识别大核簇、SMT 兄弟核与高 IRQ 核</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-4plus1-topology-f0-drawer-sup_alloc" class="diagram-drawer-panel" data-node-drawer="sup_alloc" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ProportionalAllocator</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Supervisor · 进程组 · 按构型比例分配</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ProportionalAllocator」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">将稀缺无 SMT 大核优先留给 P0 硬实时控制，并按构型动态均衡四进程算力。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>比例算力治理解析器</dd></div>
+      <div><dt>边界约束</dt><dd>依据 configs/runtime/process_resource_weights.yaml 分配 CPU/MEM，纯底盘自动回拨 P0 冗余核</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-4plus1-topology-f0-drawer-sup_rt" class="diagram-drawer-panel" data-node-drawer="sup_rt" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">SupervisorRuntime</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">+1 Supervisor · 监护 · 25 ms 巡检周期</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「SupervisorRuntime」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保持非实时分支高可用的同时，严守 P0 实时核崩溃绝不盲目自启的安全底线。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>差异化故障重启策略</dd></div>
+      <div><dt>边界约束</dt><dd>P1–P3 退出按 80 ms 退避自动拉起；P0_CRITICAL 禁止静默重启，立即安全制动</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-4plus1-topology-f0-drawer-proc_p0" class="diagram-drawer-panel" data-node-drawer="proc_p0" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">P0 · robot_body_rt</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Worker P0 · 硬实时核 · 0.35 CPU / 0.20 MEM</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「P0 · robot_body_rt」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">锁死物理内存页并独占无超线程大核，保证 5 ms 伺服控制确定性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>isolated_no_smt · 禁静默重启</dd></div>
+      <div><dt>边界约束</dt><dd>承载 sensor_adapters、state_estimation、action_executor、body_gateway 与 50 Hz 保护</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="sub-robot-shm-channels">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-4plus1-topology-f0-drawer-proc_p1" class="diagram-drawer-panel" data-node-drawer="proc_p1" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">P1 · robot_spatial_perc</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Worker P1 · 空间感知 · 0.25 CPU / 0.35 MEM</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「P1 · robot_spatial_perc」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">吸收点云配准与图像检测的内存与算力尖峰，不干扰 P0 周期。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>计算密集型进程隔离</dd></div>
+      <div><dt>边界约束</dt><dd>运行 spatial_runtime (VoxelICP) 与 perception_runtime (AprilTag/ROI)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-4plus1-topology-f0-drawer-proc_p2" class="diagram-drawer-panel" data-node-drawer="proc_p2" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">P2 · robot_motion_plan</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Worker P2 · 规划求解 · 0.30 CPU / 0.30 MEM</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「P2 · robot_motion_plan」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">隔离 MPPI 采样与 49 候选逆解搜索的百毫秒级耗时波动。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>规划求解进程隔离</dd></div>
+      <div><dt>边界约束</dt><dd>运行 motion_coordinator (50 Hz)、navigation_runtime (20 Hz) 与 49-Cand IK</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-4plus1-topology-f0-drawer-proc_p3" class="diagram-drawer-panel" data-node-drawer="proc_p3" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">P3 · robot_task_agent</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Worker P3 · 任务与审计 · 0.10 CPU / 0.15 MEM</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「P3 · robot_task_agent」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把 Zenoh 通信与 JSONL 磁盘写入隔离在低优先级小核进程。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>网络与磁盘 IO 隔离</dd></div>
+      <div><dt>边界约束</dt><dd>运行 config_client、local_task_runtime 与 evidence_buffer (JSONL 持久化写入)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-robot-4plus1-topology-f0-drawer-mod_tmpl" class="diagram-drawer-panel" data-node-drawer="mod_tmpl" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">IModuleThread 模板方法</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Core Pattern · 统一契约 · noexcept step_once</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「IModuleThread 模板方法」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">约束全部 Rust 模块生命周期，在运行期禁用堆分配与异常抛出。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 模板方法模式 + 值语义 Domain</dd></div>
+      <div><dt>边界约束</dt><dd>规范 configure -&gt; on_start(epoch) -&gt; step_once(now_ns) noexcept -&gt; on_stop()</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-robot-4plus1-topology", "title": "facri-supervisor POSIX 进程组监护与端侧多进程隔离墙", "kicker": "L3 SUBSYSTEM 04A · RUST SUPERVISOR & PROCESS ISOLATION", "meta": "1 Supervisor + 4 Workers · IModuleThread 模板方法", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "PROCESS GROUP SUPERVISOR", "title": "拓扑探测、独立进程组监护与零孤儿确定性回收", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "ISOLATED EDGE PROCESSES", "title": "200 Hz 实时控制 / 10 Hz 空间感知 / 20 Hz 运动规划 / 端侧代理隔离运行", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "sup_probe", "title": "TopologyProbe", "role_pill": "CPU / SMT / IRQ 探测", "layer": "+1 Supervisor · 探测", "freq": "启动期一次性扫描", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sup_alloc", "title": "ProportionalAllocator", "role_pill": "0.35 / 0.25 / 0.30 / 0.10", "layer": "Supervisor · 进程组", "freq": "按构型比例分配", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sup_rt", "title": "SupervisorRuntime", "role_pill": "25ms 心跳 · 80ms 退避", "layer": "+1 Supervisor · 监护", "freq": "25 ms 巡检周期", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision", "workers"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "proc_p0", "title": "P0 · robot_body_rt", "role_pill": "200 Hz FIFO · mlockall", "layer": "Worker P0 · 硬实时核", "freq": "0.35 CPU / 0.20 MEM", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "supervision", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p1", "title": "P1 · robot_spatial_perc", "role_pill": "10 Hz · nice=-5 大核", "layer": "Worker P1 · 空间感知", "freq": "0.25 CPU / 0.35 MEM", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p2", "title": "P2 · robot_motion_plan", "role_pill": "50/20 Hz 规划协调", "layer": "Worker P2 · 规划求解", "freq": "0.30 CPU / 0.30 MEM", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p3", "title": "P3 · robot_task_agent", "role_pill": "10 Hz · Zenoh 边界", "layer": "Worker P3 · 任务与审计", "freq": "0.10 CPU / 0.15 MEM", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "mod_tmpl", "title": "IModuleThread 模板方法", "role_pill": "configure->start->step", "layer": "Core Pattern · 统一契约", "freq": "noexcept step_once", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}], "edges": [{"source": "sup_probe", "target": "sup_alloc", "label": "核拓扑", "flow": "supervision", "tone": "ink", "dashed": false, "both": false}, {"source": "sup_alloc", "target": "sup_rt", "label": "进程组", "flow": "supervision", "tone": "ink", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p0", "label": "禁静默重启", "flow": "supervision", "tone": "terracotta", "dashed": true, "both": false}, {"source": "sup_rt", "target": "proc_p1", "label": "80ms拉起", "flow": "workers", "tone": "slate", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p2", "label": "80ms拉起", "flow": "workers", "tone": "ochre", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p3", "label": "80ms拉起", "flow": "workers", "tone": "ink", "dashed": false, "both": false}, {"source": "proc_p0", "target": "mod_tmpl", "label": "", "flow": "workers", "tone": "forest", "dashed": true, "both": false}, {"source": "proc_p2", "target": "mod_tmpl", "label": "noexcept", "flow": "workers", "tone": "ochre", "dashed": true, "both": false}]}</script>
+</figure>
+<h3
+id="二融合上肢携物位形与前拍动作记忆的-50-hz-全身耦合平衡律">二、融合上肢携物位形与前拍动作记忆的
+<code>50 Hz</code> 全身耦合平衡律</h3>
+<p>在
+<code>50 Hz</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>c</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>20</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">T_{c,1} = 20\text{ ms}</annotation></semantics></math>）全身移动控制层，策略网络与斜率护盾不再将上肢视作未知外扰，而是将<strong>上肢腰臂实时关节位形
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mrow><mtext mathvariant="normal">upper</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>17</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{upper}, k} \in \mathbb{R}^{17}</annotation></semantics></math></strong>
+与<strong>上一控制拍实际发出的腿部目标动作
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒂</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>12</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf{a}_{k-1} \in \mathbb{R}^{12}</annotation></semantics></math></strong>
+显式纳入闭环状态观测流形：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒂</mi><mi>k</mi></msub><mo>=</mo><msub><mtext mathvariant="normal">Sat</mtext><mrow><mi mathvariant="normal">Δ</mi><msub><mi>a</mi><mi mathvariant="normal">max</mi></msub></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>π</mi><mtext mathvariant="normal">wb</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mrow><mtext mathvariant="normal">proj</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="bold-italic">𝝎</mi><mrow><mi>B</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="bold-italic">𝒗</mi><mrow><mtext mathvariant="normal">cmd</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="bold-italic">𝒒</mi><mrow><mtext mathvariant="normal">leg</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mover><mi mathvariant="bold-italic">𝒒</mi><mo accent="true">̇</mo></mover><mrow><mtext mathvariant="normal">leg</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="bold-italic">𝒒</mi><mrow><mtext mathvariant="normal">upper</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="bold-italic">𝒂</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="bold-italic">𝒂</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{a}_k = \text{Sat}_{\Delta a_{\max}}\!\left(\pi_{\text{wb}}\!\left(\mathbf{g}_{\text{proj}, k},\; \boldsymbol{\omega}_{B, k},\; \mathbf{v}_{\text{cmd}, k},\; \mathbf{q}_{\text{leg}, k},\; \dot{\mathbf{q}}_{\text{leg}, k},\; \mathbf{q}_{\text{upper}, k},\; \mathbf{a}_{k-1}\right),\; \mathbf{a}_{k-1}\right)</annotation></semantics></math></p>
+<p>这两项耦合状态承担明确的动力学配平作用：</p>
+<ol type="1">
+<li><strong>抵消携物质心前移力矩</strong>：显式观测
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒒</mi><mrow><mtext mathvariant="normal">upper</mtext><mo>,</mo><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{upper}, k}</annotation></semantics></math>
+使下肢平衡核实时感知「空手垂臂收拢」与「双手前抱工装」构型下的合成质心前移量，主动调节支撑腿踝俯仰与髋俯仰配平偏置，将合成零力矩点（ZMP）维持在双足支撑多边形核区内；</li>
+<li><strong>一阶动作记忆与斜率限幅平滑（Slew-Rate
+Shielding）</strong>：并入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒂</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\mathbf{a}_{k-1}</annotation></semantics></math>
+并施加单拍最大角位移增量投影算子
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">Sat</mtext><mrow><mi mathvariant="normal">Δ</mi><msub><mi>a</mi><mi mathvariant="normal">max</mi></msub></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>,</mo><msub><mi mathvariant="bold-italic">𝒂</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Sat}_{\Delta a_{\max}}(\cdot, \mathbf{a}_{k-1})</annotation></semantics></math>
+，抑制起步加速、刹停及进出站走停交接瞬间的关节目标阶跃，避免冲击力矩激发机身谐振或扰动掌心夹持工件。</li>
+</ol>
+<p><code>50 Hz</code> 全身步态推理与斜率限幅保护的数据流结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-loco-inference-flow" data-fig-uid="algo-loco-inference-flow-f1">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-loco-inference-flow.svg" alt="50 Hz 全身耦合步态推理、非对称斜率限幅与倾角抑制通路" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">50 Hz 全身耦合步态推理、非对称斜率限幅与倾角抑制通路</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-loco-inference-flow-f1-drawer-obs_enc" class="diagram-drawer-panel" data-node-drawer="obs_enc" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ObservationEncoder</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 Policy · 观测构造 · 50 Hz (20 ms)</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ObservationEncoder」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把原始 IMU 与编码器反馈规范化为严格定序的 47 维策略输入张量。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 零分配编码器</dd></div>
+      <div><dt>边界约束</dt><dd>拼接角速度、投影重力、速度命令、12 轴位置/速度与历史动作 (最大年龄 40 ms)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inference-flow-f1-drawer-policy_sim" class="diagram-drawer-panel" data-node-drawer="policy_sim" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">FacriMjlabPolicy</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 Policy · SIM 策略 · 50 Hz · SIM_ONLY</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「FacriMjlabPolicy」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">面向 FACRI 双足纯接触仿真训练的专用行走策略，严禁未验证迁移至真机。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>确定性策略接口</dd></div>
+      <div><dt>边界约束</dt><dd>输出 12 维动作增量，按 action_scale=0.25 叠加默认站姿偏置；无 REAL 资格</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inference-flow-f1-drawer-onnx_mlp" class="diagram-drawer-panel" data-node-drawer="onnx_mlp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">OnnxProtobufMlp</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 Policy · 推理引擎 · 固定算子零分配</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「OnnxProtobufMlp」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">彻底摆脱 Python 运行时抖动，稳定维持 50 Hz 策略更新节奏。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 嵌入式推理内核</dd></div>
+      <div><dt>边界约束</dt><dd>在 P0 实时进程内直接加载策略权重执行前向计算，不触发 GIL 或堆分配</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inference-flow-f1-drawer-asym_slew" class="diagram-drawer-panel" data-node-drawer="asym_slew" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">非对称双向斜率限幅</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 Policy · 防呆整形 · 每步速率裁剪</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「非对称双向斜率限幅」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">平滑策略输出突变，防止高增益位置环激发足底反弹滑移。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>分段非对称速率限制器</dd></div>
+      <div><dt>边界约束</dt><dd>区分起摆加速与触地减速斜率上限，消除双足起步/停稳瞬间的踝振</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inference-flow-f1-drawer-tilt_atten" class="diagram-drawer-panel" data-node-drawer="tilt_atten" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">倾角衰减器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 Policy · 跌倒抑制 · 实时倾角门控</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「倾角衰减器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止机器人在大倾角失衡态势下继续输出激进迈步导致硬翻覆。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>连续分段衰减函数</dd></div>
+      <div><dt>边界约束</dt><dd>机身倾角超过 0.14 rad 线性衰减速度与动作增益，0.24 rad 触发强抑制</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inference-flow-f1-drawer-lower_mux" class="diagram-drawer-panel" data-node-drawer="lower_mux" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">下肢指令多路放行</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 Mux · FACRI SAL · 200 Hz 转发校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「下肢指令多路放行」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">依 2026-11-13 裁定消除中间软件误截断，保留真实物理执行与跌倒证据。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>一致放行有限输入</dd></div>
+      <div><dt>边界约束</dt><dd>仅核验有限浮点、身份与单写者；取消 FACRI SIM 下肢位置/速度/力软否决</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inference-flow-f1-drawer-raw_pd" class="diagram-drawer-panel" data-node-drawer="raw_pd" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">200 Hz 下肢 PD 执行</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 HAL · 执行输出 · 200 Hz SalCommand</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「200 Hz 下肢 PD 执行」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">向 MuJoCo 仿真输出精确的 12 腿轴目标，确保能量耗散与地面接触真实。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>物理位置-阻尼控制</dd></div>
+      <div><dt>边界约束</dt><dd>retire/PASSIVE 时立即清零 PD 增益；绝不将策略被阻断后的倒地误判为策略恢复</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-loco-inertia-stability">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-loco-inference-flow", "title": "50 Hz 全身耦合步态推理、非对称斜率限幅与倾角抑制通路", "kicker": "L4 ALGO 01A · LOCOMOTION INFERENCE & PROTECTION", "meta": "上肢姿态与前拍动作反馈并入观测 · 非对称速度斜率限幅 · 200 Hz 阻抗输出", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "OBSERVATION & POLICY INFER (50 Hz)", "title": "观测编码与 Rust ONNX 步态前向推理", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "SLEW & TILT ATTENUATION", "title": "双向斜率防抖与倾角衰减防呆", "tone": "terracotta", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "LOWER-BODY MUX & 200 HZ PD", "title": "下肢放行多路复用与 PD 物理输出", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "obs_enc", "title": "ObservationEncoder", "role_pill": "47 维本体观测向量", "layer": "P0 Policy · 观测构造", "freq": "50 Hz (20 ms)", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "obs"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "policy_sim", "title": "FacriMjlabPolicy", "role_pill": "SIM 47->12 步态核", "layer": "P0 Policy · SIM 策略", "freq": "50 Hz · SIM_ONLY", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "infer", "obs"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "onnx_mlp", "title": "OnnxProtobufMlp", "role_pill": "Rust 无 Python 推理", "layer": "P0 Policy · 推理引擎", "freq": "固定算子零分配", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "guard", "infer"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "asym_slew", "title": "非对称双向斜率限幅", "role_pill": "抑制加减速踝关节振荡", "layer": "P0 Policy · 防呆整形", "freq": "每步速率裁剪", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "guard"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "tilt_atten", "title": "倾角衰减器", "role_pill": "0.14–0.24 rad 平滑衰减", "layer": "P0 Policy · 跌倒抑制", "freq": "实时倾角门控", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["act", "all", "guard"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "lower_mux", "title": "下肢指令多路放行", "role_pill": "取消软件超限否决", "layer": "P0 Mux · FACRI SAL", "freq": "200 Hz 转发校验", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["act", "all"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-2", "same_page": false}, {"id": "raw_pd", "title": "200 Hz 下肢 PD 执行", "role_pill": "12 腿轴纯驱动", "layer": "P0 HAL · 执行输出", "freq": "200 Hz SalCommand", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["act", "all"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": true}], "edges": [{"source": "obs_enc", "target": "policy_sim", "label": "47 维", "flow": "obs", "tone": "slate", "dashed": false, "both": false}, {"source": "policy_sim", "target": "onnx_mlp", "label": "50 Hz", "flow": "infer", "tone": "ink", "dashed": false, "both": false}, {"source": "onnx_mlp", "target": "asym_slew", "label": "12 动作", "flow": "guard", "tone": "terracotta", "dashed": false, "both": false}, {"source": "asym_slew", "target": "tilt_atten", "label": "抗踝振", "flow": "guard", "tone": "terracotta", "dashed": false, "both": false}, {"source": "tilt_atten", "target": "lower_mux", "label": "0.14-0.24", "flow": "act", "tone": "forest", "dashed": false, "both": false}, {"source": "lower_mux", "target": "raw_pd", "label": "200 Hz", "flow": "act", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
+<h3 id="三抵消-0.31-s-双足迈步响应滞后的滚动时域前馈转弯规划">三、抵消
+<code>0.31 s</code> 双足迈步响应滞后的滚动时域前馈转弯规划</h3>
+<p>不同于全向轮式底盘能够快速改变地面切向速度矢量，双足人形机器人改变行进速度与转向角速度需经历「当前支撑脚滚动泄力
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+摆动脚空中跨步调向
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+新支撑脚触地建立侧向反力」的步态周期。实测表明，双足底盘实际平面速度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mtext mathvariant="normal">actual</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>v</mi><mi>x</mi></msub><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mo>,</mo><msub><mi>ω</mi><mi>z</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{v}_{\text{actual}} = [v_x, v_y, \omega_z]^\top</annotation></semantics></math>
+跟随导航期望速度指令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mtext mathvariant="normal">cmd</mtext></msub><annotation encoding="application/x-tex">\mathbf{v}_{\text{cmd}}</annotation></semantics></math>
+存在特征时间常数
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mtext mathvariant="normal">gait</mtext></msub><mo>≈</mo><mn>0.31</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">\tau_{\text{gait}} \approx 0.31\text{ s}</annotation></semantics></math></strong>
+的一阶动力学滞后及转向离心侧滑耦合项：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi mathvariant="bold-italic">𝒗</mi><mo accent="true">̇</mo></mover><mtext mathvariant="normal">actual</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="bold-italic">𝑨</mi><mtext mathvariant="normal">lag</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mtext mathvariant="normal">cmd</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mtext mathvariant="normal">actual</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi mathvariant="bold-italic">𝑩</mi><mtext mathvariant="normal">slip</mtext></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ω</mi><mtext mathvariant="normal">actual</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="bold-italic">𝒗</mi><mtext mathvariant="normal">actual</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="bold-italic">𝑨</mi><mtext mathvariant="normal">lag</mtext></msub><mo>≈</mo><mtext mathvariant="normal">diag</mtext><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>τ</mi><mi>x</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>,</mo><msubsup><mi>τ</mi><mi>y</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>,</mo><msubsup><mi>τ</mi><mi>ω</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\dot{\mathbf{v}}_{\text{actual}}(t) = \mathbf{A}_{\text{lag}}\!\left(\mathbf{v}_{\text{cmd}}(t) - \mathbf{v}_{\text{actual}}(t)\right) + \mathbf{B}_{\text{slip}}\!\left(\omega_{\text{actual}}(t),\; \mathbf{v}_{\text{actual}}(t)\right), \qquad \mathbf{A}_{\text{lag}} \approx \text{diag}\!\left(\tau_x^{-1}, \tau_y^{-1}, \tau_\omega^{-1}\right)</annotation></semantics></math></p>
+<p>若 <code>20 Hz</code>
+局部滚动时域规划器（MPC）仍按零滞后理想运动学模型
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mtext mathvariant="normal">actual</mtext></msub><mo>≡</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mtext mathvariant="normal">cmd</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbf{v}_{\text{actual}} \equiv \mathbf{v}_{\text{cmd}}</annotation></semantics></math>
+外推未来 <code>2.0 s</code> 轨迹，在车间 <code>1.2 m</code>
+窄走廊直角转弯时，机器人实际转弯相位会滞后约 <code>0.31 s</code>
+，造成弯道外侧超调侵入护栏安全裕度。为此，系统将该七参数步态滞后与侧滑方程嵌入滚动时域前向状态预测器，并对展开后的冗余代数预测项实施符号合并优化，将每拍在线二次规划的约束方程项数由
+<code>165</code> 项压缩至 <strong><code>123</code> 项（单拍计算开销下降
+<code>25.5%</code>）</strong>，在 <code>50 ms</code>
+周期预算内给出入弯提前量。</p>
+<p>下方定量消融曲线对比了在 <code>95%</code>
+分位窄道连续转向工况下，「理想零滞后模型（无补偿）」与「嵌入
+<code>0.31 s</code> 步态动力学前馈补偿后」在 <code>2.0 s</code>
+预测时域内的位置外推误差与航向跟踪残差：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="chart" data-viz-id="chart-gait-lag-prediction" data-fig-uid="chart-gait-lag-prediction-v1">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">定量曲线 C-05：将双足下肢 0.31 s 等效一阶相位滞后显式纳入滚动采样前向积分后，2.0 s 视界航向预测误差由 6.33° 降至 3.29°，显著消除走廊蛇行超调。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "chart", "id": "chart-gait-lag-prediction", "kicker": "QUANTITATIVE CURVE 05 · 0.31 S GAIT PHASE LAG COMPENSATION", "title": "双足 0.31 s 步态响应滞后补偿前后 2.0 s 预测视界航向跟踪误差对比 (6.33° → 3.29°)", "xLabel": "走廊转弯跟踪时间", "xUnit": "s", "yLabel": "2.0 s 预测航向误差", "yUnit": "deg", "xValues": [0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2, 1.35, 1.5, 1.65, 1.8, 1.95, 2.1, 2.25, 2.4, 2.55, 2.7, 2.85, 3.0, 3.15, 3.3, 3.45, 3.6, 3.75, 3.9, 4.05, 4.2, 4.35, 4.5, 4.65, 4.8, 4.95, 5.1, 5.25, 5.4, 5.55, 5.7, 5.85, 6.0], "series": [{"label": "零滞后刚体底盘假设 (均值 6.33°)", "tone": "terracotta", "dashed": true, "values": [4.115, 4.576, 5.018, 5.42, 5.764, 6.036, 6.224, 6.319, 6.317, 6.218, 6.027, 5.752, 5.405, 5.001, 4.558, 4.133, 4.595, 5.035, 5.435, 5.777, 6.045, 6.229, 6.321, 6.315, 6.212, 6.017, 5.739, 5.389, 4.984, 4.54, 4.152, 4.613, 5.052, 5.45, 5.789, 6.055, 6.235, 6.322, 6.312, 6.206, 6.008]}, {"label": "0.31 s 步态相位超前补偿 (均值 3.29°)", "tone": "forest", "fillAlpha": 0.14, "values": [2.283, 2.441, 2.582, 2.699, 2.787, 2.842, 2.862, 2.846, 2.794, 2.71, 2.595, 2.457, 2.3, 2.131, 2.121, 2.289, 2.447, 2.587, 2.703, 2.79, 2.844, 2.862, 2.845, 2.792, 2.706, 2.59, 2.451, 2.293, 2.125, 2.127, 2.296, 2.453, 2.592, 2.707, 2.793, 2.845, 2.862, 2.843, 2.789, 2.701, 2.585]}], "thresholds": [{"value": 4.0, "label": "窄走廊无超调航向容差上限 (4.0°)", "tone": "slate"}]}</script>
+</figure>
+<div class="media-gallery-grid">
+<figure class="doc-video" data-media-id="MED-LOCO-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-LOCO-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-bipedal-lag-feedforward-turn-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>双足迈步响应滞后前馈补偿与窄道贴线转弯控制（2026-11-20 · 1x · 15.0
+s · FACTORY-20261120T004901-e999 · SHA256:35dd1850ec）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-LOCO-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-LOCO-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-bimanual-chest-carry-balance-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>双手胸前抱件重心前移配平与全身耦合稳步控制（2026-11-23 · 1x · 15.0
+s · FACTORY-20261123T015358-4026 · SHA256:27ff847cc3）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+</div>
+<h2 id="s5-2-3">5.2.3 从实测时序判断闭环是否满足要求</h2>
+<p>验证多时间尺度控制系统是否满足确定性要求，需要在多机同场并发、全量传感器采集中继与高分辨率画面渲染并行的满载压力工况下，逐层核查尾部延迟、预测残差与上游断流时的故障隔离边界：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>闭环层级与职责</th>
+<th>标称周期
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>c</mi></msub><annotation encoding="application/x-tex">T_c</annotation></semantics></math>（频率）</th>
+<th>跨层新鲜度上限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">\tau_{\max}</annotation></semantics></math></th>
+<th>满载并发实测关键量化证据</th>
+<th>上游超时或阻塞时的确定性退化边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L0：物理步进、关节阻抗与安全护盾环</strong></td>
+<td><code>5.0 ms</code>（<code>200 Hz</code>）</td>
+<td>本机命令看门狗 <code>250 ms</code> ；跨网会话看门狗
+<code>1000 ms</code></td>
+<td>四机同场满载下，异步状态快照解耦将单拍前置同步等待由阻塞式的
+<code>3.72 ms</code> 压降至
+<strong><code>0.81 ms</code></strong>（释放逾 <code>78%</code>
+周期裕度）；关节角速度硬限幅逐拍生效</td>
+<td>上游轨迹流逾 <code>250 ms</code> 未刷新时，零跳变闩锁上一有效安全角
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒑</mi><mi mathvariant="bold-italic">𝒓</mi><mi mathvariant="bold-italic">𝒆</mi><mi mathvariant="bold-italic">𝒗</mi><mi mathvariant="bold-italic">_</mi><mi mathvariant="bold-italic">𝒒</mi></mrow><annotation encoding="application/x-tex">\mathbf{prev\_q}</annotation></semantics></math>
+并维持夹爪闭合力；跨网失联逾 <code>1000 ms</code> 独立转入
+<code>LOCAL_HOLD</code></td>
+</tr>
+<tr>
+<td><strong>L1：全身携物耦合平衡步态环</strong></td>
+<td><code>20.0 ms</code>（<code>50 Hz</code>）</td>
+<td>导航速度指令新鲜度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>150</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\le 150\text{ ms}</annotation></semantics></math></td>
+<td>在检测站至包装站原速携物跨区实录中，左右膝关节交替屈伸相位连续平滑，合成质心投影全程处于支撑安全核内，走停过渡无力矩阶跃</td>
+<td>若 <code>20 Hz</code>
+导航环因障碍重算或异常退出停止刷新速度，步态环按平滑减速度斜坡将
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>x</mi></msub><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mo>,</mo><msub><mi>ω</mi><mi>z</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v_x, v_y, \omega_z)</annotation></semantics></math>
+归零，切入双足对称稳态站立</td>
+</tr>
+<tr>
+<td><strong>L2：步态滞后前馈滚动导航与终端伺服环</strong></td>
+<td><code>50.0 ms</code>（<code>20 Hz</code>）</td>
+<td>激光定位位姿新鲜度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>200</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\le 200\text{ ms}</annotation></semantics></math></td>
+<td>代数精简降低 <strong><code>25.5%</code></strong>
+在线求解开销；<code>95%</code> 弯道工况下 <code>2.0 s</code>
+航向预测误差由 <code>6.33°</code> 收敛至
+<strong><code>3.29°</code></strong>（位置误差由 <code>16.68 cm</code>
+同步压降）；进站末端三态伺服收敛停靠角</td>
+<td>若激光定位源时间戳
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+老化越过有效窗或局部走廊被障碍封堵，立即停止外推新前进曲率，平滑刹停并向编排层上报受阻状态</td>
+</tr>
+<tr>
+<td><strong>L3：深腔多候选逆运动学与柔顺触达规划环</strong></td>
+<td>按需 / 轨迹流式插补</td>
+<td>局部工位 <code>6D</code> 锚点新鲜度与静态驻车门禁</td>
+<td>伸臂前一次性完成 <code>49</code>
+候选全序列无碰撞预检；接触段配合导纳柔顺吸收毫米级台面高度公差</td>
+<td>若机身未满足静稳驻车判据或全序列预检无解，执行零发力驳回（<code>RejectedBeforeMotion</code>），不发出半截试探轨迹</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>时序排障优先级</strong>：排查机身抖动或弯道擦碰时，应先核查端到端延迟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+与样本年龄
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}}</annotation></semantics></math>
+，再调整控制器增益
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>,</mo><msub><mi>K</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">K_p, K_d</annotation></semantics></math>
+。通过异步快照解耦将 <code>5 ms</code> 周期内的前置等待从
+<code>3.72 ms</code> 压降至 <code>0.81 ms</code> ，并以
+<code>0.31 s</code>
+步态前馈补偿相位滞后，无需拉高底层刚度即可改善全身携物轨迹平顺度。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part5-execution/01-execution-contracts.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">5.1 从任务计划到执行契约</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part5-execution/03-runtime-communication.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">5.3 运行通信与数据时效</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s5-2-1" id="toc-s5-2-1">5.2.1
+上层仍在决策，现场为什么必须持续响应</a></li>
+<li><a href="#s5-2-2" id="toc-s5-2-2">5.2.2
+控制周期、端到端延迟、抖动与数据新鲜度</a>
+<ul>
+<li><a href="#一四项正交实时时序物理量的控制论辨析"
+id="toc-一四项正交实时时序物理量的控制论辨析">一、四项正交实时时序物理量的控制论辨析</a></li>
+<li><a href="#二融合上肢携物位形与前拍动作记忆的-50-hz-全身耦合平衡律"
+id="toc-二融合上肢携物位形与前拍动作记忆的-50-hz-全身耦合平衡律">二、融合上肢携物位形与前拍动作记忆的
+<code>50 Hz</code> 全身耦合平衡律</a></li>
+<li><a href="#三抵消-0.31-s-双足迈步响应滞后的滚动时域前馈转弯规划"
+id="toc-三抵消-0.31-s-双足迈步响应滞后的滚动时域前馈转弯规划">三、抵消
+<code>0.31 s</code> 双足迈步响应滞后的滚动时域前馈转弯规划</a></li>
+</ul></li>
+<li><a href="#s5-2-3" id="toc-s5-2-3">5.2.3
+从实测时序判断闭环是否满足要求</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

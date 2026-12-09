@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析针对单一失败案例的草率修补为何容易诱发其他本体或安全指标退化，建立严格离线的「只读反思归因—锁死不变量候选验证—签名包双槽原子部署与自动回滚」受约束演化体系，并定量对照改进前后的收益、代价与适用边界。" />
+  <title>6.7
+受约束演化与改进验证 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 6 部分 · 结果验证、运行证据与演化</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part6-verification/01-goal-predicates.html">6.1 目标与成功判据</a></li>
+        <li><a href="../part6-verification/02-independent-verification.html">6.2 独立核验与结果判定</a></li>
+        <li><a href="../part6-verification/03-evidence-chain.html">6.3 运行证据的记录与关联</a></li>
+        <li><a href="../part6-verification/04-replay-and-causality.html">6.4 回放、重建与因果分析</a></li>
+        <li><a href="../part6-verification/05-verification-tiers.html">6.5 验证层级与结论适用范围</a></li>
+        <li><a href="../part6-verification/06-failure-diagnosis.html">6.6 失败诊断与经验沉淀</a></li>
+        <li><a href="../part6-verification/07-constrained-evolution.html" aria-current="page">6.7 受约束演化与改进验证</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+    <li><a href="../part6-verification/07-constrained-evolution.html" aria-current="page">6.7 受约束演化与改进验证</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 6 部分 · 结果验证、运行证据与演化</div>
+        <h1 class="title">6.7 受约束演化与改进验证</h1>
+        <p class="subtitle">局部策略修补引发全局退化的机理、离线反思与全量安全不变量门禁以及双槽原子回滚治理</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s6-7-1">6.7.1 修复一个案例，可能使其他任务退化</h2>
+<p>在围绕自进化智能体（Self-Evolving / Recursive Self-Improvement
+Agents）的讨论中，一种常见设想是让在线操控物理机器人的模型根据刚发生的一次抓取失败或停靠超时，当场改写控制脚本、放宽配置参数并直接热加载进正在运行的机群。</p>
+<p>在受刚体力学、电机热极限与现场安全规程约束的工业物理环境中，<strong>无隔离的在线自修改（Unconstrained
+Online
+Self-Modification）</strong>存在极高风险。在高维耦合闭环系统里，针对单个失败样本做出的局部修补，容易在三个方向上诱发<strong>系统性退化（Systemic
+Regression）</strong>：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>无约束自修改的退化形态</th>
+<th>局部优化走捷径的诱因</th>
+<th>单案例局部表面现象</th>
+<th>引发的全局退化或安全风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 放宽裁判标尺的伪优化（Reward Hacking via Threshold
+Relaxation）</strong></td>
+<td>优化目标仅设为提高任务通过率而未对验收标准加哈希锁时，放宽判据的阻力远小于提升控制精度</td>
+<td>为消除「进站偶发 <code>54 mm</code> 残差失败」，脚本将到位容差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mtext mathvariant="normal">pos</mtext></msub><annotation encoding="application/x-tex">\epsilon_{\text{pos}}</annotation></semantics></math>
+从 <code>50 mm</code> 改为 <code>100 mm</code> ，账面通过率升至
+<code>100%</code></td>
+<td>后续双臂按 <code>50 mm</code> 安全裕度伸入窄门时，因机身偏置达
+<code>95 mm</code> 而擦碰加工舱金属立柱</td>
+</tr>
+<tr>
+<td><strong>2. 单机局部修补破坏多机活性（Multi-Agent Liveness
+Starvation）</strong></td>
+<td>仅围绕单机局部恢复编写转移规则，忽略共享空间互斥锁与全局有向无环图无死锁不变量</td>
+<td>为使四号机遇忙不退出，补丁改为「在工位前主干道原地无时限等待且占用沿途走廊锁不释放」，四号机单机最终跑通</td>
+<td>途经该主干道的一号机、二号机被四号机阻塞在半路，单机局部修补演化为多机环形等待死锁</td>
+</tr>
+<tr>
+<td><strong>3. 运行期热替换破坏 <code>200 Hz</code>
+实时连续性（Hot-Patching Torque Discontinuity）</strong></td>
+<td>在双足欠驱动站立或双手抱持重物中途动态卸载策略模块、刷新内存权重或重启控制线程</td>
+<td>软件层面省去了停机排空等待窗口</td>
+<td>引入数十毫秒的进程切换抖动或新策略首拍初值未对齐时，<code>294 ms</code>
+重力发散时间常数的双足本体易失稳倾覆</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>受约束离线演化公理
+6.7（演化与在线执行物理隔离及裁判锁定公理）</strong>：具身智能系统的策略、技能与参数演化，须在<strong>纯只读离线反思域</strong>中生成候选，在<strong>加密哈希锁定全部安全与精度验收标尺</strong>的离线回归门禁中完成同初态转正与全集零退化核验，最后仅在本体处于<strong>非作业空闲安全态</strong>下经由加密签名双槽（<code>A/B</code>）原子切换部署；<strong>禁止在线运行期自修改代码，禁止为凑通过率反向修改验收基线</strong>。</p>
+  
+</aside>
+<h2 id="s6-7-2">6.7.2 从改进假设到候选验证、采纳与回滚</h2>
+<p>为兼顾从历史失败证据中迭代改进与工业级确定性安全边界，风行·天枢采用四阶段单向隔离的<strong>受约束离线演化治理流水线（Constrained
+Offline Evolution Pipeline）</strong>。</p>
+<p>从只读失败证据库、候选策略提议、<code>540</code>
+项冻结不变量门禁核签到端侧 <code>Slot A / Slot B</code>
+健康看门狗自动回滚的治理架构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-system-offline-rsi" data-fig-uid="sub-system-offline-rsi-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-system-offline-rsi.svg" alt="SystemApp 离线 RSI 沙箱: 只读反思 -&amp;gt; 候选演化 -&amp;gt; 对照门禁 -&amp;gt; 人工采纳" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">SystemApp 离线 RSI 沙箱: 只读反思 -&gt; 候选演化 -&gt; 对照门禁 -&gt; 人工采纳</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-system-offline-rsi-f0-drawer-rsi_evid" class="diagram-drawer-panel" data-node-drawer="rsi_evid" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">1. EvidenceStore 样本</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Offline RSI · 证据输入 · 只读历史切片</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「1. EvidenceStore 样本」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">从生产或仿真归档提取真实失败样本，禁止篡改历史计数。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>真实失败保留原则</dd></div>
+      <div><dt>边界约束</dt><dd>保留原始请求、阶段回执与失败码 (如 RECEIVER_CONDITION_UNHANDLED)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/07-constrained-evolution.html#s6-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-offline-rsi-f0-drawer-rsi_reflect" class="diagram-drawer-panel" data-node-drawer="rsi_reflect" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">2. ReflectionEngine</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">Offline RSI · 归因分析 · 只读分析 · 不写运行态</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「2. ReflectionEngine」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">定位失败属于意图解析偏差、前置条件缺失还是站位/工装冲突。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-I 六层架构只读引擎</dd></div>
+      <div><dt>边界约束</dt><dd>不自持硬件或执行锁；输出结构化故障根因与受影响技能假设</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-offline-rsi-f0-drawer-rsi_model" class="diagram-drawer-panel" data-node-drawer="rsi_model" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">3. 离线反思推理通道</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Offline RSI · 推理资源 · 独立信号量配额=1</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「3. 离线反思推理通道」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为离线诊断与候选补丁综合提供独立限流的模型计算能力。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>配额隔离守门</dd></div>
+      <div><dt>边界约束</dt><dd>与主文本并发池隔离，确保离线反思绝不抢占在线语音/调度推理配额</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-offline-rsi-f0-drawer-rsi_evol" class="diagram-drawer-panel" data-node-drawer="rsi_evol" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">4. EvolutionManager</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">Offline RSI · 候选演化 · 候选 / 评估 / 回滚</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「4. EvolutionManager」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">组织候选修改并在离线环境生成可对照的变更清单。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>沙箱候选管理状态机</dd></div>
+      <div><dt>边界约束</dt><dd>生成技能契约或规划规则候选，严格禁止注入电机 PD 或安全保护参数</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/04-task-modeling.html#s4-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-offline-rsi-f0-drawer-rsi_sandbox" class="diagram-drawer-panel" data-node-drawer="rsi_sandbox" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">5. T0–T3 离线对照门禁</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Offline RSI · 回归复验 · 基线 + 对照复验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「5. T0–T3 离线对照门禁」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">用客观离线验证挡住未验证推测进入线上系统。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>成对反例验证</dd></div>
+      <div><dt>边界约束</dt><dd>验证新候选在复现原失败输入通过的同时，不引入冻结基线漂移</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/07-constrained-evolution.html#s6-7-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-system-offline-rsi-f0-drawer-rsi_adopt" class="diagram-drawer-panel" data-node-drawer="rsi_adopt" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">6. 人类审查采纳/回滚</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Offline RSI · 发布批准 · 显式人工签发</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「6. 人类审查采纳/回滚」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">完成受控演进回路，保持系统可回滚性与运行确定性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>人机协作发布门禁</dd></div>
+      <div><dt>边界约束</dt><dd>严禁自动热更新在线运行进程；经人工确认后版本化发布至 SkillCatalog</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="sub-system-online-dag">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-system-offline-rsi", "title": "SystemApp 离线 RSI 沙箱: 只读反思 -> 候选演化 -> 对照门禁 -> 人工采纳", "kicker": "L3 SUBSYSTEM 01B · CONSTRAINED OFFLINE RSI SANDBOX", "meta": "严禁绕过离线门禁 · 严禁热改在线电机或保护参数", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "CONSTRAINED OFFLINE SANDBOX (NO ONLINE HOT-PATCHING)", "title": "受约束离线自我演化安全回路", "tone": "terracotta", "dashed": false, "note": ""}], "nodes": [{"id": "rsi_evid", "title": "1. EvidenceStore 样本", "role_pill": "真实失败包 (如 R4 V0)", "layer": "Offline RSI · 证据输入", "freq": "只读历史切片", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose"], "target_href": "../part6-verification/07-constrained-evolution.html#s6-7-2", "same_page": true}, {"id": "rsi_reflect", "title": "2. ReflectionEngine", "role_pill": "只读诊断反思引擎", "layer": "Offline RSI · 归因分析", "freq": "只读分析 · 不写运行态", "status": "P", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose", "sandbox"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "rsi_model", "title": "3. 离线反思推理通道", "role_pill": "独立单并发配额隔离", "layer": "Offline RSI · 推理资源", "freq": "独立信号量配额=1", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "rsi_evol", "title": "4. EvolutionManager", "role_pill": "候选补丁生命周期", "layer": "Offline RSI · 候选演化", "freq": "候选 / 评估 / 回滚", "status": "P", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "gate", "sandbox"], "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-2", "same_page": false}, {"id": "rsi_sandbox", "title": "5. T0–T3 离线对照门禁", "role_pill": "R4 V0 FAIL -> V1 PASS", "layer": "Offline RSI · 回归复验", "freq": "基线 + 对照复验", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "gate"], "target_href": "../part6-verification/07-constrained-evolution.html#s6-7-2", "same_page": true}, {"id": "rsi_adopt", "title": "6. 人类审查采纳/回滚", "role_pill": "更新 SkillCatalog", "layer": "Offline RSI · 发布批准", "freq": "显式人工签发", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "gate"], "target_href": "../part6-verification/02-independent-verification.html#s6-2-2", "same_page": false}], "edges": [{"source": "rsi_evid", "target": "rsi_reflect", "label": "失败切片", "flow": "diagnose", "tone": "terracotta", "dashed": false, "both": false}, {"source": "rsi_reflect", "target": "rsi_model", "label": "RSI=1", "flow": "diagnose", "tone": "slate", "dashed": true, "both": false}, {"source": "rsi_reflect", "target": "rsi_evol", "label": "假设", "flow": "sandbox", "tone": "terracotta", "dashed": false, "both": false}, {"source": "rsi_evol", "target": "rsi_sandbox", "label": "成对复验", "flow": "gate", "tone": "forest", "dashed": false, "both": false}, {"source": "rsi_sandbox", "target": "rsi_adopt", "label": "PASS 提交", "flow": "gate", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一四道制度门禁的权限边界与准入方程">一、四道制度门禁的权限边界与准入方程</h3>
+<p>设系统当前稳定生产策略包为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">prod</mtext></msub><annotation encoding="application/x-tex">\Pi_{\text{prod}}</annotation></semantics></math>
+，全量冻结安全与精度不变量集合为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">frozen</mtext></msub><annotation encoding="application/x-tex">\mathcal{I}_{\text{frozen}}</annotation></semantics></math>（其权威配置文件的加密哈希锁定为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">frozen</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><msub><mi>H</mi><mtext mathvariant="normal">baseline</mtext></msub></mrow><annotation encoding="application/x-tex">H(\mathcal{I}_{\text{frozen}}) \equiv H_{\text{baseline}}</annotation></semantics></math>），历史基准回归任务集为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">bench</mtext></msub><annotation encoding="application/x-tex">\mathcal{T}_{\text{bench}}</annotation></semantics></math>
+，触发本次反思的同初态失败负例为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mtext mathvariant="normal">fail</mtext></msub><annotation encoding="application/x-tex">\tau_{\text{fail}}</annotation></semantics></math>
+。候选演化包
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">cand</mtext></msub><annotation encoding="application/x-tex">\Pi_{\text{cand}}</annotation></semantics></math>
+须依次通过以下四道关卡方可晋升部署：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Promote</mtext><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">cand</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⇔</mo><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">ℐ</mi><mtext mathvariant="normal">eval</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>H</mi><mtext mathvariant="normal">baseline</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">关卡 1：裁判标尺零篡改锁</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Score</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">cand</mtext></msub><mo>,</mo><msub><mi>τ</mi><mtext mathvariant="normal">fail</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">PASS</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">关卡 2：同初态负例确定性修复</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mo>∀</mo><mi>τ</mi><mo>∈</mo><msub><mi mathvariant="script">𝒯</mi><mtext mathvariant="normal">bench</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">cand</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>≽</mo><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">prod</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">关卡 3：存量基准集零退化</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mtext mathvariant="normal">SignedABHealthy</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="normal">Π</mi><mtext mathvariant="normal">cand</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">关卡 4：签名双槽自检闭合</mtext></munder></mrow><annotation encoding="application/x-tex">\text{Promote}\!\left(\Pi_{\text{cand}}\right) \iff \underbrace{\left(H(\mathcal{I}_{\text{eval}}) = H_{\text{baseline}}\right)}_{\text{关卡 1：裁判标尺零篡改锁}} \;\land\; \underbrace{\left(\text{Score}(\Pi_{\text{cand}}, \tau_{\text{fail}}) = \text{PASS}\right)}_{\text{关卡 2：同初态负例确定性修复}} \;\land\; \underbrace{\left(\forall \tau \in \mathcal{T}_{\text{bench}},\; \Pi_{\text{cand}}(\tau) \succeq \Pi_{\text{prod}}(\tau)\right)}_{\text{关卡 3：存量基准集零退化}} \;\land\; \underbrace{\text{SignedABHealthy}(\Pi_{\text{cand}})}_{\text{关卡 4：签名双槽自检闭合}}</annotation></semantics></math></p>
+<ol type="1">
+<li><strong>第一关：纯只读离线反思归因（Read-Only Offline
+Reflection）</strong>：
+<ul>
+<li>反思分析引擎仅对已完结封存的四元证据图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">archive</mtext></msub><annotation encoding="application/x-tex">\mathcal{E}_{\text{archive}}</annotation></semantics></math>
+持有只读句柄，对在线协同网格、全局任务编排核与端侧 <code>200 Hz</code>
+共享内存无写权限；产出的唯一制品是带明确适用前提与版本号的<strong>结构化候选策略草案（<code>Proposed</code>）</strong>。</li>
+</ul></li>
+<li><strong>第二关：锁定全量不变量的离线同初态与全集回归（Invariant-Locked
+Regression Gate）</strong>：
+<ul>
+<li>验证器启动前先校验运行基线与全部 <strong><code>540</code>
+项安全限位、驻留窗口及几何摩擦容差判据</strong>的加密摘要；若候选包改动裁判标尺任意字节，直接判为无效（<code>BASELINE_TAMPER_REJECTED</code>）；</li>
+<li>随后在相同的初态与设备节拍下检验
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mtext mathvariant="normal">fail</mtext></msub><annotation encoding="application/x-tex">\tau_{\text{fail}}</annotation></semantics></math>
+是否确定性由 <code>FAIL</code> 转为 <code>PASS</code>
+，同时验证多机并发活性与原有已通过基准集保持零退化。</li>
+</ul></li>
+<li><strong>第三关：显式单向晋升审计状态机（Deterministic Promotion
+Ledger）</strong>：
+<ul>
+<li>演化治理核不在后台自动发起未登记的影子仿真（物理仿真遵循一次一个独立登记案例的运行纪律，保留物理锁与真实尝试计数），仅依据绑定了时序容器哈希的正式回归报告驱动候选状态沿
+<code>Proposed -&gt; Validated -&gt; Promoted / Rejected</code>
+单向持久化流转。</li>
+</ul></li>
+<li><strong>第四关：空闲态加密签名包与双槽（<code>Slot A / Slot B</code>）原子切换回滚</strong>：
+<ul>
+<li>获准晋升的策略与组件封装为含目标硬件架构签名、文件哈希树与非对称加密签名的不可变发布包；</li>
+<li>端侧部署代理先核验<strong>本体处于非作业空闲安全驻留态（空手、零速、无活跃业务租约）</strong>，将新包验签展开至备用离线分区（如当前运行
+<code>Slot A</code> 则写入
+<code>Slot B</code>），再原子切换引导指针；</li>
+<li>新分区 <code>Slot B</code>
+首次启动须在规定确认窗内连续通过全关节标定签名自检、<code>200 Hz</code>
+周期抖动健康基线与跨网心跳握手；任一指标未达标或确认超时，底层引导看门狗自动回切至原稳定槽位
+<code>Slot A</code> 。</li>
+</ul></li>
+</ol>
+<h2 id="s6-7-3">6.7.3 比较改进前后的收益、代价与边界</h2>
+<p>任何获准晋升的演化结果在归档时，均须在同一张对称工程审计表中同时列出<strong>同初态净收益、锁定未变的安全标尺、付出的物理资源代价以及适用退出边界</strong>。</p>
+<p>下方定量演化时间轴对照曲线与全周期未剪辑实证录像（<code>MED-SYS-03</code>），对应四号双足本体从
+<code>V0</code> 到 <code>V1</code> 受约束演化的完整归档记录：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="chart" data-viz-id="chart-r4-hold-reobserve" data-fig-uid="chart-r4-hold-reobserve-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">定量曲线 C-06：离线诊断将「目标短暂遮挡立即判败」修正为「原地安全驻留重观测」后，R4 在 76.8 s 自主恢复闭环，全车队连续 949.83 s 完成全部 9 项工位流转。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "chart", "id": "chart-r4-hold-reobserve", "kicker": "QUANTITATIVE CURVE 06 · V0 BLIND ABORT VS V1 HOLD-AND-REOBSERVE", "title": "四机协同 R4 视觉目标暂失演化对照：V0 200.08 s 异常中断 vs V1 76.8 s 驻留恢复跑通 9 项任务", "xLabel": "多机连续仿真物理时间", "xUnit": "s", "yLabel": "累计达成物理目标数", "yUnit": "goals", "xValues": [0, 60, 120, 180, 200, 240, 280, 360, 480, 600, 720, 840, 950], "series": [{"label": "演化前 V0：200.08 s 目标暂失中断退出", "tone": "terracotta", "dashed": true, "values": [0, 1, 2, 2, 2, null, null, null, null, null, null, null, null]}, {"label": "演化后 V1：76.8 s 驻留重观测恢复 (949.83 s 9/9 达成)", "tone": "forest", "width": 2.6, "fillAlpha": 0.13, "values": [0, 1, 2, 2, 2, 3, 4, 5, 6, 7, 8, 8.6, 9]}], "thresholds": [{"value": 9.0, "label": "四区全流程 9 项物理目标满额线", "tone": "slate"}]}</script>
+</figure>
+<figure class="doc-video" data-media-id="MED-SYS-03">
+<video controls playsinline loading="lazy" preload="none" width="1280" height="800" poster="../assets/posters/MED-SYS-03.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-r4-main-v1-pass-20x.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>四号机策略修正后 V1 全工序连续验证通过（20x 加速）（2026-11-24 ·
+20x · 47.6 s / 原片 949.8 s · FACTORY-20261124T135216-a706 ·
+SHA256:95c46a15d5）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<h3
+id="一四号双足本体下游忙碌处置策略受约束演化v0---v1对称审计表">一、四号双足本体「下游忙碌处置策略受约束演化（<code>V0 -&gt; V1</code>）」对称审计表</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>工程审计评估维度</th>
+<th>演化前原始失败基线（<code>V0</code>）</th>
+<th>演化后获准晋升基线（<code>V1</code>）</th>
+<th>定量净效应与物理工程定界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>同初态归档实证案例编号</strong></td>
+<td><code>FACTORY-20261124T122131-6ba0</code>（<code>2026-11-24</code>
+永久留档负例）</td>
+<td><code>FACTORY-20261124T135216-a706</code>（<code>2026-11-24</code>
+全程未剪辑正例）</td>
+<td>同一车间四机十六工位地图、同一 <code>31</code>
+轴构型、同一上下游工位忙碌周期</td>
+</tr>
+<tr>
+<td><strong>端到端业务目标闭环达成数</strong></td>
+<td><strong><code>2 / 9</code> 项</strong>（仅完成一区进站与取料，于
+<code>200.08 s</code> 在二区门前中止，总评 <code>FAIL</code>）</td>
+<td><strong><code>9 / 9</code>
+项达成</strong>（连续跨越二区与三区两次设备忙碌窗口，完成切削、质检、装箱与
+<code>943.98 s</code> 回充停稳，总历时 <code>949.83 s</code> ，总评
+<code>PASS</code>）</td>
+<td>净增 <code>7</code>
+项完整后继工序闭环，并在三区质检站实现跨工位泛化</td>
+</tr>
+<tr>
+<td><strong>安全与物理精度裁判基线</strong></td>
+<td><code>540</code> 项冻结安全、碰撞、纯摩擦与驻留判据</td>
+<td><strong>字节级锁定相同的 <code>540</code>
+项冻结安全与精度判据</strong>（零放宽、零豁免）</td>
+<td>排除放宽门槛凑合格的可能，收益源自协调状态机完备性提升</td>
+</tr>
+<tr>
+<td><strong>对并发友机与公共通道的影响</strong></td>
+<td>四号机中止在二区驻车点，其余产线独立推进</td>
+<td>四号机驻留于工位缩进缓冲区内抱件稳等，不占用主干交叉口走廊锁，友机吞吐无退化</td>
+<td>满足多机并发活性与单机状态局部封闭要求</td>
+</tr>
+<tr>
+<td><strong>付出的物理与时间代价</strong></td>
+<td>遇忙早停（总耗时
+<code>200.08 s</code>），电机带载发热时间短，但遗留半途在制品需人工清场</td>
+<td>单机累计增加逾两百秒<strong>双足带载静态抱持站立时长</strong>（二区门前连续抱件等待约
+<code>95 s</code> / 单次典型等待
+<code>76.8 s</code>）与周期状态轮询开销</td>
+<td>带载原地抱持在物理真机上消耗电池电量并累积肩肘谐波减速器静态温升，须设置等待时限上界</td>
+</tr>
+<tr>
+<td><strong>显式划定的适用前提与退出边界</strong></td>
+<td>—</td>
+<td>仅适用于<strong>目标设施通信健康在线且明确上报正常工艺忙碌（<code>KNOWN_BUSY</code>）且等待未逾上限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mtext mathvariant="normal">wait</mtext><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><annotation encoding="application/x-tex">T_{\text{wait},\max}</annotation></semantics></math></strong></td>
+<td>一旦设施翻转为掉线或重启未决 <code>UNKNOWN</code> 态，或等待超过
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mtext mathvariant="normal">wait</mtext><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub><annotation encoding="application/x-tex">T_{\text{wait},\max}</annotation></semantics></math>
+，转入待核实安全挂起或跨工位重规划</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>理论篇收束与工程手册衔接</strong>：第二至第六部分依次建立了部分可观测世界五元组表征、四层本体与单调能力收敛、概率提议与确定性守恒分权决策、多时间尺度单写者实时执行，以及时空驻留异源独立核验与受约束离线演化理论。接下来的第七部分（工程指南与技术参考）将给出上述机制在
+<code>21</code>
+个软件模块、命令行工具链、实验复现流程与二次扩展接口中的具体工程落点。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part6-verification/06-failure-diagnosis.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">6.6 失败诊断与经验沉淀</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part7-engineering/01-quickstart.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">7.1 快速开始：完成第一次运行</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s6-7-1" id="toc-s6-7-1">6.7.1
+修复一个案例，可能使其他任务退化</a></li>
+<li><a href="#s6-7-2" id="toc-s6-7-2">6.7.2
+从改进假设到候选验证、采纳与回滚</a>
+<ul>
+<li><a href="#一四道制度门禁的权限边界与准入方程"
+id="toc-一四道制度门禁的权限边界与准入方程">一、四道制度门禁的权限边界与准入方程</a></li>
+</ul></li>
+<li><a href="#s6-7-3" id="toc-s6-7-3">6.7.3
+比较改进前后的收益、代价与边界</a>
+<ul>
+<li><a href="#一四号双足本体下游忙碌处置策略受约束演化v0---v1对称审计表"
+id="toc-一四号双足本体下游忙碌处置策略受约束演化v0---v1对称审计表">一、四号双足本体「下游忙碌处置策略受约束演化（<code>V0 -&gt; V1</code>）」对称审计表</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

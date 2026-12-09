@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="揭示同一高层动作目标在不同机构与不同软硬件后端上需要完全不同物理控制协议的原因，划定公共能力契约与南向硬件仿真防腐适配层的严格职责边界，并建立跨后端行为语义等价性核验准则。" />
+  <title>3.5
+本体适配：能力如何绑定到实际执行 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html" aria-current="page">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 3 部分 · 具身本体与能力建模</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part3-embodiment/01-embodiment-representation.html">3.1 本体表征：怎样描述一个具身行动主体</a></li>
+        <li><a href="../part3-embodiment/02-capability-contracts.html">3.2 能力契约：怎样把「能做什么」说清楚</a></li>
+        <li><a href="../part3-embodiment/03-physical-constraints.html">3.3 物理约束与交互条件</a></li>
+        <li><a href="../part3-embodiment/04-capability-convergence.html">3.4 从声明能力到当前可用能力</a></li>
+        <li><a href="../part3-embodiment/05-embodiment-adaptation.html" aria-current="page">3.5 本体适配：能力如何绑定到实际执行</a></li>
+        <li><a href="../part3-embodiment/06-registration-and-discovery.html">3.6 能力注册、发现与比较</a></li>
+        <li><a href="../part3-embodiment/07-onboarding-and-qualification.html">3.7 新本体接入与能力资格</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+    <li><a href="../part3-embodiment/05-embodiment-adaptation.html" aria-current="page">3.5 本体适配：能力如何绑定到实际执行</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 3 部分 · 具身本体与能力建模</div>
+        <h1 class="title">3.5 本体适配：能力如何绑定到实际执行</h1>
+        <p class="subtitle">跨构型统一动作语义与异构底层控制协议之间的防腐适配理论及跨后端行为等价性检验</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s3-5-1">3.5.1 同一个目标为什么需要不同的执行方式</h2>
+<p>高层任务契约与端侧运动规划器完成无碰撞轨迹求解后，在通往南向物理执行介质的接口层仍存在三类异构差异：</p>
+<ol type="1">
+<li><strong>高维关节混合阻抗伺服与底盘非完整速度曲率伺服的差异</strong>：<code>31</code>
+自由度双足人形本体的关节驱动板不接收笛卡尔空间位移指令，而是要求以
+<code>200 Hz</code>（<code>5.00 ms</code>）节拍向每一轴连续输入五元组
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>q</mi><mi>i</mi><mtext mathvariant="normal">des</mtext></msubsup><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi>i</mi><mtext mathvariant="normal">des</mtext></msubsup><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>K</mi><mrow><mi>p</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>K</mi><mrow><mi>d</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mi>τ</mi><mi>i</mi><mtext mathvariant="normal">ff</mtext></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(q_i^{\text{des}},\, \dot{q}_i^{\text{des}},\, K_{p,i},\, K_{d,i},\, \tau_i^{\text{ff}})</annotation></semantics></math>
+，在驱动器底层合成实时混合阻抗力矩：</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>K</mi><mrow><mi>p</mi><mo>,</mo><mi>i</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>q</mi><mi>i</mi><mtext mathvariant="normal">des</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><msub><mi>K</mi><mrow><mi>d</mi><mo>,</mo><mi>i</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi>i</mi><mtext mathvariant="normal">des</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><msubsup><mi>τ</mi><mi>i</mi><mtext mathvariant="normal">ff</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">|</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><msub><mi>τ</mi><mrow><mi>i</mi><mo>,</mo><mi mathvariant="normal">max</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\tau_i(t) = K_{p,i}\big(q_i^{\text{des}}(t) - q_i(t)\big) + K_{d,i}\big(\dot{q}_i^{\text{des}}(t) - \dot{q}_i(t)\big) + \tau_i^{\text{ff}}(t), \qquad |\tau_i(t)| \le \tau_{i,\max}</annotation></semantics></math></p>
+<p>与之相对，机场机坪阿克曼牵引车底层接收纵向期望车速与前轮转向角
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mtext mathvariant="normal">lon</mtext></msub><mo>,</mo><msub><mi>δ</mi><mtext mathvariant="normal">steer</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v_{\text{lon}}, \delta_{\text{steer}})</annotation></semantics></math>
+，全向轮式分拣车接收平面四轮独立角速度向量。 2.
+<strong>连续多体物理引擎内存步进与真机工业实时分发总线的介质差异</strong>：在连续刚柔接触仿真运行态下，状态与指令通过本机定长共享内存槽位与
+<code>float64</code>
+物理求解步同步交换，源时钟来自仿真物理积分时间；而在双足真机硬件运行态下，报文需经原生实时数据分发协议（DDS）跨越机载以太网送达电机总线，需要应对网口抖动、电机绕组过温告警与字节校验异常。
+3.
+<strong>连续高频本体伺服与离散幂等设施机电事务的差异</strong>：车间闭门加工机床、气动工装卡爪以及机坪登机桥、升降平台不属于
+<code>200 Hz</code>
+连续力矩跟踪对象，而是<strong>秒级离散机电状态机</strong>；若网络在发送「松开卡爪」后超时断线，既不能像丢弃单拍关节位置帧那样忽略，也不能盲目重发二次动作脉冲。</p>
+<h2 id="s3-5-2">3.5.2 通用能力接口与本体适配边界</h2>
+<p>为防止厂商私有 SDK
+头文件、设备寄存器偏移量或特定仿真器内部对象指针向上层蔓延污染核心控制与规划逻辑，系统在端侧控制核与南向执行介质之间设立了<strong>对称防腐适配边界（Symmetric
+Anti-Corruption Layer, ACL）</strong>。</p>
+<p>仿真后端（SAL）、真机总线后端（HAL）与独立设施预写账本网关的物理划界如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-hal-sal-bridge" data-fig-uid="sub-hal-sal-bridge-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-hal-sal-bridge.svg" alt="facri-hal-sal / facri-hal-g1 (dust_dds) 南向桥与四级防腐校验" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">facri-hal-sal / facri-hal-g1 (dust_dds) 南向桥与四级防腐校验</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-hal-sal-bridge-f0-drawer-bgw" class="diagram-drawer-panel" data-node-drawer="bgw" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">body_gateway (P0)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 P0 · 出口 · 200 Hz 控制循环</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「body_gateway (P0)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把控制环计算出的关节和底盘指令送入动态加载的驱动插件。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单写者硬件网关</dd></div>
+      <div><dt>边界约束</dt><dd>统一管理 5 种 JointCtrlMode 下发，严禁其他模块旁路写硬件</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-hal-sal-bridge-f0-drawer-plug_load" class="diagram-drawer-panel" data-node-drawer="plug_load" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">PluginLoader (C ABI)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">HAL Loader · 插件工厂 · 启动期动态 dlopen</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「PluginLoader (C ABI)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在进入控制环前强制校验机器人模型与标定指纹一致，杜绝错配驱动。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III C ABI 工厂模式</dd></div>
+      <div><dt>边界约束</dt><dd>create_hal_driver() + probe_and_verify_calibration() 核对 URDF SHA-256</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-hal-sal-bridge-f0-drawer-so_sim" class="diagram-drawer-panel" data-node-drawer="so_sim" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">连续物理仿真对称后端</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Backend · 仿真插件 · mmap 零拷贝读写</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「连续物理仿真对称后端」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在不暴露任何物理引擎私有 API 的前提下将控制二进制桥接至 MuJoCo。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>scene-agnostic 仿真后端</dd></div>
+      <div><dt>边界约束</dt><dd>映射 facri/&lt;case_ns&gt;/&lt;robot_id&gt;/* 零拷贝通道；来源严格记为 SIM_SAL</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-hal-sal-bridge-f0-drawer-so_real" class="diagram-drawer-panel" data-node-drawer="so_real" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">物理硬件实时总线后端</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Backend · 真机插件 · CAN / EtherCAT 总线</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「物理硬件实时总线后端」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">分别适配双足、轮腿、灵巧手人形及特种无人车实机硬件通信协议。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 硬件策略插件</dd></div>
+      <div><dt>边界约束</dt><dd>hal_{facri,g2,m20,rp1,ugv_can}.so；报告 REAL_HAL 来源并执行硬件限位保护</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-hal-sal-bridge-f0-drawer-sal_v2" class="diagram-drawer-panel" data-node-drawer="sal_v2" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">iceoryx2 #[repr(C)] 样本</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Shared Core · 线协议 · 200 Hz / 10 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「iceoryx2 #[repr(C)] 样本」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">以编译期核验的 48 轴定长内存布局消除跨边界序列化抖动。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>定长紧缩 + CRC32 IEEE</dd></div>
+      <div><dt>边界约束</dt><dd>8192 B state_cmd.shm (1472 B / 2052 B) + 131072 B lidar.shm (96068 B)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-hal-sal-bridge-f0-drawer-sa_filter" class="diagram-drawer-panel" data-node-drawer="sa_filter" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">SensorAdapters 防腐层</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 P0 · 防腐过滤 · 200 Hz 入口校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「SensorAdapters 防腐层」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在传感反馈进入状态估计与控制器前拦截所有损坏、倒序或错代数据帧。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 防腐层 (ACL)</dd></div>
+      <div><dt>边界约束</dt><dd>依次校验魔数/CRC32 -&gt; epoch 代际 -&gt; 帧序单调 -&gt; std::isfinite 防 NaN 飞车</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-hal-sal-bridge-f0-drawer-oob_udp" class="diagram-drawer-panel" data-node-drawer="oob_udp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">带外 32 B 安全急停直通</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 P0 · 带外保护 · 旁路通用总线</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「带外 32 B 安全急停直通」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">即使上层 Zenoh 或规划环完全卡死，仍能通过 32 B UDP 及时制动。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>带外覆盖通道</dd></div>
+      <div><dt>边界约束</dt><dd>在保护层直接覆盖下发至插件的输出指令，切入 ESTOP_HOLD 或遥操作接管</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-hal-sal-bridge-f0-drawer-phys_carrier" class="diagram-drawer-panel" data-node-drawer="phys_carrier" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">物理仿真 / 实机本体</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 04 · 物理执行 · 500 / 200 Hz 物理</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「物理仿真 / 实机本体」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">最终物理作用对象，为全栈回路提供真实接触力、编码器与点云反馈。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>物理真值隔离边界</dd></div>
+      <div><dt>边界约束</dt><dd>SIM 与 REAL 来源在 HalOrigin 严格区分，严禁交叉混签验证结论</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-hal-sal-bridge", "title": "facri-hal-sal / facri-hal-g1 (dust_dds) 南向桥与四级防腐校验", "kicker": "L3 SUBSYSTEM 06 · HAL / SAL & DUST_DDS SOUTHBOUND BRIDGE", "meta": "PluginLoader (C ABI) · SensorAdapters ACL · 32 B OOB SafetyFrame", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "P0 GATEWAY & PLUGIN LOADER", "title": "动态插件加载与标定校验", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "SALWIRE V2 & ANTI-CORRUPTION", "title": "零拷贝线协议、四级过滤与带外急停", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "bgw", "title": "body_gateway (P0)", "role_pill": "唯一身体命令出口", "layer": "端侧 Rust 运行时 P0 · 出口", "freq": "200 Hz 控制循环", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "filter", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "plug_load", "title": "PluginLoader (C ABI)", "role_pill": "URDF SHA-256 验签", "layer": "HAL Loader · 插件工厂", "freq": "启动期动态 dlopen", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-1", "same_page": true}, {"id": "so_sim", "title": "连续物理仿真对称后端", "role_pill": "多体刚柔接触与支撑反馈", "layer": "Backend · 仿真插件", "freq": "mmap 零拷贝读写", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "so_real", "title": "物理硬件实时总线后端", "role_pill": "轴序零位防错与阻抗映射", "layer": "Backend · 真机插件", "freq": "CAN / EtherCAT 总线", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "phys_carrier", "title": "物理仿真 / 实机本体", "role_pill": "MuJoCo 4.0.1 / 关节电机", "layer": "Plane 04 · 物理执行", "freq": "500 / 200 Hz 物理", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-3", "same_page": true}, {"id": "sal_v2", "title": "iceoryx2 #[repr(C)] 样本", "role_pill": "state_cmd + lidar.shm", "layer": "Shared Core · 线协议", "freq": "200 Hz / 10 Hz", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "filter", "sim_path"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sa_filter", "title": "SensorAdapters 防腐层", "role_pill": "4 级脏帧拦截网", "layer": "端侧 Rust 运行时 P0 · 防腐过滤", "freq": "200 Hz 入口校验", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "filter"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "oob_udp", "title": "带外 32 B 安全急停直通", "role_pill": "独立旁路最高停机优先级", "layer": "端侧 Rust 运行时 P0 · 带外保护", "freq": "旁路通用总线", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "filter"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}], "edges": [{"source": "bgw", "target": "plug_load", "label": "", "flow": "sim_path,real_path", "tone": "ink", "dashed": false, "both": false}, {"source": "plug_load", "target": "so_sim", "label": "SIM_SAL", "flow": "sim_path", "tone": "slate", "dashed": false, "both": false}, {"source": "plug_load", "target": "so_real", "label": "REAL_HAL", "flow": "real_path", "tone": "terracotta", "dashed": false, "both": false}, {"source": "so_sim", "target": "sal_v2", "label": "mmap", "flow": "sim_path", "tone": "slate", "dashed": false, "both": false}, {"source": "so_sim", "target": "phys_carrier", "label": "", "flow": "sim_path", "tone": "forest", "dashed": true, "both": false}, {"source": "so_real", "target": "phys_carrier", "label": "CAN/ECAT", "flow": "real_path", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sal_v2", "target": "sa_filter", "label": "4 级校验", "flow": "filter", "tone": "terracotta", "dashed": false, "both": false}, {"source": "oob_udp", "target": "bgw", "label": "ESTOP 覆盖", "flow": "filter", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+</figure>
+<p>该防腐适配边界由四项编译期与运行期约束共同保障：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>防腐层核心机制</th>
+<th>形式化校验算式或协议结构</th>
+<th>解决的工程问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 仿真（SAL）与真机（HAL）定长二进制对称</strong></td>
+<td>共享同一套编译期定长状态帧与指令帧（统一国际单位制
+<code>m / rad / N·m / ns</code> + <code>CRC32</code>
+报文完整性校验）</td>
+<td>避免「仿真一套控制器代码、上真机重写另一套代码」导致的虚实逻辑分叉；<code>200 Hz</code>
+控制核运行同一份原生二进制</td>
+</tr>
+<tr>
+<td><strong>2. 上电握手全关节轴序、手性与限位哈希门禁</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SHA256</mtext><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mtext mathvariant="normal">AxisNames</mtext><mrow><mn>1</mn><mo>:</mo><mn>31</mn></mrow></msub><mo>∥</mo><msub><mtext mathvariant="normal">Signs</mtext><mrow><mn>1</mn><mo>:</mo><mn>31</mn></mrow></msub><mo>∥</mo><mo stretchy="false" form="prefix">[</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi mathvariant="normal">min</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="postfix">]</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>≡</mo><msub><mi>H</mi><mtext mathvariant="normal">contract</mtext></msub></mrow><annotation encoding="application/x-tex">\text{SHA256}\big(\text{AxisNames}_{1:31} \parallel \text{Signs}_{1:31} \parallel [\mathbf{q}_{\min}, \mathbf{q}_{\max}]\big) \equiv H_{\text{contract}}</annotation></semantics></math></td>
+<td><strong>防首拍错位发力</strong>：即便左右腿或肘腕某两轴顺序对调一个下标、或腰俯仰限位表未对齐，握手阶段直接锁定零增益被动阻尼态，拒绝上电激活</td>
+</tr>
+<tr>
+<td><strong>3. 纯原生协议栈与零厂商黑盒动态库捆绑</strong></td>
+<td>在适配层内部以内存安全原生协议直接编解码底层实时设备总线报文，不手写裸指针共享内存偏移，不捆绑闭源动态库</td>
+<td>消除跨平台交叉编译符号冲突与第三方闭源库后台线程抢占实时核的风险</td>
+</tr>
+<tr>
+<td><strong>4. 独立设施预写账本网关（WAL）与崩溃 <code>UNKNOWN</code>
+保守恢复</strong></td>
+<td>先持久化 <code>PENDING(k_req)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+驱动工业寄存器/仿真工装
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+核实物理限位后记 <code>COMMITTED</code> ；崩溃重启遗留
+<code>PENDING</code> 统一置为 <strong><code>UNKNOWN</code></strong></td>
+<td>将秒级工装事务物理剥离出 <code>200 Hz</code>
+机器人实时环，避免网关断电重启后假定设备未动作而盲目二次触发</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+3.5（机型特化封锁与被动退避清零公理）</strong>：与具体本体轴序映射、关节零位偏置、总线字节序及工装寄存器地址相关的实现细节，必须
+<code>100%</code> 封闭在 <code>L2</code>
+硬件与设施适配边界以内；当适配器收到 <code>PASSIVE / RETIRE</code>
+退避指令或检出校验失配时，须在当前周期立即清零主动位置刚度增益
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>:=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">K_p := 0</annotation></semantics></math>
+，不得残留主动刚度力矩。</p>
+  
+</aside>
+<h2 id="s3-5-3">3.5.3 用同一请求检验适配是否保持语义</h2>
+<p>为客观验证「仿真适配器」与「实机总线适配器」（以及「仿真工装驱动」与「工业现场寄存器驱动」）保持行为语义等价，系统采用<strong>差分语义保持性测试（Differential
+Semantic Preservation
+Testing）</strong>：将相同的正例控制流、畸形越界负例与断流故障注入序列同时输入两套后端适配器，逐项核对上层观测到的状态转移同构性：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>差分测试激励序列</th>
+<th>上层注入的相同输入</th>
+<th>连续物理仿真后端（SAL）响应</th>
+<th>真机实时总线环回后端（HAL）响应</th>
+<th>跨后端保持的语义不变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>用例 1：正常 <code>17</code> 轴平滑阻抗轨迹</strong></td>
+<td>有效纪元
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">e=12</annotation></semantics></math>
+下输入 <code>200 Hz</code> 平滑期望角、速度与非对称腰限位内刚度参数</td>
+<td>校验 <code>CRC32</code> 通过，驱动多体接触引擎积分，回传带仿真源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+的编码器与接触反力帧</td>
+<td>校验 <code>CRC32</code>
+通过，按权威轴序映射为原生设备总线电机报文，回传带硬件采样源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+的反馈帧</td>
+<td>上层控制器观测到同构的 <code>200 Hz</code>
+跟踪闭环；<strong>血缘出身标签如实区分 <code>SIM_CONTACT_GT</code> 与
+<code>RAW_MEAS / LOOPBACK</code></strong></td>
+</tr>
+<tr>
+<td><strong>用例 2：篡改第 <code>14/15</code> 轴序签名</strong></td>
+<td>启动握手时注入轴序表被调换两轴的畸形构型摘要</td>
+<td>握手校验器检出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mtext mathvariant="normal">actual</mtext></msub><mo>≠</mo><msub><mi>H</mi><mtext mathvariant="normal">contract</mtext></msub></mrow><annotation encoding="application/x-tex">H_{\text{actual}} \neq H_{\text{contract}}</annotation></semantics></math>
+，立即锁定 <code>K_p = 0</code> 并返回
+<code>AXIS_SIGNATURE_MISMATCH</code></td>
+<td>执行同一纯函数签名核验，拒绝激活伺服使能并返回相同的
+<code>AXIS_SIGNATURE_MISMATCH</code> 枚举码</td>
+<td><strong>发力前确定性零位移阻断</strong>，防止错位轴序输出力矩</td>
+</tr>
+<tr>
+<td><strong>用例 3：控制指令流中途中断 <code>260 ms</code></strong></td>
+<td>在第 <code>100</code> 拍后停止发送下行指令帧，持续
+<code>260 ms &gt; 250 ms</code></td>
+<td>看门狗单调时钟超期触发，平滑衰减主动跟踪项切入安全阻尼保持</td>
+<td>同一看门狗计时器在 <code>250 ms</code>
+触发，下发安全阻尼保持帧并置位 <code>WATCHDOG_HOLD</code></td>
+<td>上层进程崩溃或断线时，虚实两端在相同毫秒死线内收敛至安全保持态</td>
+</tr>
+<tr>
+<td><strong>用例 4：工装动作中途终止网关重启</strong></td>
+<td>提交 <code>unlatch_fixture(k_req=#92)</code> 写入
+<code>PENDING</code> 后、完工回执前终止网关进程并重启</td>
+<td>重启扫描预写账本发现 <code>#92</code>
+悬空未决，不假定已松开或未松开，置为 <code>UNKNOWN</code>
+待回读确认</td>
+<td>重启扫描同一预写账本，同样置 <code>#92</code> 为
+<code>UNKNOWN</code> ，先回读工业现场位移寄存器对账</td>
+<td>跨模拟桩、仿真联动与工业总线三类工装驱动，崩溃恢复幂等语义一致</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>适配层边界定位</strong>：防腐适配层的目的不是抹平仿真与真机的证据等级差异（血缘标签始终区分仿真与真机），而是统一软件接口、国际单位制、轴序安全门禁与故障状态机，使在仿真中验证成熟的规划与保护逻辑无需改动上层代码即可迁往真机台架。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part3-embodiment/04-capability-convergence.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">3.4 从声明能力到当前可用能力</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part3-embodiment/06-registration-and-discovery.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">3.6 能力注册、发现与比较</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s3-5-1" id="toc-s3-5-1">3.5.1
+同一个目标为什么需要不同的执行方式</a></li>
+<li><a href="#s3-5-2" id="toc-s3-5-2">3.5.2
+通用能力接口与本体适配边界</a></li>
+<li><a href="#s3-5-3" id="toc-s3-5-3">3.5.3
+用同一请求检验适配是否保持语义</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

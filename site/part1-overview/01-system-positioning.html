@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · article theme" />
+  <meta name="description" content="从连续动力学演化、部分可观测性与不可逆物理后果三大第一性约束出发，阐明协同具身智能体系统的理论闭环，并建立判断人工智能已真实作用于物理世界的四项充分必要准则。" />
+  <title>1.1 系统定位：AI
+如何进入物理世界 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-article.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-article">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html" aria-current="page">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 1 部分 · 系统概览与总体架构</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part1-overview/01-system-positioning.html" aria-current="page">1.1 系统定位：AI 如何进入物理世界</a></li>
+        <li><a href="../part1-overview/02-roles-and-boundaries.html">1.2 系统角色与职责边界</a></li>
+        <li><a href="../part1-overview/03-architecture-and-interfaces.html">1.3 总体架构与关键接口</a></li>
+        <li><a href="../part1-overview/04-tech-choices-and-tradeoffs.html">1.4 架构级技术选型与取舍</a></li>
+        <li><a href="../part1-overview/05-mechanisms-and-timescales.html">1.5 系统运行机制与时间尺度</a></li>
+        <li><a href="../part1-overview/06-heterogeneous-and-sim2real.html">1.6 异构接入与虚实运行</a></li>
+        <li><a href="../part1-overview/07-vmodel-verification.html">1.7 V 模型研发规范与验证体系</a></li>
+        <li><a href="../part1-overview/08-preview-boundaries.html">1.8 v4.0.0 Preview 的实现与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+    <li><a href="../part1-overview/01-system-positioning.html" aria-current="page">1.1 系统定位：AI 如何进入物理世界</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 1 部分 · 系统概览与总体架构</div>
+        <h1 class="title">1.1 系统定位：AI 如何进入物理世界</h1>
+        <p class="subtitle">物理世界的部分可观测与不可逆后果约束、协同具身智能体闭环模型及物理作用判定准则</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s1-1-1">1.1.1 物理世界给 AI 提出了哪些新问题</h2>
+<p>在纯数字信息空间中，大语言模型与软件智能体依赖三条隐含前提：第一，环境在推理期间保持静止，模型耗费数百毫秒或数秒生成文本及工具调用时，输入上下文不会按牛顿—欧拉动力学自发位移或倾覆；第二，状态在符号层可直接读取，数据库记录、抽象语法树或接口返回字段在给定权限下不存在几何遮挡歧义；第三，错误可由软件事务回滚，丢弃草稿或回滚数据库不会留下机械损伤与能量耗散。</p>
+<p>当人工智能通过具身本体（Embodied
+Agent）进入航空车间或机场机坪等物理现场时，上述三条前提同时失效，取而代之的是三道受物理定律约束的刚性边界：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>纯数字软件智能体（Digital AI）</th>
+<th>物理具身协同智能体（Embodied Agentic System）</th>
+<th>违背物理边界时的现场后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>时间演化公设</strong></td>
+<td>离散回合制：环境在模型思考间隙保持静止（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̇</mo></mover><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">\dot{\mathbf{x}} = \mathbf{0}</annotation></semantics></math>）</td>
+<td>连续并发演化：思考期间状态持续积分
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo>∫</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒖</mi><mo>,</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}(t_s + \Delta t) = \mathbf{x}(t_s) + \int f(\mathbf{x},\mathbf{u},\mathbf{w})\,\mathrm{d}\tau</annotation></semantics></math></td>
+<td>以 <code>450 ms</code> 前的旧坐标直接驱动伸臂，在
+<code>0.8 m/s</code> 行进中产生 <code>360 mm</code> 定位撞击偏差</td>
+</tr>
+<tr>
+<td><strong>观测认识论</strong></td>
+<td>符号完备可读：状态读取满足恒等无噪映射
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒛</mi><mo>≡</mo><mi mathvariant="bold-italic">𝒙</mi></mrow><annotation encoding="application/x-tex">\mathbf{z} \equiv \mathbf{x}</annotation></semantics></math></td>
+<td>局部带噪带延迟投影：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒛</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi mathvariant="bold-italic">𝝂</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z}(t_r) = h(\mathbf{x}(t_s), \mathbf{q}_w(t_s)) + \boldsymbol{\nu}(t_s)</annotation></semantics></math>
+，伴随自遮挡与阴影</td>
+<td>将双臂投射的金属阴影误判为孔位缺失，或将遮挡前的陈旧检测框一直当作当前位置</td>
+</tr>
+<tr>
+<td><strong>动作可逆性</strong></td>
+<td>逻辑幂等可回滚：计算失败可恢复快照，零物理动量输出</td>
+<td>不可逆动量与接触功交换：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="bold-italic">𝒑</mi><mo>=</mo><mo>∫</mo><msub><mi mathvariant="bold-italic">𝑭</mi><mtext mathvariant="normal">ext</mtext></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta \mathbf{p} = \int \mathbf{F}_{\text{ext}}\,\mathrm{d}t</annotation></semantics></math>
+，重力与摩擦不可撤销</td>
+<td>悬空提前张开夹爪导致工装跌落；回执丢包后盲目重发二次脉冲撞击运行中的夹具</td>
+</tr>
+<tr>
+<td><strong>多主体耦合</strong></td>
+<td>虚拟锁与弹性扩容：线程阻塞仅增加响应延迟</td>
+<td>共享三维欧氏空间与欠驱动重力场：窄走廊物理体积互斥，失衡超
+<code>150 ms</code> 即可能倾覆</td>
+<td>两台机器人在半宽 <code>0.45 m</code>
+走廊迎头相向死锁；慢速推理抢占控制核引发全身失稳跌倒</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>认知推理的高延迟、概率不确定性与物理控制的高频连续性、低容错要求之间，相差三个以上数量级的时间尺度：</p>
+<ul>
+<li><strong>非静止世界与计算时延的张力（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta t_{\text{infer}} &gt; 0</annotation></semantics></math>）</strong>：设环境与本体联合状态按连续微分方程
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\dot{\mathbf{x}}(t) = f(\mathbf{x}(t), \mathbf{u}(t), \mathbf{w}(t))</annotation></semantics></math>
+演化，最大运动速度上界为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">v_{\max}</annotation></semantics></math>
+、加速度上界为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">a_{\max}</annotation></semantics></math>
+。当认知模块基于源采样时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+的观测在决策时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>d</mi></msub><mo>=</mo><msub><mi>t</mi><mi>s</mi></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub></mrow><annotation encoding="application/x-tex">t_d = t_s + \Delta t_{\text{infer}}</annotation></semantics></math>
+给出行动建议时，真实状态与采样时刻状态的偏差上界随延迟扩张：</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">∥</mo><mo>≤</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mi>s</mi></msub><msub><mi>t</mi><mi>d</mi></msub></msubsup><mo stretchy="false" form="postfix">∥</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>τ</mi><mo>≈</mo><msub><mi>v</mi><mi mathvariant="normal">max</mi></msub><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>a</mi><mi mathvariant="normal">max</mi></msub><mi mathvariant="normal">Δ</mi><msubsup><mi>t</mi><mtext mathvariant="normal">infer</mtext><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\|\mathbf{x}(t_d) - \mathbf{x}(t_s)\| \le \int_{t_s}^{t_d} \|f(\mathbf{x}(\tau), \mathbf{u}(\tau), \mathbf{w}(\tau))\|\,\mathrm{d}\tau \approx v_{\max}\Delta t_{\text{infer}} + \frac{1}{2}a_{\max}\Delta t_{\text{infer}}^2</annotation></semantics></math></p>
+<ul>
+<li><strong>部分可观测与机载运动伪影混叠（Partial Observability &amp;
+Ego-Motion Aliasing）</strong>：双足人形机器人的传感器安装在由下肢
+<code>12</code> 轴与腰部 <code>3</code> 轴串联支撑的浮动躯干上。周期约
+<code>1.3 Hz</code> 的交替迈步横摆与最高 <code>30°</code>
+的腰部前倾俯仰，使传感器外参成为高维时变函数。单帧原始像素或激光点云既不完整，也不直接处于世界惯性系中。</li>
+<li><strong>不可逆接触力学与能量守恒边界（Irreversible Contact
+Mechanics）</strong>：物理抓取依靠指垫接触面上的法向夹紧力
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>n</mi></msub><annotation encoding="application/x-tex">f_n</annotation></semantics></math>
+与切向静摩擦力
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒇</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">∥</mo><mo>≤</mo><mi>μ</mi><msub><mi>f</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{f}_t\| \le \mu f_n</annotation></semantics></math>
+对抗重力与惯性力矩。一旦控制律输出突跳或越出摩擦锥，滑脱与碰撞在毫秒内便会发生。</li>
+</ul>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+1.1（符号提议与物理发力分离公理）</strong>：工作在非确定性时间尺度或概率采样模式下的认知模型，其输出仅构成「待核准的目标假设提议」；未经源时钟新鲜度核验、本体实时能力准入与高频安全包络守卫合取放行前，不得转化为物理驱动器的机械功输出。</p>
+  
+</aside>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="portal-paradigm-contrast" data-fig-uid="portal-paradigm-contrast-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/portal-paradigm-contrast.svg" alt="传统单体耦合 / 吸附作弊 vs FACRI 契约分层三联范式对比" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">传统单体耦合 / 吸附作弊 vs FACRI 契约分层三联范式对比</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="portal-paradigm-contrast-f0-drawer-anti_llm" class="diagram-drawer-panel" data-node-drawer="anti_llm" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">反模式：黑盒串行耦合</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">传统局限 · 实时性 · 阻塞主线程</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「反模式：黑盒串行耦合」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">指出传统单体脚本将语义推理与伺服周期置于同一执行流引发的实时性崩溃。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>紧耦合反模式</dd></div>
+      <div><dt>边界约束</dt><dd>大模型延迟直接串联电机 PD 环，造成总线超期与连锁跌倒碰撞</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/02-roles-and-boundaries.html#s1-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-paradigm-contrast-f0-drawer-sol_queue" class="diagram-drawer-panel" data-node-drawer="sol_queue" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">解法：有界异步队列</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 02 · 隔离墙 · 20 ms 排空</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「解法：有界异步队列」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">将所有波动性交互与模型推理吸收在系统层异步队列与信号量内。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>背压有界适配器 + 冻结 GIL</dd></div>
+      <div><dt>边界约束</dt><dd>GIL 锁定 0.0002 s；Gateway 队列上限 32；Task 失败限于本任务不扩散</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-paradigm-contrast-f0-drawer-sol_p0" class="diagram-drawer-panel" data-node-drawer="sol_p0" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">解法：多进程 硬实时环</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 03 · 端侧进程墙 · 200 Hz FIFO</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「解法：多进程 硬实时环」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">端侧控制以独立 POSIX 进程组隔离运行，免疫上层推理波动与单机故障传染。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 进程隔离 + 250ms 死人开关</dd></div>
+      <div><dt>边界约束</dt><dd>task_cmd_ring 校验 epoch/stamp_ns；1000 ms 失联自动切入本机 LOCAL_HOLD</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-paradigm-contrast-f0-drawer-anti_branch" class="diagram-drawer-panel" data-node-drawer="anti_branch" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">反模式：一机一源码</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">传统局限 · 扩展性 · 编译期分叉</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「反模式：一机一源码」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">指出跨形态扩充时复制整套控制节点导致的维护爆炸与越权风险。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>拷贝粘贴反模式</dd></div>
+      <div><dt>边界约束</dt><dd>关节索引与夹爪语义硬编码进控制节点，旧型号权限易混入新机型</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/01-embodiment-representation.html#s3-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-paradigm-contrast-f0-drawer-sol_pod" class="diagram-drawer-panel" data-node-drawer="sol_pod" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">解法：EmbodimentSpec</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Shared Core · 契约 · static_assert + CRC32</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「解法：EmbodimentSpec」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">用编译期锁死的零拷贝结构体统一承载双足、四足、轮腿与特种底盘。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>不可变二进制规约模式</dd></div>
+      <div><dt>边界约束</dt><dd>9 型 description.yaml 统一映射至 #[repr(C)] 定长关节槽位，消除业务硬编码</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-paradigm-contrast-f0-drawer-sol_synth" class="diagram-drawer-panel" data-node-drawer="sol_synth" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">解法：单调能力收敛</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 03 · 能力综合 · 启动期单调交集</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「解法：单调能力收敛」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在控制与规划入口前把静态定义、硬件实测与场景限制统一收敛。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只可收窄格代数</dd></div>
+      <div><dt>边界约束</dt><dd>下游仅可禁用能力位；零核心代码改动即可接入 9 类异构装备</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-paradigm-contrast-f0-drawer-anti_weld" class="diagram-drawer-panel" data-node-drawer="anti_weld" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">反模式：吸附与假绿</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">传统局限 · 可信度 · 掩盖力学失效</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「反模式：吸附与假绿」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">指出高帧率伪造抓取与外观碰撞混用导致仿真结论无法移行到真实物理世界。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>作弊外推反模式</dd></div>
+      <div><dt>边界约束</dt><dd>以刚性吸附掩盖滑移、以 RTF 门限切断长尾样本或混用外观模型与碰撞资格</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/04-digital-twin-modeling.html#s2-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-paradigm-contrast-f0-drawer-sol_contact" class="diagram-drawer-panel" data-node-drawer="sol_contact" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">解法：纯接触力学栈</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Plane 04 · 物理真实 · MuJoCo 4.0.1 float64</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「解法：纯接触力学栈」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">坚持无作弊刚体接触物理，确保每一步抓放都经受真实重力与摩擦检验。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>零吸附纯摩擦接触 + 导纳着陆</dd></div>
+      <div><dt>边界约束</dt><dd>448 对显式接触、双层柔顺指垫与纯臂力控释放，实测 510/510 通过</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/04-digital-twin-modeling.html#s2-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-paradigm-contrast-f0-drawer-sol_ladder" class="diagram-drawer-panel" data-node-drawer="sol_ladder" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">解法：T0–T4 验证阶梯</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">治理边界 · 实证 · 废除 RTF 0.5 停机</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「解法：T0–T4 验证阶梯」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">用五级证据阶梯严禁跨代与跨级外推，守住工程诚实度底线。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>反外推分层证据链</dd></div>
+      <div><dt>边界约束</dt><dd>保留 R4 V0 FAIL 原始记录；preview_only 隔离外观；仅操作员可停机</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "portal-paradigm-contrast", "title": "传统单体耦合 / 吸附作弊 vs FACRI 契约分层三联范式对比", "kicker": "PORTAL VIEW 04 · THREE ARCHITECTURAL CONTRASTS", "meta": "时序隔离 · 构型复用 · 纯接触物理可信", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "CONTRAST 01 · TIMING", "title": "自主推理与硬实时控制", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "CONTRAST 02 · EMBODIMENT", "title": "多机型扩展与代码耦合", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "CONTRAST 03 · PHYSICAL TRUTH", "title": "仿真帧率与移行可信度", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "anti_llm", "title": "反模式：黑盒串行耦合", "role_pill": "0.5–5s 抖动穿透总线", "layer": "传统局限 · 实时性", "freq": "阻塞主线程", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "../part1-overview/02-roles-and-boundaries.html#s1-2-2", "same_page": false}, {"id": "sol_queue", "title": "解法：有界异步队列", "role_pill": "Queue(32) · 0.2ms GIL", "layer": "Plane 02 · 隔离墙", "freq": "20 ms 排空", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "sol_p0", "title": "解法：多进程 硬实时环", "role_pill": "P0 200 Hz · LOCAL_HOLD", "layer": "Plane 03 · 端侧进程墙", "freq": "200 Hz FIFO", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "anti_branch", "title": "反模式：一机一源码", "role_pill": "分支拷贝与硬编码", "layer": "传统局限 · 扩展性", "freq": "编译期分叉", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "../part3-embodiment/01-embodiment-representation.html#s3-1-1", "same_page": false}, {"id": "sol_pod", "title": "解法：EmbodimentSpec", "role_pill": "0x454D4553 · 9 组切片", "layer": "Shared Core · 契约", "freq": "static_assert + CRC32", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": false}, {"id": "sol_synth", "title": "解法：单调能力收敛", "role_pill": "L1 ∧ HAL ∧ L2", "layer": "Plane 03 · 能力综合", "freq": "启动期单调交集", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": false}, {"id": "anti_weld", "title": "反模式：吸附与假绿", "role_pill": "<weld> 伪造 + RTF 截断", "layer": "传统局限 · 可信度", "freq": "掩盖力学失效", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "../part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "sol_contact", "title": "解法：纯接触力学栈", "role_pill": "condim=6 · 510/510", "layer": "Plane 04 · 物理真实", "freq": "MuJoCo 4.0.1 float64", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "../part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "sol_ladder", "title": "解法：T0–T4 验证阶梯", "role_pill": "保留失败 · 人工停机", "layer": "治理边界 · 实证", "freq": "废除 RTF 0.5 停机", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "../part6-verification/05-verification-tiers.html#s6-5-2", "same_page": false}], "edges": [{"source": "anti_llm", "target": "sol_queue", "label": "解耦跃迁", "flow": "timing", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_queue", "target": "sol_p0", "label": "epoch/SHM", "flow": "timing", "tone": "forest", "dashed": false, "both": false}, {"source": "anti_branch", "target": "sol_pod", "label": "契约收口", "flow": "embodiment", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_pod", "target": "sol_synth", "label": "单调交集", "flow": "embodiment", "tone": "forest", "dashed": false, "both": false}, {"source": "anti_weld", "target": "sol_contact", "label": "去吸附", "flow": "truth", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_contact", "target": "sol_ladder", "label": "T0–T4", "flow": "truth", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
+<h2 id="s1-1-2">1.1.2 风行·天枢对 Agentic Robotic System 的架构回答</h2>
+<p>面对上述物理约束，现有两类常见技术路线各有明显局限：传统刚性自动化适合在封闭工位内重复固定轨迹，但面对开放自然语言指令、工位动态占用或异构机群协作时缺乏在线重排能力；纯端到端像素到力矩黑盒路线试图用单一神经网络跨越从图像理解到
+<code>200 Hz</code>
+关节稳定的全部层级，难以提供可审计的无碰撞包络与负载裕度上界，也难以在多机共享走廊与外部机床联锁中保证无死锁。</p>
+<p>风行·天枢定义的协同具身智能体系统（Agentic Robotic
+System）没有把概率大模型直接串在伺服驱动器前端，而是构建了<strong>概率语义提议与确定性物理控制正交配合的四算子分层闭环</strong>。设人类在时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math>
+表达高层意图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>
+，系统的端到端状态变换由四个职责明确的算子复合而成：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒛</mi><mrow><mn>1</mn><mo>:</mo><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mover><mo>→</mo><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">state</mtext></msub></mover><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>∣</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><msub><mi>τ</mi><mtext mathvariant="normal">ttl</mtext></msub><mo>,</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="postfix">)</mo><mover><mo>→</mo><mrow><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">agent</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>,</mo><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow></mover><mi mathvariant="script">𝒢</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo>,</mo><mi mathvariant="script">ℛ</mi><mo>,</mo><mi mathvariant="normal">Δ</mi><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mover><mo>→</mo><mrow><msub><mi mathvariant="script">𝒦</mi><mtext mathvariant="normal">rt</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo>,</mo><mtext mathvariant="normal">lease</mtext><mo>,</mo><mn>200</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> Hz</mtext></mrow><mo stretchy="false" form="postfix">)</mo></mrow></mover><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mover><mo>→</mo><msub><mi mathvariant="script">𝒱</mi><mtext mathvariant="normal">indep</mtext></msub></mover><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">𝒴</mi><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mi>a</mi></msub><mo>,</mo><msub><mi>t</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">True</mtext><mo>,</mo><mtext mathvariant="normal">False</mtext><mo>,</mo><mtext mathvariant="normal">Unknown</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbf{z}_{1:k}(t_s) \xrightarrow{\mathcal{E}_{\text{state}}} \hat{\mathbf{x}}(t \mid t_s, \tau_{\text{ttl}}, \mathcal{L}) \xrightarrow{\mathcal{P}_{\text{agent}}(I, \mathcal{C}_{\text{live}})} \mathcal{G}(V, E, \mathcal{R}, \Delta h) \xrightarrow{\mathcal{K}_{\text{rt}}(e, \text{lease}, 200\text{ Hz})} \mathbf{u}(t) \xrightarrow{\mathcal{V}_{\text{indep}}} \Phi(\mathcal{Y}_{[t_a, t_b]}) \in \{\text{True}, \text{False}, \text{Unknown}\}</annotation></semantics></math></p>
+<p>上式各算子与状态变量的物理定义及运行量级如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>符号与算子</th>
+<th>物理与系统定义</th>
+<th>量纲 / 数学空间</th>
+<th>典型运行尺度与失效门限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒛</mi><mrow><mn>1</mn><mo>:</mo><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z}_{1:k}(t_s)</annotation></semantics></math></td>
+<td>第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>…</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">1 \dots k</annotation></semantics></math>
+路异构传感器在源物理时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+捕获的原始局部观测切片</td>
+<td>点云
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>N</mi><mo>×</mo><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">\mathbb{R}^{N \times 3}</annotation></semantics></math>
+/ 图像 / 编码器
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">rad</mtext><annotation encoding="application/x-tex">\text{rad}</annotation></semantics></math></td>
+<td>激光 <code>10 Hz</code>、关节反馈
+<code>200 Hz</code>；禁止用接收时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>r</mi></msub><annotation encoding="application/x-tex">t_r</annotation></semantics></math>
+覆盖源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">state</mtext></msub><mo>↦</mo><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\mathcal{E}_{\text{state}} \mapsto \hat{\mathbf{x}}</annotation></semantics></math></td>
+<td>带时空血缘的状态估计：融合动态腰部外参，输出带有效期
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mtext mathvariant="normal">ttl</mtext></msub><annotation encoding="application/x-tex">\tau_{\text{ttl}}</annotation></semantics></math>
+与祖先血缘集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℒ</mi><annotation encoding="application/x-tex">\mathcal{L}</annotation></semantics></math>
+的世界五元组</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SE</mtext><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>n</mi></msup><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\text{SE}(3) \times \mathbb{R}^n \times [0,1]</annotation></semantics></math></td>
+<td>遮挡期间置信度按
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msup><annotation encoding="application/x-tex">e^{-\lambda \Delta t}</annotation></semantics></math>
+衰减，跌破 <code>0.25</code> 降为未知态</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}(t)</annotation></semantics></math></td>
+<td>本体实时有效能力集：静态构型声明、硬件健康诊断与场景策略约束的单调交集</td>
+<td>有限偏序交半格
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>∩</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathcal{P}(\Sigma), \cap)</annotation></semantics></math></td>
+<td>下游只允许收窄能力子集，局部夹爪限流时毫秒级剔除双臂重载技能</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">agent</mtext></msub><mo>↦</mo><mi mathvariant="script">𝒢</mi></mrow><annotation encoding="application/x-tex">\mathcal{P}_{\text{agent}} \mapsto \mathcal{G}</annotation></semantics></math></td>
+<td>受限任务图编译算子：将消歧后的目标编译为带资源锁区间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℛ</mi><annotation encoding="application/x-tex">\mathcal{R}</annotation></semantics></math>
+与持物守恒
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">\Delta h</annotation></semantics></math>
+的有向无环图</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">DAG</mtext><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{DAG}(V, E)</annotation></semantics></math>
+，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>v</mi><mo>∈</mo><mi>V</mi></mrow></msub><mi mathvariant="normal">Δ</mi><msub><mi>h</mi><mi>v</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_{v \in V} \Delta h_v = 0</annotation></semantics></math></td>
+<td>标准工艺采用毫秒级模板编译，异构重组执行五维连续代价优选</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒦</mi><mtext mathvariant="normal">rt</mtext></msub><mo>↦</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{K}_{\text{rt}} \mapsto \mathbf{u}(t)</annotation></semantics></math></td>
+<td>多时间尺度受控执行算子：在纪元令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+与单写者租约保护下输出平滑关节阻抗指令</td>
+<td>力矩
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">N</mtext><mo>⋅</mo><mtext mathvariant="normal">m</mtext></mrow><annotation encoding="application/x-tex">\text{N}\cdot\text{m}</annotation></semantics></math>
+/ 期望角
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">rad</mtext><annotation encoding="application/x-tex">\text{rad}</annotation></semantics></math></td>
+<td>硬实时环 <code>200 Hz</code>（<code>5.0 ms</code>），上游断流超
+<code>250 ms</code> 自动切入阻尼保持</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒱</mi><mtext mathvariant="normal">indep</mtext></msub><mo>↦</mo><mi mathvariant="normal">Φ</mi></mrow><annotation encoding="application/x-tex">\mathcal{V}_{\text{indep}} \mapsto \Phi</annotation></semantics></math></td>
+<td>异源正交结果核验算子：在连续驻留窗口
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mi>a</mi></msub><mo>,</mo><msub><mi>t</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_a, t_b]</annotation></semantics></math>
+内联合本体与外部物理证据判定三值真值</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">True</mtext><mo>,</mo><mtext mathvariant="normal">False</mtext><mo>,</mo><mtext mathvariant="normal">Unknown</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\text{True}, \text{False}, \text{Unknown}\}</annotation></semantics></math></td>
+<td>位置 <code>≤ 50 mm</code>、速度 <code>≤ 0.03 m/s</code>
+且连续静稳驻留 <code>≥ 2.0 s</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>这一四算子结构包含四层解耦：</p>
+<ol type="1">
+<li><strong>认识论解耦（带血缘与有效期的状态估计
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">state</mtext></msub><annotation encoding="application/x-tex">\mathcal{E}_{\text{state}}</annotation></semantics></math>）</strong>：不维护无时间戳的全局静态真值表。进入规划器的空间位姿均携带源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+与血缘根集合
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℒ</mi><annotation encoding="application/x-tex">\mathcal{L}</annotation></semantics></math>
+，用于识别过期记忆与同源派生回声。</li>
+<li><strong>权责解耦（受实时能力半格
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}</annotation></semantics></math>
+约束的任务图规划
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒫</mi><mtext mathvariant="normal">agent</mtext></msub><annotation encoding="application/x-tex">\mathcal{P}_{\text{agent}}</annotation></semantics></math>）</strong>：将开放语义理解与物理可行性审查分开。语言模型处理自然语言指代与分类；任务图是否合法，则由无环拓扑检查、线性持物守恒与空间互斥区间核验决定。</li>
+<li><strong>频率与故障解耦（单写者租约与 <code>200 Hz</code> 实时控制环
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒦</mi><mtext mathvariant="normal">rt</mtext></msub><annotation encoding="application/x-tex">\mathcal{K}_{\text{rt}}</annotation></semantics></math>）</strong>：即使上层视觉推理耗时
+<code>1.5 s</code>
+或跨机网络闪断，机载高频平衡环仍在无垃圾回收、无动态堆分配的独立进程组中维持站姿稳定与碰撞包络护盾。</li>
+<li><strong>裁判解耦（异源独立结果核验
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒱</mi><mtext mathvariant="normal">indep</mtext></msub><annotation encoding="application/x-tex">\mathcal{V}_{\text{indep}}</annotation></semantics></math>）</strong>：不以「控制器走完轨迹」自证任务完成，每次取放与工装交接均需取得正交物理通道（如台面接触支撑力或工装独立位移传感器）的连续驻留确认。</li>
+</ol>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>为什么采用三值核验逻辑而非布尔二值逻辑</strong>：在部分可观测现场，「传感器被遮挡尚未看清」（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">Unknown</mtext><annotation encoding="application/x-tex">\text{Unknown}</annotation></semantics></math>）与「观测到零件滑落」（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">False</mtext><annotation encoding="application/x-tex">\text{False}</annotation></semantics></math>）对应不同的控制响应。面对
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">Unknown</mtext><annotation encoding="application/x-tex">\text{Unknown}</annotation></semantics></math>
+，合理动作是保持当前安全携物姿态原地驻留重观测；面对
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">False</mtext><annotation encoding="application/x-tex">\text{False}</annotation></semantics></math>
+，才需转入异常退避与人工介入。将未知强行压缩为布尔二值，容易导致系统要么误报成功，要么过早报错停机。</p>
+  
+</aside>
+<h2 id="s1-1-3">1.1.3 怎样判断智能已经作用于物理世界</h2>
+<p>在具身系统教学与工程验收中，区分一段「预编排开环轨迹演示」与一次「智能体真实作用于物理世界的闭环作业」，需要核对以下四项相互独立的因果证据是否在同一单调时间轴上同时成立：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>判定要素</th>
+<th>核心可证伪追问</th>
+<th>合格闭环证据的数学与物理形态</th>
+<th>典型伪闭环反例（一票否决）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>一、前提敏感的决策分流</strong></td>
+<td>当环境初始前提或本体能力改变时，决策拓扑是否随之调整？</td>
+<td>相同指令下：槽位欠定时输出零副作用追问；下游工位忙碌时转入缓冲区持物驻留；单机夹爪限流时改派异构健康友机</td>
+<td>忽略现场传感器反馈，对任何初态重放同一组固定动作序列</td>
+</tr>
+<tr>
+<td><strong>二、纯接触力学驱动的受控动作</strong></td>
+<td>工件位移是否完全由受限关节力矩与接触摩擦锥产生？</td>
+<td>满足关节限位、非对称斜率与支撑多边形裕度；纯悬空阶段台面托力降为
+<code>0.000 N</code> ，依靠指垫法向力（约
+<code>2.45 N</code>）与静摩擦力承载</td>
+<td>在仿真或演示中借助父子坐标刚性焊接（虚拟吸附）或零重力运动学瞬移搬运物体</td>
+</tr>
+<tr>
+<td><strong>三、异源正交的驻留结果确认</strong></td>
+<td>目标达成是否经独立于动作发出方的外部物理量在稳态窗口内证实？</td>
+<td>同时收齐本体动作终态回执与外部正交物理证据（台面接触反力建立或工装位移开关翻转），且连续驻留达标</td>
+<td>仅凭运动规划器走完最后一拍插值点或内部布尔标志置位，即宣告工序成功</td>
+</tr>
+<tr>
+<td><strong>四、反后见之明的双向因果溯源</strong></td>
+<td>事后能否从物理接触瞬时反查当时的决策认知视界？</td>
+<td>四元证据包在统一单调时钟下双向锚定，可重构决策时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><annotation encoding="application/x-tex">t_d^-</annotation></semantics></math>
+已抵达的观测集合
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math></td>
+<td>仅有无时间戳的事后剪辑录屏，无法对齐控制发力时刻与传感器真实曝光时刻</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="定量贯通算例四机产线受阻驻留与纯摩擦交接的物理记录">定量贯通算例：四机产线受阻驻留与纯摩擦交接的物理记录</h3>
+<p>以航空制造四机连续产线中四号双足人形机器人（<code>R4</code>）的一次上料、转运与受阻恢复过程为例，核对上述四项要素的定量对应关系：</p>
+<ol type="1">
+<li><strong>状态依赖编排与进站精停（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0.0</mn><mo>,</mo><mn>42.5</mn><mo stretchy="false" form="postfix">]</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">t \in [0.0, 42.5]\text{ s}</annotation></semantics></math>）</strong>：系统读取到上料区工装就位且
+<code>R4</code> <code>31</code>
+轴健康在线（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}</annotation></semantics></math>
+包含双臂闭链搬运能力），签发纪元令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">e = 11</annotation></semantics></math>
+与工位区间互斥锁。<code>R4</code> 经 <code>1.3 Hz</code>
+步态横摆解耦（参考中心波动压制至
+<code>0.234 mm</code>）抵达操作锚点，终端三态滞回伺服将底盘位置误差收敛至
+<code>18 mm ≤ 25 mm</code> 、航向误差收敛至
+<code>0.024 rad ≤ 0.04 rad</code> 。</li>
+<li><strong>控制权交接与纯摩擦托举（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>42.5</mn><mo>,</mo><mn>68.0</mn><mo stretchy="false" form="postfix">]</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">t \in [42.5, 68.0]\text{ s}</annotation></semantics></math>）</strong>：确认躯干俯仰振荡衰减达标后，写租约原子递增至
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">e = 12</annotation></semantics></math>
+并切换操作期上肢惯量快照。<code>17</code> 轴求解器从 <code>49</code>
+组位置候选中筛出全序列无碰撞轨迹，先以末端 <code>≤ 50 mm</code>
+触发工装双阶按钮使能，再令四块平行柔顺指垫建立约 <code>2.45 N</code>
+对称法向夹紧力；托离瞬间台面垂直支撑力归零，随后沿本次已发送关节前缀逆序退出窄腔。</li>
+<li><strong>下游忙碌下的原地驻留恢复与异源核验（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>68.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">t &gt; 68.0\text{ s}</annotation></semantics></math>）</strong>：在早期基线版本
+<code>V0</code> 中，<code>R4</code> 遇到下游工位忙碌未开放接收许可时，于
+<code>200.08 s</code> 直接中止任务退出；引入忙碌区分与持物驻留复查规则的
+<code>V1</code> 版本中，<code>R4</code>
+在工位缓冲区维持双掌闭链夹持原地等待并周期复查（单次典型等待
+<code>76.8 s</code>），待工位空闲后自动续接投料，在
+<code>949.83 s</code> 连续运行中走完全部 <code>9</code>
+项流转目标，每次放件均经台面支撑反力与连续驻留谓词双重核准。</li>
+</ol>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>边界提示</strong>：单次标称工况跑通不等于物理闭环具备抗扰韧性。缺少受扰恢复（如忙碌驻留、迟到报文拦截、窄门奇异阻尼）与异源负例拦截测试的顺畅演示，无法排除同源回声与并发竞态缺陷。本书各章均并列分析正常闭环机制与现场失效反例。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../index.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">风行·天枢 v4.0.0 Preview</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part1-overview/02-roles-and-boundaries.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">1.2 系统角色与职责边界</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s1-1-1" id="toc-s1-1-1">1.1.1 物理世界给 AI
+提出了哪些新问题</a></li>
+<li><a href="#s1-1-2" id="toc-s1-1-2">1.1.2 风行·天枢对 Agentic Robotic
+System 的架构回答</a></li>
+<li><a href="#s1-1-3" id="toc-s1-1-3">1.1.3
+怎样判断智能已经作用于物理世界</a>
+<ul>
+<li><a href="#定量贯通算例四机产线受阻驻留与纯摩擦交接的物理记录"
+id="toc-定量贯通算例四机产线受阻驻留与纯摩擦交接的物理记录">定量贯通算例：四机产线受阻驻留与纯摩擦交接的物理记录</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

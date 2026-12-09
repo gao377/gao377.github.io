@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="揭示多份成功回执引用同一端侧状态源的伪独立风险，确立动作执行通道与结果观测通道物理正交的独立核验公理，并通过真实研发过程中捕获并封堵的「缺接触支撑仍误报释放成功」反例检验核验器的保守否决能力。" />
+  <title>6.2
+独立核验与结果判定 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 6 部分 · 结果验证、运行证据与演化</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part6-verification/01-goal-predicates.html">6.1 目标与成功判据</a></li>
+        <li><a href="../part6-verification/02-independent-verification.html" aria-current="page">6.2 独立核验与结果判定</a></li>
+        <li><a href="../part6-verification/03-evidence-chain.html">6.3 运行证据的记录与关联</a></li>
+        <li><a href="../part6-verification/04-replay-and-causality.html">6.4 回放、重建与因果分析</a></li>
+        <li><a href="../part6-verification/05-verification-tiers.html">6.5 验证层级与结论适用范围</a></li>
+        <li><a href="../part6-verification/06-failure-diagnosis.html">6.6 失败诊断与经验沉淀</a></li>
+        <li><a href="../part6-verification/07-constrained-evolution.html">6.7 受约束演化与改进验证</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+    <li><a href="../part6-verification/02-independent-verification.html" aria-current="page">6.2 独立核验与结果判定</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 6 部分 · 结果验证、运行证据与演化</div>
+        <h1 class="title">6.2 独立核验与结果判定</h1>
+        <p class="subtitle">单源回声谬误的数学本质、正交物理观测通道选择准则以及矛盾与缺失证据下的保守否决检验</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s6-2-1">6.2.1 多份成功回执可能来自同一个判断</h2>
+<p>确立时空连续驻留谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+之后，还需审视一个容易在多模块集成中被掩盖的问题：<strong>代入谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+求值的证据流，是由哪个主体观测、从哪条因果通路产生的？</strong></p>
+<p>在分布式机器人软件中，常见的一类隐患是<strong>单源回声室效应（Single-Source
+Echo-Chamber
+Fallacy）</strong>。表面上看，结果核验器同时收到了三份一致的确认记录：</p>
+<ol type="1">
+<li><strong>记录甲</strong>：端侧上肢运动控制器上报的「受控释放轨迹与张爪指令已执行完毕回执（<code>ActionCompleted</code>）」；</li>
+<li><strong>记录乙</strong>：端侧本体状态代理广播的「本机当前持物槽位已由
+<code>h_4</code> 清空为 <code>NONE</code>」；</li>
+<li><strong>记录丙</strong>：三维监控界面场景树上报的「四号工装父坐标系已从机器人手掌切换至二区加工台面」。</li>
+</ol>
+<p>三份记录均指向「放件完成」。但沿着软件调用图追踪其信息血缘（Causal
+Lineage
+Tracing）便会发现：记录乙的持物清空与记录丙的场景树挂点切换，均是在收到记录甲「张爪指令发完」当拍由端侧软件内部条件分支自动派生的内存状态更新，全过程并无任何外部传感器或接触力通道去核实工装是否真实稳落在加工台面上。</p>
+<p>以概率图模型的条件独立性表述：设客观物理世界中「工件真实稳卧目标台面」的隐变量为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">Z \in \{0, 1\}</annotation></semantics></math>
+，执行器内部控制完成标志为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+，由
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+纯软件派生的账本与界面状态为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mo>′</mo></msup><mo>,</mo><msup><mi>A</mi><mo>″</mo></msup></mrow><annotation encoding="application/x-tex">A&#39;, A&#39;&#39;</annotation></semantics></math>
+。由于因果图呈退化链
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><msup><mi>A</mi><mo>′</mo></msup><mo>→</mo><msup><mi>A</mi><mo>″</mo></msup></mrow><annotation encoding="application/x-tex">A \to A&#39; \to A&#39;&#39;</annotation></semantics></math>
+且缺少来自环境结果
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+的物理反馈闭合，在给定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+的条件下，派生状态关于真实物理结果的条件互信息恒等于零：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mspace width="0.167em"></mspace><mo>;</mo><mspace width="0.167em"></mspace><msup><mi>A</mi><mo>′</mo></msup><mo>,</mo><msup><mi>A</mi><mo>″</mo></msup><mspace width="0.278em"></mspace><mo stretchy="true" form="infix">|</mo><mspace width="0.278em"></mspace><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≡</mo><mn>0</mn><mspace width="1.0em"></mspace><mo>⟹</mo><mspace width="1.0em"></mspace><mi>P</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>=</mo><mn>1</mn><mspace width="0.278em"></mspace><mo stretchy="true" form="infix">|</mo><mspace width="0.278em"></mspace><mi>A</mi><mo>=</mo><mn>1</mn><mo>,</mo><msup><mi>A</mi><mo>′</mo></msup><mo>=</mo><mn>1</mn><mo>,</mo><msup><mi>A</mi><mo>″</mo></msup><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≡</mo><mi>P</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>=</mo><mn>1</mn><mspace width="0.278em"></mspace><mo stretchy="true" form="infix">|</mo><mspace width="0.278em"></mspace><mi>A</mi><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I\!\left(Z \,;\, A&#39;, A&#39;&#39; \;\middle|\; A\right) \equiv 0 \quad \implies \quad P\!\left(Z = 1 \;\middle|\; A = 1, A&#39; = 1, A&#39;&#39; = 1\right) \equiv P\!\left(Z = 1 \;\middle|\; A = 1\right)</annotation></semantics></math></p>
+<p>也就是说，叠加再多同源派生回执，其故障检出能力与单看执行器内部完成标志并无区别：一旦工装在张爪时被机柜内壁线束勾住悬停、或沿台面边缘滑落，三份同源回执仍会一致报告「放置成功」，进而误导下游机床提前关闭防护门。</p>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>认识论正交独立核验公理
+6.2（禁止执行器自证物理后果公理）</strong>：旨在改变外部物理环境、转移刚体持物责任或触发跨主体设施状态跃迁的工序节点，其最终通过判定（<code>VERIFIED_PASS</code>）禁止仅由动作发起方的内部控制轨迹完成态或其同源软件派生状态自证；<strong>必须合取一条在物理传感模态与软件因果血缘上正交于执行器的独立外部观测证据
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mo>⟂</mo></msub><annotation encoding="application/x-tex">E_{\perp}</annotation></semantics></math></strong>
+。</p>
+  
+</aside>
+<h2 id="s6-2-2">6.2.2 按目标选择核验来源</h2>
+<p>不同具身技能作用于不同的物理自由度与能量界面，需要配对物理机理正交的独立核验通道。「同源派生伪核验（由血缘检查器拦截）」与「执行回执
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+异源独立物理证据双因子合取放行」的结构对比如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-orthogonal-dual-factor" data-fig-uid="flow-orthogonal-dual-factor-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 6.2-1：若仅凭关节期望角到位或夹爪闭合行程即自报「抓取成功」，一旦发生空抓或滑脱将引发灾难性连锁误判；必须引入失效模态正交的第二物理观测源交叉核实。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-orthogonal-dual-factor-v0-drawer-act_cmd" class="diagram-drawer-panel" data-node-drawer="act_cmd" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">执行器本体内部控制回路</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Factor A · Proprioception · 本体内源信号</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「执行器本体内部控制回路」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供必要但不充分的第一内部观测。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>仅能证明「电机按指令走完了行程」</dd></div>
+      <div><dt>边界约束</dt><dd>无法区分「夹住工件」与「抓空闭合到底」</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-orthogonal-dual-factor-v0-drawer-echo_bad" class="diagram-drawer-panel" data-node-drawer="echo_bad" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">反例：同源回声自证通过</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Anti-Pattern · Self-Echo · 严禁采用</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「反例：同源回声自证通过」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">典型高危工程反例。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>直接将控制器返回码 0 当作世界状态变更真值</dd></div>
+      <div><dt>边界约束</dt><dd>一旦滑脱即导致空手搬运与工装撞击</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-orthogonal-dual-factor-v0-drawer-ext_orth" class="diagram-drawer-panel" data-node-drawer="ext_orth" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">异源物理传感器正交观测通道</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Factor B · Exteroception · 物理正交模态</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「异源物理传感器正交观测通道」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供与执行器完全独立的物理结果证据。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>与电机编码器无共享漂移源的外部物理量</dd></div>
+      <div><dt>边界约束</dt><dd>如：双指垫法向接触力建立 ∧ 工装位移计弹起回执</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-orthogonal-dual-factor-v0-drawer-arb_ver" class="diagram-drawer-panel" data-node-drawer="arb_ver" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">独立核验裁决器 (双因子合取)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Independent Verifier · 只读独立进程</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「独立核验裁决器 (双因子合取)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">构成高可信物理任务闭环的铁律裁判。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>仅当本体行程、外部力/位移回执与驻留时长同时达标才签发 PASS</dd></div>
+      <div><dt>边界约束</dt><dd>双源矛盾立即置为悬疑态并阻断下游工序解锁</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-orthogonal-dual-factor", "kicker": "L2 INDEPENDENT VERIFICATION · ORTHOGONAL DUAL-FACTOR CHECK", "title": "执行器自报回声反例 vs 异源正交双因子独立核验拓扑", "meta": "控制器绝不能既当运动员又当裁判员", "rankdir": "LR", "nodes": [{"id": "act_cmd", "title": "执行器本体内部控制回路", "role_pill": "关节角到位 / 夹爪闭合行程", "layer": "Factor A · Proprioception", "freq": "本体内源信号", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "仅能证明「电机按指令走完了行程」", "contracts": "无法区分「夹住工件」与「抓空闭合到底」", "summary": "提供必要但不充分的第一内部观测。", "target": "part6-verification/02-independent-verification.html#s6-2-1", "target_href": "../part6-verification/02-independent-verification.html#s6-2-1", "same_page": true}, {"id": "echo_bad", "title": "反例：同源回声自证通过", "role_pill": "空抓/打滑漏检 → 下游连环崩塌", "layer": "Anti-Pattern · Self-Echo", "freq": "严禁采用", "tone": "terracotta", "status": "I", "dashed": true, "flows": ["all"], "pattern": "直接将控制器返回码 0 当作世界状态变更真值", "contracts": "一旦滑脱即导致空手搬运与工装撞击", "summary": "典型高危工程反例。", "target": "part6-verification/02-independent-verification.html#s6-2-1", "target_href": "../part6-verification/02-independent-verification.html#s6-2-1", "same_page": true}, {"id": "ext_orth", "title": "异源物理传感器正交观测通道", "role_pill": "台面支撑反力卸载 / 工装 LVDT / 独立视觉", "layer": "Factor B · Exteroception", "freq": "物理正交模态", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "与电机编码器无共享漂移源的外部物理量", "contracts": "如：双指垫法向接触力建立 ∧ 工装位移计弹起回执", "summary": "提供与执行器完全独立的物理结果证据。", "target": "part6-verification/02-independent-verification.html#s6-2-2", "target_href": "../part6-verification/02-independent-verification.html#s6-2-2", "same_page": true}, {"id": "arb_ver", "title": "独立核验裁决器 (双因子合取)", "role_pill": "Factor A ∧ Factor B ∧ 连续驻留", "layer": "Independent Verifier", "freq": "只读独立进程", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "仅当本体行程、外部力/位移回执与驻留时长同时达标才签发 PASS", "contracts": "双源矛盾立即置为悬疑态并阻断下游工序解锁", "summary": "构成高可信物理任务闭环的铁律裁判。", "target": "part6-verification/02-independent-verification.html#s6-2-3", "target_href": "../part6-verification/02-independent-verification.html#s6-2-3", "same_page": true}], "edges": [{"source": "act_cmd", "target": "echo_bad", "label": "单源直通反例", "tone": "terracotta", "flow": "all", "dashed": true, "both": false}, {"source": "act_cmd", "target": "arb_ver", "label": "本体行程因子 A", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "ext_orth", "target": "arb_ver", "label": "异源物理因子 B", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一四类核心具身工序的正交双因子合取核验矩阵">一、四类核心具身工序的正交双因子合取核验矩阵</h3>
+<p>在独立核验引擎中，节点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+签署验证通过的充要条件为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">VerifiedPass</mtext><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>⇔</mo><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">ℰ</mi><mtext mathvariant="normal">resp</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">ActionCompleted</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">因子一：执行主体动作闭环（必要非充分）</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Lineage</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>E</mi><mo>⟂</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>∩</mo><mtext mathvariant="normal">ActuatorChain</mtext><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>⌀</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">血缘正交性断言</mtext></munder><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><munder><munder><mrow><msub><mi mathvariant="normal">Φ</mi><mi>v</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mo>⟂</mo></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">因子二：异源物理驻留谓词为真</mtext></munder></mrow><annotation encoding="application/x-tex">\text{VerifiedPass}(v) \iff \underbrace{\left(\mathcal{E}_{\text{resp}}(v) = \text{ActionCompleted}\right)}_{\text{因子一：执行主体动作闭环（必要非充分）}} \;\land\; \underbrace{\left(\text{Lineage}(E_{\perp}) \cap \text{ActuatorChain}(v) = \varnothing\right)}_{\text{血缘正交性断言}} \;\land\; \underbrace{\Phi_v\!\left(E_{\perp}\right)}_{\text{因子二：异源物理驻留谓词为真}}</annotation></semantics></math></p>
+<p>车间与机坪四类高频工序的双因子正交配对规范如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>物理工序目标类别</th>
+<th>因子一：执行主体内部回执（仅证「已施力」）</th>
+<th>因子二：正交独立物理核验源
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mo>⟂</mo></msub><annotation encoding="application/x-tex">E_{\perp}</annotation></semantics></math>（实证「环境已改变」）</th>
+<th>共模失效隔离机理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 工位精准进站与充电桩归位</strong></td>
+<td>局部导航与步态控制器报告速度指令已归零并释放移动跟踪态</td>
+<td>正交于速度指令发生器的<strong>机载三维激光雷达点云全局配准位姿流 +
+惯导角速度静稳流</strong>连续 <code>2.0 s</code> 满足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">dock</mtext></msub><annotation encoding="application/x-tex">\Phi_{\text{dock}}</annotation></semantics></math></td>
+<td>若地面湿滑导致双足原地打滑未前进，或刹停后躯干持续摇摆，控制指令虽已结束，外环激光几何残差与惯导角速度仍会否决通过</td>
+</tr>
+<tr>
+<td><strong>2. 面板按钮按压与设施周期启动</strong></td>
+<td>上肢操作控制器报告按压接触段与原路径逆序退舱轨迹均已走完</td>
+<td><strong>物理隔离的独立设施事务通道</strong>回读到的硬件近场使能位
+<code>ARMED</code> 翻转及机床控制器 <code>RUNNING / COMPLETED</code>
+寄存器</td>
+<td>若机械臂因标定偏差在按钮前 <code>15 mm</code>
+处悬空未触达即撤回，操作轨迹虽已走完，独立设施硬件寄存器不会产生使能与运行跃迁</td>
+</tr>
+<tr>
+<td><strong>3.
+精密工装受控释放与责任核销（<code>Released</code>）</strong></td>
+<td>端侧操作器报告已达释放高度、平行指垫张开到位并申请核销持物令牌</td>
+<td><strong>环境刚体接触支撑独立观测通道</strong>（连续接触动力学域的「目标台面—目标工装」非零稳定法向接触支撑事件，或真机工位承托力/独立复检视觉）</td>
+<td>排除「开爪即落稳」假设；仅当目标承托台面检测到该工装重量的稳定法向支撑并驻满窗口时，在途持物责任才获准核销</td>
+</tr>
+<tr>
+<td><strong>4. 航空端盖孔位装配完整性检测</strong></td>
+<td>搬运本体或旋转台报告已将待检工件送入标准检测工位视场</td>
+<td><strong>独立工位高分辨率光学检测相机</strong>经四倍超分、夹爪斜黑影几何擦除与圆周极坐标拟合产出的孔位完备集合（绑定原图
+<code>SHA-256</code>）</td>
+<td>质量判定锚定于独立光学传感器像素几何测量，与搬运机器人的运动控制通路无共享状态</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s6-2-3">6.2.3 用矛盾证据检验核验器</h2>
+<p>验证独立核验器是否可靠，不能只用正常流程测试其放行分支，还须开展<strong>矛盾与残缺证据注入测试（Contradictory
+&amp; Degraded Evidence Injection
+Testing）</strong>：输入「执行器报告完成，但独立环境通道缺失、冲突或血缘同源」的对立样本，核查其是否保持<strong>保守否决权（Conservative
+Veto Power）</strong>。</p>
+<p>在前期架构审计中，曾捕获并修复过一例<strong>「缺台面接触支撑仍放行释放」</strong>的历史缺陷：</p>
+<ul>
+<li><strong>历史缺陷复盘</strong>：早期某次迭代中，双臂走完放件张爪序列上报
+<code>ActionCompleted</code>
+并请求清空本地持物槽时，旧版核验逻辑包含一条降级分支：当环境台面接触支撑通道暂未送达支撑确认帧时，退而仅凭「端侧节点状态已完成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+端侧声明已松爪」签发工序通过。架构审计识别出该分支实质上在缺测时把核验权退回给了执行器自身。</li>
+<li><strong>修复与回归固化</strong>：现行核验核心移除了所有单源降级放行分支，将血缘正交校验与异源支撑驻留设为不可豁免门禁，并将以下四类对抗测试样本固化入组件与集成回归套件：</li>
+</ul>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>注入核验器的对抗测试场景</th>
+<th>因子一：执行端侧自报回执</th>
+<th>因子二：独立环境 / 设施侧物理证据</th>
+<th>核验器输出的确定性裁决码</th>
+<th>触发的系统级保护行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>对抗样本一（历史反例回归）</strong>：端侧报放件完成，但台面无支撑力</td>
+<td><code>ActionCompleted</code>（张爪轨迹完成，源 =
+<code>Robot_Agent</code>）</td>
+<td>目标台面接触支撑集合在驻留窗内<strong>不存在</strong>该工装的法向支撑记录</td>
+<td><strong>否决：<code>RELEASE_SUPPORT_UNVERIFIED</code></strong></td>
+<td><strong>禁止核销持物责任账本、禁止解锁下游机床闭门启动节点</strong>，冻结该工位现场并上报异常待复检</td>
+</tr>
+<tr>
+<td><strong>对抗样本二（设施状态未决冲突）</strong>：端侧报投料加工走完，设施处于重启未决</td>
+<td><code>ActionCompleted</code>（源 = <code>Robot_Agent</code>）</td>
+<td>独立设施预写账本处于崩溃恢复后的 <code>UNKNOWN</code> 态或仍在
+<code>RUNNING</code> 态</td>
+<td><strong>否决：<code>FACILITY_COMPLETION_UNCONFIRMED</code></strong></td>
+<td>挂起下游伸臂取件节点，防止机械臂伸入尚未确认完工敞开的加工舱门</td>
+</tr>
+<tr>
+<td><strong>对抗样本三（同源回声样本）</strong>：同时提交两份表面独立的成功报文</td>
+<td><code>ActionCompleted</code>（源 = <code>Robot_Agent</code>）</td>
+<td>第二份「工装已在台面」报文的血缘生产者标签同样溯源至
+<code>Robot_Agent</code> 派生分支</td>
+<td><strong>否决：<code>NON_ORTHOGONAL_EVIDENCE_SOURCE</code></strong></td>
+<td>因果血缘正交断言识别同源派生路径，按缺少异源独立物理佐证驳回</td>
+</tr>
+<tr>
+<td><strong>正交样本四（合法闭环基准）</strong>：端侧退舱报完 +
+台面独立支撑驻稳</td>
+<td><code>ActionCompleted</code>（已逆序退出窄门，源 =
+<code>Robot_Agent</code>）</td>
+<td>独立环境接触通道证实目标工装在台面建立稳定法向接触支撑且夹爪指垫接触力已归零</td>
+<td><strong>放行：<code>VERIFIED_PASS</code></strong></td>
+<td>原子核销该工装在途持物令牌，将双源证据摘要连同循环冗余校验写入结论账本，解锁后继工序</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>核验器编码禁令</strong>：在结果核验逻辑中，禁止编写
+<code>if external_sensor_missing { fallback_to_actuator_receipt() }</code>
+之类的降级放行分支。外部传感器缺测或接触支撑未确认时，唯一合法的裁决是保持未证实挂起态，不得用执行器内部回执填补外部观测空白。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part6-verification/01-goal-predicates.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">6.1 目标与成功判据</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part6-verification/03-evidence-chain.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">6.3 运行证据的记录与关联</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s6-2-1" id="toc-s6-2-1">6.2.1
+多份成功回执可能来自同一个判断</a></li>
+<li><a href="#s6-2-2" id="toc-s6-2-2">6.2.2 按目标选择核验来源</a>
+<ul>
+<li><a href="#一四类核心具身工序的正交双因子合取核验矩阵"
+id="toc-一四类核心具身工序的正交双因子合取核验矩阵">一、四类核心具身工序的正交双因子合取核验矩阵</a></li>
+</ul></li>
+<li><a href="#s6-2-3" id="toc-s6-2-3">6.2.3
+用矛盾证据检验核验器</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

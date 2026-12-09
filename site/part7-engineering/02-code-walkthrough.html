@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="面向源码学习者的工程导览与理论落地总索引：汇总第一至六部分核心理论机制到
+21-crate Rust 工作区的源码模块映射，从 facrictl
+启动入口定位运行进程，逐跳追踪一条任务请求与观测回执的八跳代码路径，并通过
+1 秒离线预测实验检验理解。" />
+  <title>7.2
+学习系统：跟着一个任务读源码 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html" aria-current="page">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 7 部分 · 工程指南与技术参考</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part7-engineering/01-quickstart.html">7.1 快速开始：完成第一次运行</a></li>
+        <li><a href="../part7-engineering/02-code-walkthrough.html" aria-current="page">7.2 学习系统：跟着一个任务读源码</a></li>
+        <li><a href="../part7-engineering/03-reproduce-experiments.html">7.3 复现项目提供的示例与实验</a></li>
+        <li><a href="../part7-engineering/04-run-custom-tasks.html">7.4 使用系统：运行自己的任务</a></li>
+        <li><a href="../part7-engineering/05-extend-data-capabilities.html">7.5 接入自己的本体、能力与数据</a></li>
+        <li><a href="../part7-engineering/06-testing-and-troubleshooting.html">7.6 测试与故障排查</a></li>
+        <li><a href="../part7-engineering/07-command-api-reference.html">7.7 命令、配置与接口速查</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+    <li><a href="../part7-engineering/02-code-walkthrough.html" aria-current="page">7.2 学习系统：跟着一个任务读源码</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 7 部分 · 工程指南与技术参考</div>
+        <h1 class="title">7.2 学习系统：跟着一个任务读源码</h1>
+        <p class="subtitle">第一至六部分核心理论机制到 21-crate
+源码实现总映射、八跳调用追踪与受控预测小实验</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s7-2-1">7.2.1 从启动入口找到组件与理论对应模块</h2>
+<p>前六部分在脱离具体源码细节的视角下推导了具身系统进入物理世界的数学公理与控制不变量；本章将这些形式化机制逐一定位到代码仓
+<strong><code>L0–L4</code> 单向分层的 <code>21</code> 个 Rust
+Crate</strong> 与配套应用目录中。</p>
+<p>顺着 <a href="../part7-engineering/01-quickstart.html">7.1
+快速开始</a> 执行过的 <code>./facrictl start</code> 命令，静态 YAML/JSON
+清单转化为受监护多进程运行集群的启动路径如下：</p>
+<ol type="1">
+<li><strong>顶层 CLI 解析与案例隔离配置编译（<code>L4</code>
+编排入口层）</strong>：仓库根目录脚本 <code>./facrictl</code> 引导进入
+<code>crates/facri-cli/src/main.rs</code>（<code>Cli::parse()</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>execute_cli</code>），调用
+<code>crates/facri-cli/src/config_gen.rs</code>（<code>build_topology</code>、<code>write_case_runtime_configs</code>）解析场景清单
+<code>configs/scenes/manifests/&lt;scene&gt;.json</code> 与四层本体描述
+<code>configs/robots/&lt;model&gt;/description.yaml</code>，为当前
+<code>case_id</code>
+生成端口、日志目录与共享内存前缀相互隔离的运行时配置包。</li>
+<li><strong>北向门户、系统核心、独立设施网关与推理沙箱拉起（<code>L2–L3</code>
+系统服务层）</strong>：<code>crates/facri-cli/src/lib.rs</code> 通过
+<code>spawn_isolated</code> 在独立会话组内按波次启动：
+<ul>
+<li><strong>同源协作门户与只读遥测桥</strong>：<code>crates/facri-collab-gateway/src/main.rs</code>（默认监听
+<code>:18640</code>，静态托管
+<code>apps/collaboration_platform/web/</code> 与
+<code>/studio/</code>，联动 <code>crates/facri-foxglove-bridge/</code>
+提供 <code>:8765</code> 只读波形订阅）；</li>
+<li><strong>系统认知智能体与受限规划核</strong>：<code>crates/facri-system-core/src/main.rs</code>（默认监听
+<code>:18641</code>，组装
+<code>SystemCoreApi</code>、<code>IntentClassifier</code>、<code>TeamRuntime</code>、<code>KnowledgeMemoryStore</code>、<code>TeamVerifier</code>、<code>ReflectionEngine</code>、<code>EvolutionManager</code>
+与 <code>EvidenceStore</code>）；</li>
+<li><strong>物理隔离的独立设施事务网关</strong>：<code>crates/facri-facility-hal/src/main.rs</code>（默认监听
+<code>:18642</code>，承载
+<code>FacilityGatewayCore</code>、<code>AckJournal</code>
+预写持久化账本及 <code>Mockup / Sim / Modbus</code>
+三态可插拔驱动）；</li>
+<li><strong>多泳道配额推理沙箱与统一时钟录包器</strong>：<code>crates/facri-model-gateway/src/main.rs</code>（默认监听
+<code>:18080</code>，配合 <code>apps/model_gateway/</code>
+实施并发信号量与局部感兴趣裁剪防火墙）及
+<code>crates/facri-bag/src/main.rs</code>（异步无锁采集多通道
+<code>.mcap</code> 时序容器）。</li>
+</ul></li>
+<li><strong>单机端侧 <code>4+1</code>
+原生多进程闭环拉起（<code>L2–L3</code>
+本体执行层）</strong>：<code>crates/facri-supervisor/src/main.rs</code>
+解析 <code>SupervisorTopology</code>，在专属 POSIX
+进程组内拉起并周期监护每台具身本体的端侧自治栈：<code>crates/facri-task-agent/</code>（能力准入路由与代际回执）、<code>crates/facri-motion-plan/</code>（单写者租约、<code>0.31 s</code>
+步态前馈导航与 <code>49</code>
+候选深腔逆解）、<code>crates/facri-spatial-perc/</code>（腰部动态外参与
+<code>1.3 Hz</code>
+步态滤波）、<code>crates/facri-body-rt/</code>（<code>200 Hz</code>
+关节阻抗仲裁、<code>50 Hz</code> 携物全身平衡与 <code>250 ms</code>
+旁路安全护盾），以及南向对称防腐桥
+<code>crates/facri-hal-sal/</code>（或实机 <code>dust_dds</code> 驱动
+<code>crates/facri-hal-g1/</code>、协议环回孪生桩
+<code>crates/facri-g1-mock-twin/</code>）。</li>
+</ol>
+<h3 id="一全仓-21-个-rust-crate-的-l0l4-单向依赖分层总览">一、全仓
+<code>21</code> 个 Rust Crate 的 <code>L0–L4</code>
+单向依赖分层总览</h3>
+<p>架构检查脚本 <code>tools/docs/check_architecture.py</code>
+在每次构建与 <code>T0</code> 验证时校验低层 Crate 不反向引用高层
+Crate（无环路、无逆向依赖）：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="arch-software-stack" data-fig-uid="arch-software-stack-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/arch-software-stack.svg" alt="仓库顶层源码目录单向依赖 DAG 与零反向耦合边界" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">仓库顶层源码目录单向依赖 DAG 与零反向耦合边界</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块查阅源码路径与接口契约</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="arch-software-stack-f0-drawer-cfg_center" class="diagram-drawer-panel" data-node-drawer="cfg_center" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">configs/ 只读配置中心</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Config · 单一真源 · 静态声明资产</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「configs/ 只读配置中心」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">向系统编排、启动脚本与端侧构型综合提供统一的声明式元数据。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只读权威声明中心</dd></div>
+      <div><dt>边界约束</dt><dd>存放 robots/*、scenes/manifests/*、skills/* 与 runtime/ 资源权重</dd></div>
+      <div><dt>源码实现</dt><dd><code>configs/robots/facri/description.yaml</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/03-architecture-and-interfaces.html#s1-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-deploy_cli" class="diagram-drawer-panel" data-node-drawer="deploy_cli" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">deployment/ &amp; facrictl</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Launch · 宿主机编排 · 会话生命周期管理</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「deployment/ &amp; facrictl」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">负责容器装配、环境预检与物理会话所有者锁管理。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>CLI 分派门面</dd></div>
+      <div><dt>边界约束</dt><dd>包含 factory_system、embodied_system、c919_system、cell 与伴生清单制备</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-cli/src/main.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/01-quickstart.html#s7-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-app_collab" class="diagram-drawer-panel" data-node-drawer="app_collab" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">apps/collaboration_platform</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Apps · 前端表现 · 独立代理服务</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「apps/collaboration_platform」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承担全平台可视化态势、三维只读视口与离线回放代理。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>严格禁止下层反向依赖上层</dd></div>
+      <div><dt>边界约束</dt><dd>含 web/ 与 backend modules；严禁创建第二套任务或物理运行器</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-collab-gateway/src/lib.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-app_model" class="diagram-drawer-panel" data-node-drawer="app_model" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">独立模型推理工作服务</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Apps · 模型推理 · 异步并发池</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「独立模型推理工作服务」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">隔离大模型显存与推理队列波动，统一向系统与端侧提供限流推理接口。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>独立推理网关进程</dd></div>
+      <div><dt>边界约束</dt><dd>拆分为 model_gateway_service、audio 与 vision 三组服务端点</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-model-gateway/src/lib.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-sys_modules" class="diagram-drawer-panel" data-node-drawer="sys_modules" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">facri-system-core</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 业务核 · Rust Tokio + 原子存储</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「facri-system-core」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">实现系统侧语义理解、任务图编制、结果核验与受约束离线演化。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>L3 核心编排层</dd></div>
+      <div><dt>边界约束</dt><dd>含 planners、runtime、verifier、knowledge_memory、reflection 与 evolution 等 14 模块</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-system-core/src/main.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-sys_gw_bus" class="diagram-drawer-panel" data-node-drawer="sys_gw_bus" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">collab-gateway &amp; runtime</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">同源门户与车队总线 · HTTP / WS / Zenoh</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「collab-gateway &amp; runtime」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承接表现层指令、管理多机互斥资源并桥接 Zenoh 系统端点。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>有界门户 + Zenoh 网格</dd></div>
+      <div><dt>边界约束</dt><dd>包含 IntentClassifier、TeamRuntime、KnowledgeMemory、TeamVerifier 与 Zenoh 协同</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-collab-gateway/src/main.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-fac_hal" class="diagram-drawer-panel" data-node-drawer="fac_hal" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">facri-facility-hal</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">FacilityHAL · 独立网关 · HTTP + 预写日志</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「facri-facility-hal」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为产线工位和机场设施提供统一鉴权与崩溃可恢复的控制网关。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 策略模式 + WAL</dd></div>
+      <div><dt>边界约束</dt><dd>提供 sim、modbus 与 mockup 三驱动，与 iceoryx2 本体总线物理分离</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-facility-hal/src/lib.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-shared_idl" class="diagram-drawer-panel" data-node-drawer="shared_idl" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">crates/facri-contracts</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Shared Contract · 北向 · 编译期强类型契约</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「crates/facri-contracts」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">作为北向唯一接口包消除系统层与单机层之间的隐式字典耦合。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>跨进程接口定义单源</dd></div>
+      <div><dt>边界约束</dt><dd>强类型 #[repr(C)] 样本、EmbodimentSpec 与消息契约，供全栈 21 Crate 共享</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-contracts/src/messages.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-shared_core" class="diagram-drawer-panel" data-node-drawer="shared_core" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">src/embodied_core/</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Shared Core · 南向底座 · 零依赖无锁原语</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「src/embodied_core/」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">定义端侧进程间通信及硬件线协议二进制布局，确保零反向依赖。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 二进制原语底座</dd></div>
+      <div><dt>边界约束</dt><dd>固化 sal_wire、embodiment_spec、safety_frame、seqlock、spsc_queue 与 model_gateway SDK</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-runtime/src/lib.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-software-stack-f0-drawer-robot_edge" class="diagram-drawer-panel" data-node-drawer="robot_edge" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">端侧实时与规划 Crate 群</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 · 端侧引擎 · CMake Rust + ROS 桥</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「端侧实时与规划 Crate 群」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">包含监管器、4 个工作进程、14 个运行模块、11 个算法目录与 10 个后端目录。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II / P-III / P-IV</dd></div>
+      <div><dt>边界约束</dt><dd>仅向下依赖 facri-contracts 与 facri-runtime，绝不反向依赖 facri-system-core</dd></div>
+      <div><dt>源码实现</dt><dd><code>Cargo.toml</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-software-stack", "title": "仓库顶层源码目录单向依赖 DAG 与零反向耦合边界", "kicker": "ARCH 04 · REPOSITORY DEPENDENCY DAG", "meta": "L4 CLI/xtask -> L3 System/Edge -> L2 HAL/GW -> L1 Runtime -> L0 Contracts", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "CONFIG & LAUNCH", "title": "只读配置与宿主机启动", "tone": "ochre", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "APPS LAYER · apps/", "title": "表现与推理服务", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "SYSTEM & FACILITY", "title": "系统编排与工装网关", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_04", "kicker": "SHARED CONTRACT & ZERO-COPY CORE", "title": "公共契约与零拷贝底座 (零反向耦合)", "tone": "terracotta", "dashed": false, "note": ""}, {"id": "zone_05", "kicker": "ROBOT EDGE · crates/facri-*", "title": "端侧 Rust 多进程集群与 HAL/SAL 后端", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "cfg_center", "title": "configs/ 只读配置中心", "role_pill": "9 构型 · 双场景 · 技能", "layer": "Config · 单一真源", "freq": "静态声明资产", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "config"], "target_href": "../part1-overview/03-architecture-and-interfaces.html#s1-3-2", "same_page": false}, {"id": "deploy_cli", "title": "deployment/ & facrictl", "role_pill": "统一启停与发布校验", "layer": "Launch · 宿主机编排", "freq": "会话生命周期管理", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "config"], "target_href": "../part7-engineering/01-quickstart.html#s7-1-2", "same_page": false}, {"id": "app_collab", "title": "apps/collaboration_platform", "role_pill": "WebGL 只读控制台", "layer": "Apps · 前端表现", "freq": "独立代理服务", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "north"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "app_model", "title": "独立模型推理工作服务", "role_pill": "异步多模态推理进程", "layer": "Apps · 模型推理", "freq": "异步并发池", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "north"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "sys_modules", "title": "facri-system-core", "role_pill": "全局规划与独立核验核", "layer": "facri-system-core · 业务核", "freq": "Rust Tokio + 原子存储", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "config", "north", "south"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "sys_gw_bus", "title": "collab-gateway & runtime", "role_pill": "同源门户与协同网格", "layer": "同源门户与车队总线", "freq": "HTTP / WS / Zenoh", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "north"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "fac_hal", "title": "facri-facility-hal", "role_pill": "三驱动设施与预写账本", "layer": "FacilityHAL · 独立网关", "freq": "HTTP + 预写日志", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_03", "flows": ["all", "north"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "shared_idl", "title": "crates/facri-contracts", "role_pill": "L0 零依赖强类型契约", "layer": "Shared Contract · 北向", "freq": "编译期强类型契约", "status": "I", "tone": "card", "dashed": false, "zone": "zone_04", "flows": ["all", "south"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "shared_core", "title": "src/embodied_core/", "role_pill": "Header-Only Rust", "layer": "Shared Core · 南向底座", "freq": "零依赖无锁原语", "status": "I", "tone": "card", "dashed": false, "zone": "zone_04", "flows": ["all", "south"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "robot_edge", "title": "端侧实时与规划 Crate 群", "role_pill": "多进程隔离与零拷贝 IPC", "layer": "端侧 Rust 运行时 · 端侧引擎", "freq": "CMake Rust + ROS 桥", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_05", "flows": ["all", "config", "south"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}], "edges": [{"source": "cfg_center", "target": "sys_modules", "label": "", "flow": "config", "tone": "ochre", "dashed": false, "both": false}, {"source": "deploy_cli", "target": "robot_edge", "label": "", "flow": "config", "tone": "ochre", "dashed": false, "both": false}, {"source": "app_collab", "target": "sys_gw_bus", "label": "HTTP/SSE", "flow": "north", "tone": "slate", "dashed": false, "both": false}, {"source": "app_model", "target": "sys_modules", "label": ":18080", "flow": "north", "tone": "slate", "dashed": true, "both": false}, {"source": "sys_gw_bus", "target": "fac_hal", "label": ":18642", "flow": "north", "tone": "ochre", "dashed": false, "both": false}, {"source": "sys_modules", "target": "shared_idl", "label": "", "flow": "south", "tone": "terracotta", "dashed": false, "both": false}, {"source": "robot_edge", "target": "shared_idl", "label": "仅向共享层依赖", "flow": "south", "tone": "forest", "dashed": false, "both": false}, {"source": "robot_edge", "target": "shared_core", "label": "", "flow": "south", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>架构依赖层级</th>
+<th>包含的 Crate 列表（共 <code>21</code> 个）</th>
+<th>该层的核心契约职责与依赖约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>L0</code> 零副作用纯契约基石层（<code>2</code>
+个）</strong></td>
+<td><code>crates/facri-contracts</code>、<code>crates/facri-contracts-py</code></td>
+<td>定义全栈 <code>#[repr(C)]</code>
+定长共享内存帧、<code>EmbodimentSpec</code> 四层合成代数、任务契约枚举及
+<code>PyO3</code> 二进制绑定；<strong>无网络与磁盘副作用</strong></td>
+</tr>
+<tr>
+<td><strong><code>L1</code> 传输总线与时序基础设施层（<code>3</code>
+个）</strong></td>
+<td><code>crates/facri-runtime</code>、<code>crates/facri-bag</code>、<code>crates/facri-iox2-cli</code></td>
+<td>封装 <code>iceoryx2</code> 零拷贝发布订阅、<code>Zenoh</code>
+会话隔离协同网格、单调纳秒时钟源、异步 <code>.mcap</code>
+时序归档器与本机共享内存只读探针</td>
+</tr>
+<tr>
+<td><strong><code>L2</code> 南北向防腐桥与运维底座层（<code>8</code>
+个）</strong></td>
+<td><code>crates/facri-hal-sal</code>、<code>crates/facri-hal-g1</code>、<code>crates/facri-g1-mock-twin</code>、<code>crates/facri-facility-hal</code>、<code>crates/facri-foxglove-bridge</code>、<code>crates/facri-model-gateway</code>、<code>crates/facri-supervisor</code>、<code>crates/facri-ota-agent</code></td>
+<td>隔离物理仿真桥、硬件 <code>dust_dds</code> 总线、外部工位
+<code>WAL</code>
+事务、只读波形流、多泳道大模型配额网关、原生进程组监护及签名
+<code>.fep</code> 双槽原子回滚</td>
+</tr>
+<tr>
+<td><strong><code>L3</code> 认知决策与端侧实时控制核心层（<code>6</code>
+个）</strong></td>
+<td><code>crates/facri-body-rt</code>、<code>crates/facri-spatial-perc</code>、<code>crates/facri-motion-plan</code>、<code>crates/facri-task-agent</code>、<code>crates/facri-system-core</code>、<code>crates/facri-collab-gateway</code></td>
+<td>实现系统认知编排、五维能力规划、异源独立核验、离线反思演化，以及端侧单写者租约、多候选逆解、步态滤波与
+<code>200 Hz / 50 Hz</code> 闭环控制</td>
+</tr>
+<tr>
+<td><strong><code>L4</code> 统一命令行与 V
+模型验证编排层（<code>2</code> 个）</strong></td>
+<td><code>crates/facri-cli</code>、<code>crates/xtask</code></td>
+<td>提供面向用户的统一操作入口 <code>./facrictl</code> 与对称 V 模型
+<code>T0–T3</code> 自动化门禁、遗留代码清零审计及交叉打包编排</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二第一至六部分核心理论公理到源码文件与类型的总映射表">二、第一至六部分核心理论公理到源码文件与类型的总映射表</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>前六部分理论章节与核心机制</th>
+<th>落地分层与 Crate</th>
+<th>源码文件与核心结构体 / 函数入口</th>
+<th>绑定的配置清单与冻结基线资产</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>1.2–1.3 / 1.7</code> 四平面主权否决格与对称 V 模型
+<code>SYS-REQ-01..20</code> 双向追踪</strong></td>
+<td><code>L0</code> <code>facri-contracts</code>、<code>L4</code>
+<code>xtask</code></td>
+<td><code>crates/facri-contracts/src/lib.rs</code>、<code>crates/xtask/src/verify.rs</code>、<code>tools/docs/check_architecture.py</code></td>
+<td><code>docs/manifests/{architecture-map,requirements-traceability}.json</code></td>
+</tr>
+<tr>
+<td><strong><code>2.1–2.3</code>
+双时钟因果头、三轴腰部动态外参、<code>1.3 Hz</code>
+步态陷波与视觉门禁</strong></td>
+<td><code>L0</code> <code>facri-contracts</code>、<code>L3</code>
+<code>facri-spatial-perc</code>、<code>L2</code>
+<code>facri-model-gateway</code></td>
+<td><code>crates/facri-spatial-perc/src/lib.rs</code>、<code>crates/facri-body-rt/src/state_est.rs</code>、<code>crates/facri-model-gateway/src/lib.rs</code></td>
+<td><code>apps/model_gateway/</code>、<code>resources/factory-runtime-baseline.json</code></td>
+</tr>
+<tr>
+<td><strong><code>2.4–2.6</code>
+零吸附纯摩擦接触建模与三态视口只读隔离（<code>LIVE / REPLAY / PREVIEW</code>）</strong></td>
+<td><code>L3</code> <code>facri-collab-gateway</code>、<code>L2</code>
+<code>facri-foxglove-bridge</code></td>
+<td><code>crates/facri-collab-gateway/src/{main,proxy}.rs</code>、<code>apps/collaboration_platform/web/index.html</code></td>
+<td><code>apps/studio_extensions/</code>、<code>configs/scenes/manifests/{factory,c919}.json</code></td>
+</tr>
+<tr>
+<td><strong><code>3.1–3.2 / 3.4</code> 四层本体表征、霍尔能力契约与
+<code>L1 ∧ HAL ∧ L2</code> 单调收敛半格</strong></td>
+<td><code>L0</code> <code>facri-contracts</code>、<code>L3</code>
+<code>facri-task-agent</code></td>
+<td><code>crates/facri-contracts/src/embodiment.rs</code>（<code>EmbodimentSpec::synthesize</code>）、<code>crates/facri-task-agent/src/capability_router.rs</code>（<code>CapabilityRouter</code>）</td>
+<td><code>configs/robots/&lt;9_models&gt;/{description,sim,sal-readonly}.yaml</code></td>
+</tr>
+<tr>
+<td><strong><code>3.3</code> 双掌闭链锁距、<code>49</code>
+候选零空间收肘逆解与定向腕旋阻尼抗奇异导纳</strong></td>
+<td><code>L3</code> <code>facri-motion-plan</code></td>
+<td><code>crates/facri-motion-plan/src/manipulation/{dls_ik,upper_body_planner,safety_shield,domain}.rs</code>（<code>plan_cartesian_49</code>、<code>MotionSafetyShield</code>）</td>
+<td><code>resources/facri-upper-joint-limits.json</code>、<code>configs/manipulation/facri-chest-carry.json</code></td>
+</tr>
+<tr>
+<td><strong><code>3.5 / 5.5</code>
+南向对称硬件/仿真防腐桥、双阶段按钮使能与设施预写账本（<code>WAL</code>）</strong></td>
+<td><code>L2</code>
+<code>facri-hal-sal</code>、<code>facri-hal-g1</code>、<code>facri-facility-hal</code></td>
+<td><code>crates/facri-hal-sal/src/lib.rs</code>（<code>SalClient</code>）、<code>crates/facri-hal-g1/src/hal.rs</code>、<code>crates/facri-facility-hal/src/{gateway,contracts,server}.rs</code></td>
+<td><code>crates/facri-contracts-py/</code></td>
+</tr>
+<tr>
+<td><strong><code>4.1–4.5</code>
+言语行为零副作用分流、空间版本隔离记忆、工艺编译与五维动态规划</strong></td>
+<td><code>L3</code> <code>facri-system-core</code></td>
+<td><code>crates/facri-system-core/src/{intent,knowledge_memory,api}.rs</code>、<code>crates/facri-system-core/src/planners/{mod,workpiece,c919,dynamic}.rs</code>（<code>IntentClassifier</code>、<code>TeamPlan::validate_and_sort</code>、<code>score_candidate_5d</code>）</td>
+<td><code>configs/skills/workpiece-processing/contract.yaml</code>、<code>resources/voice-input-baseline.json</code></td>
+</tr>
+<tr>
+<td><strong><code>4.6–5.6</code>
+跨步互斥区间、代际围栏契约、单写者租约、<code>200 Hz</code> 闭环与
+<code>LOCAL_HOLD</code></strong></td>
+<td><code>L1</code> <code>facri-runtime</code>、<code>L3</code>
+<code>facri-system-core</code>、<code>facri-motion-plan</code>、<code>facri-body-rt</code></td>
+<td><code>crates/facri-system-core/src/runtime.rs</code>（<code>TeamRuntime</code>）、<code>crates/facri-runtime/src/{bus,topics,zenoh_mesh}.rs</code>、<code>crates/facri-motion-plan/src/coordinator.rs</code>（<code>MotionCoordinator</code>）、<code>crates/facri-body-rt/src/{gateway,policy,slew,protection,executor}.rs</code></td>
+<td><code>crates/facri-iox2-cli/</code></td>
+</tr>
+<tr>
+<td><strong><code>6.1–6.7</code>
+时空驻留谓词、正交双因子核验、<code>MCAP</code> 四元证据图、离线演化与
+<code>A/B</code> 回滚</strong></td>
+<td><code>L1</code> <code>facri-bag</code>、<code>L3</code>
+<code>facri-system-core</code>、<code>facri-ota-agent</code>、<code>L4</code>
+<code>xtask</code></td>
+<td><code>crates/facri-system-core/src/{verifier,evidence_store,reflection,evolution}.rs</code>（<code>TeamVerifier</code>、<code>ReflectionEngine</code>、<code>EvolutionManager</code>）、<code>crates/facri-ota-agent/src/lib.rs</code>、<code>crates/facri-bag/src/lib.rs</code></td>
+<td><code>artifacts/verification/rust_iox2_m5/*.json</code>、<code>docs/manifests/media-manifest.json</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s7-2-2">7.2.2 跟踪一条请求和一条反馈</h2>
+<p>熟悉静态模块版图后，可通过<strong>单请求端到端走查</strong>串联动态控制流：追踪一条业务请求从进入
+<code>:18640</code> HTTP 入口开始，如何跨越四个架构平面转化为
+<code>#[repr(C)]</code>
+关节力矩帧，又如何结合异源接触支撑证据回流闭合为一条带
+<code>CRC32</code> 的审计记录。</p>
+<p>单台双足人形本体在感知、规划与实时控制进程间的算法全栈映射如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-full-stack-map" data-fig-uid="algo-full-stack-map-f1">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-full-stack-map.svg" alt="单机全算法流水线纯净交互枢纽（P1 感知 · P2 导航/操作 · P0 控制保护）" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">单机全算法流水线纯净交互枢纽（P1 感知 · P2 导航/操作 · P0 控制保护）</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块查阅源码路径与接口契约</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-full-stack-map-f1-drawer-a_waist_fk" class="diagram-drawer-panel" data-node-drawer="a_waist_fk" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">腰部 FK 雷达水平还原</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 · 空间预处理 · 10 Hz 扫描</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「腰部 FK 雷达水平还原」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在进入体素配准前消除双足弯腰作业导致的激光雷达倾斜失真。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-IV Python 域 + Rust IMU 去畸变</dd></div>
+      <div><dt>边界约束</dt><dd>compensate_waist_for_livox 抵消躯干俯仰/横滚畸变，帧龄 &lt;= 500 ms</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-spatial-perc/src/voxel_icp.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_icp" class="diagram-drawer-panel" data-node-drawer="a_icp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">VoxelIcpLocalizer</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 · Rust 定位核 · 10 Hz · Rust</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「VoxelIcpLocalizer」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在工厂与机坪先验点云地图中实现抗遮挡实时全局定位。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 原生 Rust 算法核</dd></div>
+      <div><dt>边界约束</dt><dd>输出 SpatialPosePod、tracking_score (0..100) 与周边最近净距</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-spatial-perc/src/voxel_icp.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_perc" class="diagram-drawer-panel" data-node-drawer="a_perc" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ZED + AprilTag + 3B</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P1 · 工件感知 · 10 Hz + :18080</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ZED + AprilTag + 3B」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">完成靶标跟踪、开放词汇目标定位与单实例防混淆 6D 位姿估计。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>Rust Tag/ROI + Python 6D + BRANCH</dd></div>
+      <div><dt>边界约束</dt><dd>YOLOv8-seg + FoundationPose (5+2) + LocateAnything-3B；pft_workpiece_sr 标为 BRANCH</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-spatial-perc/src/apriltag.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_astar" class="diagram-drawer-panel" data-node-drawer="a_astar" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">HybridAStar 全局搜索</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 · Rust 全局规划 · 按需触发 · Rust</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「HybridAStar 全局搜索」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为人形及特种无人车在静态障碍场中规划可行引导路径。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 原生 Rust 算法核</dd></div>
+      <div><dt>边界约束</dt><dd>0.35 m 步长、1.2 m 转弯半径，支持窄道倒车与非完整运动学约束</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-motion-plan/src/navigation/hybrid_astar.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_mppi" class="diagram-drawer-panel" data-node-drawer="a_mppi" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">MppiLocalPlanner + Box</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 · 局部轨迹避障 · 20 Hz · HYBRID</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「MppiLocalPlanner + Box」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">结合三级拉出规划实现工位边缘脱困与动态局部避障。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>Rust MPPI + Python box_route</dd></div>
+      <div><dt>边界约束</dt><dd>15×0.1 s 滚动域、0.45 m ESDF 斥力；统一适配全向/差速/阿克曼底盘</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-motion-plan/src/navigation/mppi.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_servo" class="diagram-drawer-panel" data-node-drawer="a_servo" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ConvergentTerminalServo</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 · Python 终段伺服 · 20 Hz · Python 域</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ConvergentTerminalServo」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在最后半米内无先验地图依赖下平稳停靠至目标工位或设备前。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-I/P-IV 零先验割线收敛</dd></div>
+      <div><dt>边界约束</dt><dd>IDLE_IN_BAND/APPROACH/SETTLE 滞回 + b_xy 割线估计抵消地面滑移</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-motion-plan/src/navigation/terminal_servo.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_ik" class="diagram-drawer-panel" data-node-drawer="a_ik" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">49-Cand 17-DOF DLS IK</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 · Rust 上身规划 · 20 Hz · Rust</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「49-Cand 17-DOF DLS IK」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">先搜索全部 49 候选再完整打包执行，消除姿态过约束导致的 169 组无解失败。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 完整候选后执行</dd></div>
+      <div><dt>边界约束</dt><dd>±30 mm 49 候选、&lt;=20 mm 精度、100 段@20ms、腰三轴硬限位、臂无位置限位</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-motion-plan/src/manipulation/upper_body_planner.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_admit" class="diagram-drawer-panel" data-node-drawer="a_admit" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Wrench + TouchdownGuard</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2/P0 · 柔顺着陆 · 200 Hz · HYBRID</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Wrench + TouchdownGuard」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在无 &lt;weld&gt; 纯接触环境中实现稳定压紧抓取与平滑触底释放。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>Rust 导纳执行 + Python 观测守卫</dd></div>
+      <div><dt>边界约束</dt><dd>剔除腰部耦合；0.12 Nm 死区；4 套导纳剖面；fz&gt;=0.90 N 驻留 0.08 s 释放</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-motion-plan/src/manipulation/domain.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_policy" class="diagram-drawer-panel" data-node-drawer="a_policy" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">PolicyRunner / Mjlab</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 · Rust 步态推理 · 50 Hz 推理 · SIM_ONLY</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「PolicyRunner / Mjlab」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">以纯 Rust 推理输出 12 维下肢关节目标并抑制加减速踝振。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II Rust ONNX/MLP + 防呆斜率</dd></div>
+      <div><dt>边界约束</dt><dd>非对称双向斜率限幅 + 0.14–0.24 rad 倾角衰减；明确标注 SIM_ONLY</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-body-rt/src/policy.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_stab" class="diagram-drawer-panel" data-node-drawer="a_stab" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">BodyStabilityMonitor</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 · 状态估计判稳 · 40 ms 窗口 · 10° 门禁</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「BodyStabilityMonitor」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">监测双足倾斜与偏移趋势并在操作/导航交接边沿安全切换动力学参数。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>滑窗状态机 + operation_snapshot</dd></div>
+      <div><dt>边界约束</dt><dd>操作期冻结上肢惯性张量，重锁后完整恢复原质量、armature 与腰部驱动</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-body-rt/src/state_est.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-full-stack-map-f1-drawer-a_reflex" class="diagram-drawer-panel" data-node-drawer="a_reflex" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">LidarReflexRing</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 · 反射安全环 · 50 Hz 带外保护</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「LidarReflexRing」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">独立于上层导航规划提供毫秒级贴近工位减速与防碰撞硬停。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 反应式安全护栏</dd></div>
+      <div><dt>边界约束</dt><dd>1.20 m 线性减速、0.45 m 硬停；25° 接近锥内前向收窄至 0.08 m (0.15 m/s)</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-body-rt/src/protection.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/07-state-credibility.html#s2-7-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-full-stack-map", "title": "单机全算法流水线纯净交互枢纽（P1 感知 · P2 导航/操作 · P0 控制保护）", "kicker": "L4 ALGORITHM OVERVIEW · PURE INTERACTIVE HUB", "meta": "11 算法核 · 剥离微字参数墙 · 点击卡片直达 L4 专章", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "P1 · SPATIAL & PERCEPTION (10 Hz)", "title": "点云水平还原、ICP 定位与工件 6D 感知", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "P2 · NAVIGATION RUNTIME (20 Hz)", "title": "全局混合 A*、局部 MPPI 与终端视觉伺服", "tone": "ochre", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "P2/P0 · MANIPULATION & ADMITTANCE", "title": "17 轴 49 候选位置逆解与纯 7 轴导纳着陆", "tone": "terracotta", "dashed": false, "note": ""}, {"id": "zone_04", "kicker": "P0 · LOCOMOTION & REFLEX SAFETY", "title": "双足步态推理、判稳惯性切换与反射安全环", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "a_waist_fk", "title": "腰部 FK 雷达水平还原", "role_pill": "P1 · <=2 ms TF 插值", "layer": "P1 · 空间预处理", "freq": "10 Hz 扫描", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "p1_perc"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "a_icp", "title": "VoxelIcpLocalizer", "role_pill": "P1 · 0.20 m 体素 ICP", "layer": "P1 · Rust 定位核", "freq": "10 Hz · Rust", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "p1_perc", "p2_nav"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "a_perc", "title": "ZED + AprilTag + 3B", "role_pill": "P1 · 单实例 6D 配准", "layer": "P1 · 工件感知", "freq": "10 Hz + :18080", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "p1_perc", "p2_manip"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": false}, {"id": "a_astar", "title": "HybridAStar 全局搜索", "role_pill": "P2 · 15000 节点 · 倒车", "layer": "P2 · Rust 全局规划", "freq": "按需触发 · Rust", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "p1_perc", "p2_nav"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "a_mppi", "title": "MppiLocalPlanner + Box", "role_pill": "P2 · 128 采样 · ESDF", "layer": "P2 · 局部轨迹避障", "freq": "20 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "p2_nav"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "a_servo", "title": "ConvergentTerminalServo", "role_pill": "P2 · 同心三态 + 割线", "layer": "P2 · Python 终段伺服", "freq": "20 Hz · Python 域", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "p2_manip", "p2_nav"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "a_ik", "title": "49-Cand 17-DOF DLS IK", "role_pill": "P2 · 位置优先无姿态约束", "layer": "P2 · Rust 上身规划", "freq": "20 Hz · Rust", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "p1_perc", "p2_manip", "p2_nav"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": false}, {"id": "a_admit", "title": "Wrench + TouchdownGuard", "role_pill": "P2/P0 · 纯 7 轴雅可比", "layer": "P2/P0 · 柔顺着陆", "freq": "200 Hz · HYBRID", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "p0_ctrl", "p2_manip"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": false}, {"id": "a_policy", "title": "PolicyRunner / Mjlab", "role_pill": "P0 · 47->12 策略 · SIM", "layer": "P0 · Rust 步态推理", "freq": "50 Hz 推理 · SIM_ONLY", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_04", "flows": ["all", "p0_ctrl"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": false}, {"id": "a_stab", "title": "BodyStabilityMonitor", "role_pill": "P0 · 判稳与操作惯性", "layer": "P0 · 状态估计判稳", "freq": "40 ms 窗口 · 10° 门禁", "status": "I", "tone": "card", "dashed": false, "zone": "zone_04", "flows": ["all", "p0_ctrl", "p2_manip"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": false}, {"id": "a_reflex", "title": "LidarReflexRing", "role_pill": "P0 · 1.2m 减速 / 0.45m 停", "layer": "P0 · 反射安全环", "freq": "50 Hz 带外保护", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_04", "flows": ["all", "p0_ctrl"], "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-2", "same_page": false}], "edges": [{"source": "a_waist_fk", "target": "a_icp", "label": "", "flow": "p1_perc", "tone": "slate", "dashed": false, "both": false}, {"source": "a_icp", "target": "a_astar", "label": "位姿", "flow": "p1_perc,p2_nav", "tone": "slate", "dashed": false, "both": false}, {"source": "a_perc", "target": "a_ik", "label": "6D", "flow": "p1_perc,p2_manip", "tone": "slate", "dashed": false, "both": false}, {"source": "a_astar", "target": "a_mppi", "label": "", "flow": "p2_nav", "tone": "ochre", "dashed": false, "both": false}, {"source": "a_mppi", "target": "a_servo", "label": "", "flow": "p2_nav", "tone": "ochre", "dashed": false, "both": false}, {"source": "a_servo", "target": "a_ik", "label": "交接", "flow": "p2_nav,p2_manip", "tone": "ochre", "dashed": false, "both": false}, {"source": "a_ik", "target": "a_admit", "label": "轨迹", "flow": "p2_manip", "tone": "terracotta", "dashed": false, "both": false}, {"source": "a_admit", "target": "a_stab", "label": "惯性", "flow": "p2_manip,p0_ctrl", "tone": "forest", "dashed": false, "both": false}, {"source": "a_policy", "target": "a_stab", "label": "", "flow": "p0_ctrl", "tone": "forest", "dashed": false, "both": false}, {"source": "a_stab", "target": "a_reflex", "label": "", "flow": "p0_ctrl", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+</figure>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>调用跳序</th>
+<th>跨越平面边界</th>
+<th>源码坐标与核心类型 / 函数</th>
+<th>输入与输出契约变换及守卫不变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第 1 跳：北向接入与语用零副作用分流</strong></td>
+<td>平面一
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面二</td>
+<td><code>crates/facri-collab-gateway/src/proxy.rs</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>crates/facri-system-core/src/api.rs</code>（<code>handle_interaction_text</code>
+/ <code>compile_plan_with_body</code>）</td>
+<td>自然语言经
+<code>IntentClassifier::classify</code>（<code>intent.rs</code>）分类：凡属
+<code>Chat / StatusQuery</code> 短路保证
+<code>planner_invoked == false</code>；缺必填槽位则挂起于
+<code>PendingPlanDraft</code> 追问</td>
+</tr>
+<tr>
+<td><strong>第 2 跳：守恒有向无环任务图编译</strong></td>
+<td>平面二（系统编排核）</td>
+<td><code>crates/facri-system-core/src/planners/{workpiece,c919,dynamic}.rs</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>TeamPlan::validate_and_sort</code>（<code>planners/mod.rs</code>）</td>
+<td>结合在线能力集编译生成
+<code>TeamPlan</code>：校验拓扑无环性、线性持物守恒
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum \Delta h = 0</annotation></semantics></math>
+、跨步走廊 <code>ResourceInterval</code> 与每个节点的
+<code>GoalPredicate</code></td>
+</tr>
+<tr>
+<td><strong>第 3 跳：拓扑依赖解锁与代际围栏派发</strong></td>
+<td>平面二
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面三</td>
+<td><code>crates/facri-system-core/src/runtime.rs</code>（<code>TeamRuntime::create_and_start_mission</code>）+
+<code>crates/facri-runtime/src/zenoh_mesh.rs</code></td>
+<td>确认前驱 <code>depends_on</code> 均已核验通过、近场按钮
+<code>armed_by</code> 已就绪且按字典序获取走廊互斥锁后，向
+<code>Zenoh</code> 主题
+<code>facri/fleet/&lt;case_ns&gt;/assign/&lt;robot_id&gt;</code>
+投递带单调 <code>epoch</code> 的 <code>TaskAssignmentReq</code></td>
+</tr>
+<tr>
+<td><strong>第 4 跳：端侧能力收敛与五门准入路由</strong></td>
+<td>平面三（端侧任务代理）</td>
+<td><code>crates/facri-task-agent/src/{capability_router,agent}.rs</code>（<code>CapabilityRouter::load</code>）</td>
+<td>核验请求 <code>epoch == active_epoch</code>、主键幂等表去重，比对
+<code>L1 ∧ HAL ∧ L2</code> 实时收敛能力集、有效载荷上限与
+<code>disallowed_objects</code>，合格后向本地协调器申请运动写租约</td>
+</tr>
+<tr>
+<td><strong>第 5 跳：单写者租约仲裁与无碰撞轨迹生成</strong></td>
+<td>平面三（运动规划核）</td>
+<td><code>crates/facri-motion-plan/src/coordinator.rs</code>、<code>manipulation/{domain,upper_body_planner,dls_ik}.rs</code>、<code>navigation/</code></td>
+<td>在 <code>MotionCoordinator</code> 唯一写租约令牌保护下：行走态输出含
+<code>0.31 s</code> 步态滞后前馈的速度指令；操作态在确认停稳后调用
+<code>plan_cartesian_49</code> 预检全序列无碰撞路径并穿过
+<code>MotionSafetyShield</code></td>
+</tr>
+<tr>
+<td><strong>第 6 跳：<code>200 Hz</code>
+关节阻抗融合与旁路看门狗</strong></td>
+<td>平面三（实时控制核）</td>
+<td><code>crates/facri-body-rt/src/{gateway,policy,slew,protection,executor}.rs</code></td>
+<td><code>ProtectionRuntime</code> 无锁优先校验 <code>32 B</code> 定长
+<code>SafetyFrameSample</code>（逾 <code>250 ms</code>
+切安全制动）；<code>BodyGateway::arbitrate</code>
+融合上肢轨迹与含携物观测的 <code>50 Hz</code> 全身平衡动作，产出
+<code>ActuatorCommandSample</code></td>
+</tr>
+<tr>
+<td><strong>第 7 跳：零拷贝共享内存与南向防腐桥接</strong></td>
+<td>平面三
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>
+平面四</td>
+<td><code>crates/facri-runtime/src/{bus,topics}.rs</code> +
+<code>crates/facri-hal-sal/src/lib.rs</code>（<code>SalClient</code>）或
+<code>crates/facri-hal-g1/src/hal.rs</code></td>
+<td>最新值覆盖写入 <code>iceoryx2</code> <code>actuator_cmd</code>
+槽位驱动物理仿真（或经 <code>dust_dds</code>
+驱动实机总线），反向采集锚定源采样时钟 <code>source_mono_ns</code> 的
+<code>BodyStateSample</code> 与 <code>WorldContactSupportMsg</code></td>
+</tr>
+<tr>
+<td><strong>第 8 跳：幂等回执归并与正交双因子核验存证</strong></td>
+<td>平面三 / 四
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+平面二</td>
+<td><code>facri-task-agent</code> 上报 <code>TaskReceiptResp</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>crates/facri-system-core/src/verifier.rs</code>（<code>TeamVerifier::evaluate</code>）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>evidence_store.rs</code></td>
+<td><code>TeamVerifier</code> 联合端侧回执、<code>:18642</code>
+<code>FacilityHAL</code> 独立完工寄存器与
+<code>WorldContactSupportMsg</code> 台面支撑事件求值
+<code>VerificationReport</code>，计算 <code>entry_crc32</code>
+持久化追加至 <code>EvidenceStore</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s7-2-3">7.2.3 用一个小实验验证理解</h2>
+<p>验证理论方程与 Rust
+源码实现是否一一对应，可以执行一次<strong>先手算理论预测值、再用
+<code>1 s</code> 离线组件测试核对输出</strong>的白盒实验。下面以
+<code>3.6</code>
+章推导的<strong>五维动态能力发现与漏斗评分函数</strong>为例：</p>
+<h3
+id="一查阅目标源码与设定三组单变量边界输入">一、查阅目标源码与设定三组单变量边界输入</h3>
+<p>打开源码文件
+<code>crates/facri-system-core/src/planners/dynamic.rs</code> 查阅
+<code>score_candidate_5d</code>
+的硬门剪枝与连续评分算式，并对照同包契约测试集
+<code>crates/facri-system-core/tests/impl_planners_memory_and_rsi.rs</code>。</p>
+<p>设当前在线候选池中有两台同处机坪地面流形
+<code>surface_id = "map_apron"</code> 的健康空闲实例： - <strong>候选甲
+<code>facri_01</code></strong>（双足双臂本体）：额定上限
+<code>max_payload_kg = 18.0</code>，当前平面坐标
+<code>[0.0, 0.0]</code>； - <strong>候选乙
+<code>g2_01</code></strong>（重载轮式双臂车）：额定上限
+<code>max_payload_kg = 35.0</code>，当前平面坐标
+<code>[12.0, 0.0]</code>； - 待分派目标位于坐标
+<code>[1.0, 0.0]</code>，需求原子能力为
+<code>capability_id = "manipulation.pick"</code>（两机均具备且基础能力匹配基数分为
+<code>200.0</code>）。</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>实验组别与唯一切换参数</th>
+<th>候选甲 <code>facri_01</code> 手算推导结果</th>
+<th>候选乙 <code>g2_01</code> 手算推导结果</th>
+<th>理论预测的规划器确定性输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>预测组 1：常规轻载 <code>payload_mass_kg = 10.0</code>（流形
+<code>"map_apron"</code>）</strong></td>
+<td>过硬门（余量 <code>+8.0 kg &gt;= 0</code>）；欧氏距离
+<code>1.0 m</code> 扣 <code>-2.0</code> 分，载荷裕度加 <code>+8.0</code>
+分
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+<strong>总分 <code>206.0</code></strong></td>
+<td>过硬门（余量 <code>+25.0 kg &gt;= 0</code>）；欧氏距离
+<code>11.0 m</code> 扣 <code>-22.0</code> 分，载荷裕度封顶加
+<code>+25.0</code> 分
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+<strong>总分 <code>203.0</code></strong></td>
+<td>因 <code>206.0 &gt; 203.0</code>，就近优先指派
+<strong><code>facri_01</code></strong></td>
+</tr>
+<tr>
+<td><strong>预测组 2：仅将目标质量升至重载
+<code>payload_mass_kg = 20.0</code></strong></td>
+<td><strong>硬门淘汰</strong>：载荷裕度
+<code>18.0 - 20.0 = -2.0 &lt; 0</code>，<code>score_candidate_5d</code>
+直接返回 <code>None</code>（不允许以近距离加分抵消超载）</td>
+<td>唯一过硬门（余量 <code>+15.0 kg &gt;= 0</code>），有效得分晋升</td>
+<td>执行主体确定性切换指派给远处重载车
+<strong><code>g2_01</code></strong></td>
+</tr>
+<tr>
+<td><strong>预测组 3：仅将目标所在流形改为客舱
+<code>"map_cabin"</code>（池中无 <code>rp1</code>）</strong></td>
+<td><strong>硬门淘汰</strong>：所在流形
+<code>"map_apron" != "map_cabin"</code>，返回 <code>None</code></td>
+<td><strong>硬门淘汰</strong>：所在流形
+<code>"map_apron" != "map_cabin"</code>，返回 <code>None</code></td>
+<td>候选集为空，<code>compile_dynamic_capability_plan</code> 返回错误码
+<strong><code>DYNAMIC_PLAN_NO_FEASIBLE_ROBOT</code></strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二执行离线快速测试核对手算预测">二、执行离线快速测试核对手算预测</h3>
+<p>在仓库根目录执行单包离线测试（无需网络或外部进程，编译缓存命中时约
+<code>1 s</code> 完成）：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> scripts/env_rust_toolchain.sh</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> test <span class="at">--offline</span> <span class="at">--profile</span> fast-test <span class="at">-p</span> facri-system-core <span class="at">--test</span> impl_planners_memory_and_rsi <span class="at">--</span> <span class="at">--nocapture</span></span></code></pre></div>
+<p>终端输出的五维硬门剪枝、轻重载自动切换与跨流形拒止断言与上方三组手算结果一致。</p>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>本地试验后还原工作树</strong>：可在本地临时修改
+<code>crates/facri-system-core/tests/impl_planners_memory_and_rsi.rs</code>
+中的目标坐标或载荷数值运行观察边界翻转；试验结束后执行
+<code>git checkout -- crates/facri-system-core/tests/impl_planners_memory_and_rsi.rs</code>
+恢复工作树干净状态，以免影响后续 <code>T0</code> 基线门禁核验。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part7-engineering/01-quickstart.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">7.1 快速开始：完成第一次运行</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part7-engineering/03-reproduce-experiments.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">7.3 复现项目提供的示例与实验</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s7-2-1" id="toc-s7-2-1">7.2.1
+从启动入口找到组件与理论对应模块</a>
+<ul>
+<li><a href="#一全仓-21-个-rust-crate-的-l0l4-单向依赖分层总览"
+id="toc-一全仓-21-个-rust-crate-的-l0l4-单向依赖分层总览">一、全仓
+<code>21</code> 个 Rust Crate 的 <code>L0–L4</code>
+单向依赖分层总览</a></li>
+<li><a href="#二第一至六部分核心理论公理到源码文件与类型的总映射表"
+id="toc-二第一至六部分核心理论公理到源码文件与类型的总映射表">二、第一至六部分核心理论公理到源码文件与类型的总映射表</a></li>
+</ul></li>
+<li><a href="#s7-2-2" id="toc-s7-2-2">7.2.2
+跟踪一条请求和一条反馈</a></li>
+<li><a href="#s7-2-3" id="toc-s7-2-3">7.2.3 用一个小实验验证理解</a>
+<ul>
+<li><a href="#一查阅目标源码与设定三组单变量边界输入"
+id="toc-一查阅目标源码与设定三组单变量边界输入">一、查阅目标源码与设定三组单变量边界输入</a></li>
+<li><a href="#二执行离线快速测试核对手算预测"
+id="toc-二执行离线快速测试核对手算预测">二、执行离线快速测试核对手算预测</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

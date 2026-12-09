@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="区分工业与航空具身任务中哪些结构规则必须预先编译锁定、哪些执行者选择必须留待运行期动态求解，阐明确定性领域工艺编译器与多准则动态能力规划器的互补机制，并给出透明的方法选择判据。" />
+  <title>4.5
+规划方法与选择依据 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html" aria-current="page">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 4 部分 · 智能体与任务决策</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part4-agent-decision/01-agent-authority.html">4.1 智能体的职责与决策权</a></li>
+        <li><a href="../part4-agent-decision/02-intent-to-goal.html">4.2 从人的意图到可判定的任务目标</a></li>
+        <li><a href="../part4-agent-decision/03-decision-context.html">4.3 决策上下文：智能体依据什么作判断</a></li>
+        <li><a href="../part4-agent-decision/04-task-modeling.html">4.4 任务建模：从目标到可执行计划</a></li>
+        <li><a href="../part4-agent-decision/05-planning-methods.html" aria-current="page">4.5 规划方法与选择依据</a></li>
+        <li><a href="../part4-agent-decision/06-allocation-and-coordination.html">4.6 任务分配与多智能体协商边界</a></li>
+        <li><a href="../part4-agent-decision/07-feedback-and-revision.html">4.7 执行反馈与计划修订</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+    <li><a href="../part4-agent-decision/05-planning-methods.html" aria-current="page">4.5 规划方法与选择依据</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 4 部分 · 智能体与任务决策</div>
+        <h1 class="title">4.5 规划方法与选择依据</h1>
+        <p class="subtitle">编译期静态工艺不变量与运行期动态多准则能力规划的互补边界及方法选择判据</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s4-5-1">4.5.1 哪些决定可以预先确定，哪些必须留到运行时</h2>
+<p>在具身任务规划中，常见两种不同取向：一种是全静态固定流程图，以换取可预测的工艺节拍；另一种是全运行时开放式搜索（或由大模型临场生成每一步动作序列），以换取跨任务灵活性。在航空精密制造与商用客机机坪过站保障现场，单靠其中任何一种都难以兼顾安全与适应性，因为工业任务同时包含<strong>不可临场更改的规程因果骨架</strong>与<strong>仅在运行期可知的现场资源状态</strong>：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>规划要素分类</th>
+<th>典型物理与规程内容</th>
+<th>时间可变性</th>
+<th>采用单一反面方法时的主要问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>编译期锁定的法规与工艺不变量</strong></td>
+<td>① 零件必经「上料
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+加工
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+质检
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+归档」偏序；② C919 过站必经「机位净空
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+廊桥/舱门对接
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+客货分流
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+撤桥清场」四道安全准入栅栏；③ 闭门启动前必先退手清场</td>
+<td>适航与工艺规程期恒定</td>
+<td>若交由开放搜索或概率模型临场拼装，一旦遗漏清场栅栏或颠倒质检次序，即违反现场安全规程</td>
+</tr>
+<tr>
+<td><strong>运行期动态求解的现场状态量</strong></td>
+<td>① 此刻哪几台异构本体在线且未触发夹爪热降额；② 临时航材箱重
+<code>10 kg</code> 还是 <code>22 kg</code> 、离哪台合法机器更近；③
+二区机床此刻空闲还是正忙于前序加工</td>
+<td>秒级至分钟级实时变化</td>
+<td>若在启动前静态绑定「某货箱固定归二号机搬运」，一旦二号机临时限流或货箱超重，产线即会停滞</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>基于这一区分，风行·天枢采用双轨分治架构：规程与工艺守恒骨架由线性复杂度确定性模板编译器静态锁定；异构机群能力重组与开放单点任务由受能力半格约束的动态逆向规划器在线求解；两条轨道产出的候选图最终统一汇入同一个静态任务图守恒核验器。</p>
+<h2 id="s4-5-2">4.5.2 领域流程、模型建议与约束规划如何配合</h2>
+<p><strong>语义路由前端
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+双轨确定性规划引擎
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+统一静态不变量核验门</strong>的协同架构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-planner-dispatch-tree" data-fig-uid="flow-planner-dispatch-tree-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 4.5-1：拒绝「万事皆靠大模型现场慢搜索」与「万事皆写死僵化脚本」两种极端——按工艺规程确定性与车队异构动态性自动分流，并汇入同一套静态守恒核验器。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-planner-dispatch-tree-v0-drawer-goal_ir" class="diagram-drawer-panel" data-node-drawer="goal_ir" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">已消歧的形式化目标谓词集</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Input · Formal Goal · 完备槽位</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「已消歧的形式化目标谓词集」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">统一规划入口。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>来自言语行为分支四或产线批次工单</dd></div>
+      <div><dt>边界约束</dt><dd>无自由自然语言歧义</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-planner-dispatch-tree-v0-drawer-router" class="diagram-drawer-panel" data-node-drawer="router" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">任务结构与车队同构性判别器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Dispatch Router · &lt; 1 ms</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「任务结构与车队同构性判别器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">按问题复杂度选择最低延迟确定性求解器。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>检查是否命中已冻结工艺图谱且标准工位完好</dd></div>
+      <div><dt>边界约束</dt><dd>若存在局部硬件降级或临时跨区绕行则转动态规划</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-planner-dispatch-tree-v0-drawer-static_comp" class="diagram-drawer-panel" data-node-drawer="static_comp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">路径 A：参数化工艺模板编译器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Static SOP Compiler · 确定性节拍</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「路径 A：参数化工艺模板编译器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承载航空制造标准四区循环等高节拍规程任务。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>加载经百次验证的 76 节点级标准工序骨架并绑定参数</dd></div>
+      <div><dt>边界约束</dt><dd>零搜索发散风险、节拍严格可预测</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-planner-dispatch-tree-v0-drawer-dyn_plan" class="diagram-drawer-panel" data-node-drawer="dyn_plan" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">路径 B：动态能力逆向契约规划器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Dynamic Capability Planner · 自适应重组</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「路径 B：动态能力逆向契约规划器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承载局部机器人故障接替、C919 多机异构临时协同任务。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>以原子能力前后置谓词做有界逆向搜索并匹配异构代理</dd></div>
+      <div><dt>边界约束</dt><dd>搜索深度与分支受能力半格严格剪枝</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-planner-dispatch-tree-v0-drawer-dag_verify" class="diagram-drawer-panel" data-node-drawer="dag_verify" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">统一任务图静态不变量核验器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Unified DAG Verifier · 必经硬门禁</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「统一任务图静态不变量核验器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保障敏捷重组与标准节拍享有同等安全底线。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>对两路产出的候选 DAG 执行完全一致的代数审查</dd></div>
+      <div><dt>边界约束</dt><dd>任一守恒律违背即打回重编，绝不放行至执行层</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/05-planning-methods.html#s4-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-planner-dispatch-tree", "kicker": "L2 PLANNER ARCHITECTURE · TEMPLATE COMPILER VS DYNAMIC CAPABILITY PLANNER", "title": "结构化工艺模板编译器与动态能力逆向链接规划器的分治路由图", "meta": "高频标准节拍走 O(V) 模板编译 · 非标异构重组走受限逆向搜索", "rankdir": "TB", "nodes": [{"id": "goal_ir", "title": "已消歧的形式化目标谓词集", "role_pill": "目标状态 G_target", "layer": "Input · Formal Goal", "freq": "完备槽位", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "来自言语行为分支四或产线批次工单", "contracts": "无自由自然语言歧义", "summary": "统一规划入口。", "target": "part4-agent-decision/05-planning-methods.html#s4-5-1", "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-1", "same_page": true}, {"id": "router", "title": "任务结构与车队同构性判别器", "role_pill": "匹配标准 SOP 模板?", "layer": "Dispatch Router", "freq": "< 1 ms", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "检查是否命中已冻结工艺图谱且标准工位完好", "contracts": "若存在局部硬件降级或临时跨区绕行则转动态规划", "summary": "按问题复杂度选择最低延迟确定性求解器。", "target": "part4-agent-decision/05-planning-methods.html#s4-5-3", "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-3", "same_page": true}, {"id": "static_comp", "title": "路径 A：参数化工艺模板编译器", "role_pill": "O(V+E) 毫秒级实例化", "layer": "Static SOP Compiler", "freq": "确定性节拍", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "加载经百次验证的 76 节点级标准工序骨架并绑定参数", "contracts": "零搜索发散风险、节拍严格可预测", "summary": "承载航空制造标准四区循环等高节拍规程任务。", "target": "part4-agent-decision/05-planning-methods.html#s4-5-1", "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-1", "same_page": true}, {"id": "dyn_plan", "title": "路径 B：动态能力逆向契约规划器", "role_pill": "Pre ← Post 契约链接 + 5D 指派", "layer": "Dynamic Capability Planner", "freq": "自适应重组", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "以原子能力前后置谓词做有界逆向搜索并匹配异构代理", "contracts": "搜索深度与分支受能力半格严格剪枝", "summary": "承载局部机器人故障接替、C919 多机异构临时协同任务。", "target": "part4-agent-decision/05-planning-methods.html#s4-5-2", "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": true}, {"id": "dag_verify", "title": "统一任务图静态不变量核验器", "role_pill": "无环性 ∧ 持物守恒 ∧ 锁序无死锁", "layer": "Unified DAG Verifier", "freq": "必经硬门禁", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "对两路产出的候选 DAG 执行完全一致的代数审查", "contracts": "任一守恒律违背即打回重编，绝不放行至执行层", "summary": "保障敏捷重组与标准节拍享有同等安全底线。", "target": "part4-agent-decision/05-planning-methods.html#s4-5-3", "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-3", "same_page": true}], "edges": [{"source": "goal_ir", "target": "router", "label": "目标谓词特征分析", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "router", "target": "static_comp", "label": "命中标准冻结工艺", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "router", "target": "dyn_plan", "label": "异构重组 / 局部降级绕行", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "static_comp", "target": "dag_verify", "label": "实例化候选 DAG", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "dyn_plan", "target": "dag_verify", "label": "搜索合成候选 DAG", "tone": "ochre", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<p>下表从计算复杂度、完备性保证、耗时量级与职责边界四个维度，对比系统内三类规划组件及外部常见替代方案：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>规划机制形态</th>
+<th>底层数学模型与算法复杂度</th>
+<th>单次求解耗时量级</th>
+<th>确定性与安全完备性保证</th>
+<th>法定职责边界与已知局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>轨道 A：参数化领域工艺模板编译器</strong>（Static SOP
+Template Compiler）</td>
+<td>参数化有向无环图宏展开 + 支配树区间锁织入 +
+拓扑排序，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>V</mi><mo stretchy="false" form="postfix">∥</mo><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mi>E</mi><mo stretchy="false" form="postfix">∥</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\|V\| + \|E\|)</annotation></semantics></math>
+线性复杂度</td>
+<td><strong><code>&lt; 2 ms</code></strong>（零搜索回溯）</td>
+<td><code>100%</code> 确定性可复现；保证 <code>76</code> 节点四机工艺或
+<code>40</code> 节点四栅栏机坪规程无遗漏</td>
+<td>用于高频标准规程作业；不自动生成未建模的新工艺类别</td>
+</tr>
+<tr>
+<td><strong>轨道 B：动态能力逆向契约规划器</strong>（Dynamic Capability
+Planner）</td>
+<td>基于霍尔契约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Φ</mi><mtext mathvariant="normal">post</mtext></msub><mo>⇒</mo><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext></msub></mrow><annotation encoding="application/x-tex">\Phi_{\text{post}} \Rightarrow \Psi_{\text{pre}}</annotation></semantics></math>
+的有界深度逆向链接 + <code>3.6</code>
+章硬剪枝与五维评分指派，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi mathvariant="normal">max</mi></msub><mi>⋅</mi><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">∥</mo><mi>⋅</mi><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="postfix">∥</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(D_{\max} \cdot \|\Sigma\| \cdot \|\mathcal{R}\|)</annotation></semantics></math></td>
+<td><strong><code>2–15 ms</code></strong>（有界多项式剪枝）</td>
+<td>在异构机群局部掉线、载荷跳变或跨构型临时调配时自动合成合法最小子图</td>
+<td>聚焦离散能力契约链接与单步空间距离/载荷权衡，不耦合跨多步连续轨迹非线性全局寻优</td>
+</tr>
+<tr>
+<td><strong>前端辅助：概率模型语义槽位路由器</strong>（置于双轨之前而非替代双轨）</td>
+<td>受白名单模式（JSON Schema）约束的条件分类与锚点名映射</td>
+<td><code>0.3–1.5 s</code>（仅在口语输入首轮触发）</td>
+<td>处理开放口语表达差异；<strong>无权绕过统一 DAG
+核验器直接生成执行包</strong></td>
+<td>若模型离线或跳过语音直传结构化指令，双轨确定性规划器仍可独立运行</td>
+</tr>
+<tr>
+<td><em>对比参照：纯通用符号搜索（PDDL 全空间搜索）或纯 LLM
+自由规划</em></td>
+<td><em>状态空间随机器数与工件数呈指数增长
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(b^d)</annotation></semantics></math>
+，或缺少无环保证</em></td>
+<td><em>数百毫秒至超时</em></td>
+<td><em>多机规模增大时易搜索超时；LLM
+直出图易遗漏退手边或违反持物守恒</em></td>
+<td><em>不用于本系统工业在线闭环主干</em></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="统一静态任务图核验门unified-dag-verifier">统一静态任务图核验门（Unified
+DAG Verifier）</h3>
+<p>在风行·天枢中，不论候选任务图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒢</mi><annotation encoding="application/x-tex">\mathcal{G}</annotation></semantics></math>
+由轨道 A 静态模板编译器生成，还是由轨道 B
+动态能力逆向规划器临时拼装，在移交执行调度核之前均须通过同一套五项静态代数核验函数（无环性、前后置衔接、退手使能联锁、跨步锁区间良定、线性持物守恒
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum \Delta h = 0</annotation></semantics></math>），保证动态重组不降低安全核验标准。</p>
+<h2 id="s4-5-3">4.5.3 解释为什么选择当前方案</h2>
+<p>当形式化目标集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑮</mi><annotation encoding="application/x-tex">\mathbf{G}</annotation></semantics></math>
+与四维上下文
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℐ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{I}(t_d)</annotation></semantics></math>
+抵达规划分发路由器时，路由器按确定性判别谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Route</mtext><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑮</mi><mo>,</mo><mi mathvariant="script">ℐ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Route}(\mathbf{G}, \mathcal{I})</annotation></semantics></math>
+选择求解轨道，并在生成的任务图元数据中写入<strong>规划选型审计凭证（Planner
+Selection Receipt）</strong>。</p>
+<p>四类典型现场输入的路由判别条件、命中轨道与生成图拓扑特征如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>输入任务场景</th>
+<th>路由判别特征
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Route</mtext><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑮</mi><mo>,</mo><mi mathvariant="script">ℐ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Route}(\mathbf{G}, \mathcal{I})</annotation></semantics></math></th>
+<th>命中的求解轨道</th>
+<th>产出的受控 DAG 拓扑特征</th>
+<th>选型依据说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 四机并行车间全流程生产批次</strong></td>
+<td>命中注册制造规程签名 <code>SOP_FACTORY_4ZONE</code> 且
+<code>R1..R4</code> 均通过 <code>31</code> 轴满能力核验</td>
+<td><strong>轨道 A：制造工艺模板编译器</strong></td>
+<td><code>76</code> 个有序节点、<code>16</code>
+段工位跨步互斥锁区间、<code>4</code> 条闭合持物守恒链</td>
+<td>规程含闭门退手联锁，模板编译在 <code>&lt; 2 ms</code>
+内锁定全部安全边</td>
+</tr>
+<tr>
+<td><strong>2. C919 九机八设施过站协同保障</strong></td>
+<td>命中机坪适航规程签名 <code>SOP_C919_TURNAROUND</code>
+，含四道跨车全局安全栅栏</td>
+<td><strong>轨道 A：机坪多门限规程编译器</strong></td>
+<td><code>40</code> 个异构节点 + <code>4</code>
+座全局同步汇合栅栏节点（Barrier Nodes），双流形严格分区</td>
+<td>锁定「廊桥未稳禁开舱、近机设备未撤禁放行」适航偏序，避免搜索重排风险</td>
+</tr>
+<tr>
+<td><strong>3. 机坪临时单点 <code>22 kg</code> 航材箱转运</strong></td>
+<td>非长周期固定 SOP ，目标为单组开放状态谓词
+<code>SupportedAt(Box_22kg, SortBay)</code></td>
+<td><strong>轨道 B：动态能力逆向规划器</strong></td>
+<td>自动逆向合成 <code>4</code> 节点子图（缓冲区获锁导航
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+提取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+转运
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+柔顺安放），淘汰超载双足、指派 <code>35 kg</code> 轮臂车</td>
+<td>载荷与现场机器位置仅在运行期可知，由五维动态漏斗完成异构匹配</td>
+</tr>
+<tr>
+<td><strong>4. 制造产线单机 <code>R2</code>
+右夹爪限流后的增量接替</strong></td>
+<td>在途局部异常恢复，四机同构对称条件破缺，需为未启动工件重新寻主</td>
+<td><strong>轨道 B：动态能力逆向规划器（局部子图级）</strong></td>
+<td>为 <code>R2</code> 合成单步空载回桩 <code>CH2</code>
+节点；将待取工装按五维距离与空闲分织入健康邻机 <code>R3</code>
+后续队列</td>
+<td>兼顾标准工序约束与局部硬件降级下的增量替补能力</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>规划可解释性公理
+4.5</strong>：派发上线的任务图须同时附带「为何选择该规划轨道、为何指派该执行实例、淘汰了哪些不可行备选」的结构化凭证，使事后回放可直接核查每次规划决策的依据。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part4-agent-decision/04-task-modeling.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">4.4 任务建模：从目标到可执行计划</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part4-agent-decision/06-allocation-and-coordination.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">4.6 任务分配与多智能体协商边界</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s4-5-1" id="toc-s4-5-1">4.5.1
+哪些决定可以预先确定，哪些必须留到运行时</a></li>
+<li><a href="#s4-5-2" id="toc-s4-5-2">4.5.2
+领域流程、模型建议与约束规划如何配合</a>
+<ul>
+<li><a href="#统一静态任务图核验门unified-dag-verifier"
+id="toc-统一静态任务图核验门unified-dag-verifier">统一静态任务图核验门（Unified
+DAG Verifier）</a></li>
+</ul></li>
+<li><a href="#s4-5-3" id="toc-s4-5-3">4.5.3
+解释为什么选择当前方案</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

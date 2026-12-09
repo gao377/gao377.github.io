@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析移动导航与双臂操作争用全身自由度或交接瞬间控制悬空引发的物理失稳风险，建立基于单写者互斥控制租约与腰部停稳重锁的交接协议，并定量核对模式切换前后最后一拍旧指令与第一拍新指令的无扰动连续性。" />
+  <title>5.4
+控制权、模式切换与动作衔接 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html" aria-current="page">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 5 部分 · 实时执行与系统协同</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part5-execution/01-execution-contracts.html">5.1 从任务计划到执行契约</a></li>
+        <li><a href="../part5-execution/02-multiscale-closed-loop.html">5.2 多时间尺度与本体闭环控制</a></li>
+        <li><a href="../part5-execution/03-runtime-communication.html">5.3 运行通信与数据时效</a></li>
+        <li><a href="../part5-execution/04-authority-and-handoff.html" aria-current="page">5.4 控制权、模式切换与动作衔接</a></li>
+        <li><a href="../part5-execution/05-cross-entity-coordination.html">5.5 跨本体、设施与人的协同</a></li>
+        <li><a href="../part5-execution/06-fault-isolation-recovery.html">5.6 异常隔离、干预与恢复</a></li>
+        <li><a href="../part5-execution/07-observability-timing-diag.html">5.7 运行观测与时序诊断</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+    <li><a href="../part5-execution/04-authority-and-handoff.html" aria-current="page">5.4 控制权、模式切换与动作衔接</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 5 部分 · 实时执行与系统协同</div>
+        <h1 class="title">5.4 控制权、模式切换与动作衔接</h1>
+        <p class="subtitle">双源控制竞争与力矩悬空风险、单写者互斥控制租约、停稳重锁准则与无扰动连续姿态衔接</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s5-4-1">5.4.1 两个控制源争用与控制短暂悬空</h2>
+<p>在集成双足移动底盘（<code>12</code>
+轴下肢）与高自由度操作上肢（<code>3</code> 轴腰部、<code>14</code>
+轴双臂及 <code>2</code> 轴夹爪，共 <code>31</code>
+个受控自由度）的一体化人形本体上，同一物理躯体内部并存着控制目标不同的运动生成器：局部滚动导航与步态控制器需要将三轴腰部锁定在零位、将双臂收拢在胸前对称低惯量区，以减小行走转弯时的转动惯量与质心扰动；深腔操作控制器则需要前倾并偏转腰部、展开双臂，才能绕过狭窄加工舱门柱触达深处台面；底层全身安全保护核则需要在通信中断或碰撞预警时毫秒级接管全身关节。</p>
+<p>如果在「进站行走结束
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+解锁腰臂伸入深腔取件
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+携物退舱重锁腰部转身离站」的模式切换边界上缺少严格的控制权仲裁与衔接协议，现场容易出现三类交接失稳：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>模式交接失稳形态</th>
+<th>触发的软件时序原因</th>
+<th>瞬态动力学失稳机理</th>
+<th>现场可观测的机械异常</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 双源并发写争用（Dual-Writer Contention）</strong></td>
+<td>导航控制器尚未释放活跃态，上肢操作规划器已提前开始向共享关节目标槽写入伸臂前倾序列</td>
+<td>奇数拍（<code>t = 0, 10 ms</code>）导航写入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">waist</mtext></msub><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{waist}} = \mathbf{0}</annotation></semantics></math>
+与踏步微调；偶数拍（<code>t = 5, 15 ms</code>）操作写入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">waist</mtext></msub><mo>=</mo><mi>+</mi><mn>0.25</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad</mtext></mrow></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{waist}} = +0.25\text{ rad}</annotation></semantics></math>
+，等效叠加 <code>100 Hz</code> 方波扰动</td>
+<td>躯干与双臂出现高频抖振，伸向窄门框的末端手掌偏离无碰撞走廊擦碰金属立柱</td>
+</tr>
+<tr>
+<td><strong>2. 交接空窗期控制悬空（Control Vacuum / Torque
+Drop）</strong></td>
+<td>为避免双源争用，令旧控制器先停止输出，间隔数十毫秒握手后再由新控制器接管发送首帧</td>
+<td>在欠驱动重力场中，出现 <code>15 ~ 30 ms</code>
+的参考目标断流、刚度置零或回弹默认零位
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒒</mi><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{q} = \mathbf{0}</annotation></semantics></math></td>
+<td>双手托举的数千克工装在重力下产生数厘米下沉，前倾的腰部失去连续阻抗支撑，诱发双足支撑失稳</td>
+</tr>
+<tr>
+<td><strong>3. 未停稳抢跑切换（Premature Dynamic Handoff）</strong></td>
+<td>机身底盘残余线速度或腰部回正角速度尚未衰减到静稳域内，即切换控制源</td>
+<td>旧模式的残余动量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑳</mi><mtext mathvariant="normal">res</mtext></msub><mo>=</mo><mi mathvariant="bold-italic">𝑰</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo><mover><mi mathvariant="bold-italic">𝒒</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">\mathbf{L}_{\text{res}} = \mathbf{I}(\mathbf{q})\dot{\mathbf{q}}</annotation></semantics></math>
+直接作为未建模初值进入新控制器起始流形</td>
+<td>进站未停稳即伸臂导致 <code>49</code>
+候选逆运动学基准外参漂移；退手未回正腰部即迈步导致起步瞬间侧向偏航</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>控制主权唯一性公理
+5.4（单写者互斥与零空窗覆盖公理）</strong>：在任意连续物理时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">t \in \mathbb{R}^+</annotation></semantics></math>
+，全身运动网关之上的活跃高层写租约持有者数量恒等于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+，既禁止出现双源并发争用，也禁止出现无主力矩悬空；显式业务租约释放的同一原子控制拍，写主权须同步移交下一合法持有者或自动回落至内建安全保持源（<code>SafeHold</code>）。</p>
+  
+</aside>
+<h2 id="s5-4-2">5.4.2 控制权的作用范围与交接协议</h2>
+<p>为同时满足单写者互斥与零毫秒交接空窗，端侧运动协调核心采用<strong>带单调令牌的单写者互斥控制租约（Single-Writer
+Exclusive Control
+Lease）</strong>与<strong>基于动能静稳门禁的无扰动双向交接协议（Kinetic-Gated
+Bumpless Handoff Protocol）</strong>：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-cap-provider-lease" data-fig-uid="sub-cap-provider-lease-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-cap-provider-lease.svg" alt="端侧 14 项原子能力路由、MotionCoordinator 单写者租约与执行闭环" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">端侧 14 项原子能力路由、MotionCoordinator 单写者租约与执行闭环</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-cap-provider-lease-f0-drawer-local_task" class="diagram-drawer-panel" data-node-drawer="local_task" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">local_task_runtime (P3)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 P3 · 任务调度 · 10 Hz 能力步编排</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「local_task_runtime (P3)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">管理单台机器人接收到的多步能力任务队列，严格执行单步串行与取消清理。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>任务准入状态机 + 取消传播</dd></div>
+      <div><dt>边界约束</dt><dd>消费 task_cmd_ring，按步骤顺序路由至五大能力提供者并保证单机失败隔离</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/04-authority-and-handoff.html#s5-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-cap-provider-lease-f0-drawer-motion_coord" class="diagram-drawer-panel" data-node-drawer="motion_coord" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">MotionCoordinator (P2)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 P2 · 租约仲裁 · 50 Hz 交接锁</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「MotionCoordinator (P2)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止导航与操作能力并发争夺底盘或腰臂写入权导致运动撕裂。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单写者运动租约模式</dd></div>
+      <div><dt>边界约束</dt><dd>任一时刻仅允许一个动作持有运动写权；导航交接操作时仅核验锁回执与 epoch</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/04-authority-and-handoff.html#s5-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-cap-provider-lease-f0-drawer-cap_nav" class="diagram-drawer-panel" data-node-drawer="cap_nav" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">navigation_runtime</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Provider 01 · 导航能力 · 20 Hz · HYBRID</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「navigation_runtime」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供全局路径、局部避障、精停平移与零先验视觉终段伺服能力。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-IV Rust/Python 双栈受控演进</dd></div>
+      <div><dt>边界约束</dt><dd>Rust 核运行 HybridA*/MPPI；Python 领域承载 box_route、ResponseSampling 与终端伺服</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-cap-provider-lease-f0-drawer-cap_manip" class="diagram-drawer-panel" data-node-drawer="cap_manip" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">manipulation_runtime</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Provider 02 · 操作能力 · 20/2 Hz · HYBRID</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「manipulation_runtime」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">执行双臂抓取、放置、按键退手、胸前携物及轨迹后机身补偿。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-IV Rust/Python 双栈受控演进</dd></div>
+      <div><dt>边界约束</dt><dd>Rust UpperBodyPlanner/DLS IK + Python WrenchObserver/TouchdownGuard/CubicHermite</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-cap-provider-lease-f0-drawer-cap_spatial" class="diagram-drawer-panel" data-node-drawer="cap_spatial" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">spatial_runtime</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Provider 03 · 空间定位 · 10 Hz · HYBRID</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「spatial_runtime」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">融合弯腰正向运动学输出高置信度本体位姿与周边净距。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-IV Rust/Python 双栈受控演进</dd></div>
+      <div><dt>边界约束</dt><dd>Rust VoxelIcpLocalizer + Python compensate_waist_for_livox 与地图版本切换</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-cap-provider-lease-f0-drawer-cap_perc" class="diagram-drawer-panel" data-node-drawer="cap_perc" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">perception_runtime</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Provider 04 · 工件感知 · 10 Hz · HYBRID</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「perception_runtime」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供工件定位、Tag 标靶跟踪与开放词汇识别能力。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-IV 双栈 + 特性分支隔离</dd></div>
+      <div><dt>边界约束</dt><dd>Rust AprilTag/RoiClient + Python 目标配准；pft_workpiece_sr 标为 BRANCH</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-cap-provider-lease-f0-drawer-cap_sync" class="diagram-drawer-panel" data-node-drawer="cap_sync" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">coordination_runtime</strong>
+        <span class="diagram-drawer-badge is-partial">P · 部分/规划</span>
+        <span class="diagram-drawer-meta">Provider 05 · 对等同步 · 默认空配 (无租约)</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「coordination_runtime」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">透明披露仅存在 Python 实现的跨机协作模块，不占用运动租约。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>V5 dispatch/await 状态机</dd></div>
+      <div><dt>边界约束</dt><dd>cpp_entry 为 null；仅在显式 peer 绑定时执行 dust_dds 四阶段对称锁步</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-cap-provider-lease-f0-drawer-act_exec" class="diagram-drawer-panel" data-node-drawer="act_exec" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">action_executor (P0)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 P0 · 执行终端 · 200 Hz 采样</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「action_executor (P0)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">消费持有租约并携带有效 epoch 的轨迹槽，执行并上报真实到位证据。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>执行器编码器回执回路</dd></div>
+      <div><dt>边界约束</dt><dd>阶段完成直接复用编码器实测到位，不用名义 TCP 二次否决</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/06-registration-and-discovery.html#s3-6-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-cap-provider-lease", "title": "端侧 14 项原子能力路由、MotionCoordinator 单写者租约与执行闭环", "kicker": "L3 SUBSYSTEM 07 · CAPABILITY ROUTER & SINGLE-WRITER LEASE", "meta": "CapabilityRouter 准入 · MotionCoordinator 单写者租约 · HoldingTarget", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "ADMISSION & SINGLE-WRITER LEASE", "title": "任务准入与单写者运动租约仲裁", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "CAPABILITY DOMAINS (PURE RUST)", "title": "导航、操作、空间定位、视觉感知与 auto_task 协同", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "P0 EXECUTOR", "title": "200 Hz 编码器到位终端", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "local_task", "title": "local_task_runtime (P3)", "role_pill": "能力步准入与串行路由", "layer": "端侧 Rust 运行时 P3 · 任务调度", "freq": "10 Hz 能力步编排", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "dual_stack", "lease"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": true}, {"id": "motion_coord", "title": "MotionCoordinator (P2)", "role_pill": "单写者租约 + epoch", "layer": "端侧 Rust 运行时 P2 · 租约仲裁", "freq": "50 Hz 交接锁", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "lease", "providers"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": true}, {"id": "cap_nav", "title": "navigation_runtime", "role_pill": "双栈 · Rust 核 + Py 伺服", "layer": "Provider 01 · 导航能力", "freq": "20 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "lease", "providers"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_manip", "title": "manipulation_runtime", "role_pill": "双栈 · 49-Cand + Py 导纳", "layer": "Provider 02 · 操作能力", "freq": "20/2 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "lease", "providers"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_spatial", "title": "spatial_runtime", "role_pill": "双栈 · VoxelICP + Py 域", "layer": "Provider 03 · 空间定位", "freq": "10 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_perc", "title": "perception_runtime", "role_pill": "双栈 · Tag/ROI + Py 域", "layer": "Provider 04 · 工件感知", "freq": "10 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_sync", "title": "coordination_runtime", "role_pill": "纯 Python · V5 同步", "layer": "Provider 05 · 对等同步", "freq": "默认空配 (无租约)", "status": "P", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-2", "same_page": false}, {"id": "act_exec", "title": "action_executor (P0)", "role_pill": "200 Hz 编码器到位", "layer": "端侧 Rust 运行时 P0 · 执行终端", "freq": "200 Hz 采样", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "lease"], "target_href": "../part3-embodiment/06-registration-and-discovery.html#s3-6-3", "same_page": false}], "edges": [{"source": "local_task", "target": "motion_coord", "label": "申请租约", "flow": "lease", "tone": "terracotta", "dashed": false, "both": false}, {"source": "motion_coord", "target": "cap_nav", "label": "", "flow": "providers", "tone": "ink", "dashed": false, "both": false}, {"source": "motion_coord", "target": "cap_manip", "label": "", "flow": "providers", "tone": "ink", "dashed": false, "both": false}, {"source": "local_task", "target": "cap_spatial", "label": "", "flow": "dual_stack", "tone": "slate", "dashed": true, "both": false}, {"source": "local_task", "target": "cap_perc", "label": "", "flow": "dual_stack", "tone": "slate", "dashed": true, "both": false}, {"source": "local_task", "target": "cap_sync", "label": "R1 授权", "flow": "dual_stack", "tone": "ochre", "dashed": true, "both": false}, {"source": "cap_nav", "target": "act_exec", "label": "", "flow": "lease", "tone": "forest", "dashed": false, "both": false}, {"source": "cap_manip", "target": "act_exec", "label": "轨迹槽", "flow": "lease", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一单写者租约不变量与单调租约令牌-ell">一、单写者租约不变量与单调租约令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math></h3>
+<p>协调器将全身受控源划分为导航步态源（<code>Nav</code>）、深腔双臂操作源（<code>Manip</code>）与内建默认安全保持源（<code>SafeHold</code>）三类完备互斥主体，并维护全局单调递增的
+<code>64</code> 位租约令牌号
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mtext mathvariant="normal">active</mtext></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℕ</mi><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">\ell_{\text{active}} \in \mathbb{N}^+</annotation></semantics></math>
+：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>t</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><munder><mo>∑</mo><mrow><mi>m</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">Nav</mtext><mo>,</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">Manip</mtext><mo>,</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">SafeHold</mtext><mo stretchy="false" form="postfix">}</mo></mrow></munder><mi mathvariant="double-struck">𝕀</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mtext mathvariant="normal">LeaseOwner</mtext><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>m</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≡</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\forall t \ge 0,\quad \sum_{m \in \{\text{Nav},\, \text{Manip},\, \text{SafeHold}\}} \mathbb{I}\!\left[\text{LeaseOwner}(t) = m\right] \equiv 1</annotation></semantics></math></p>
+<p>底层 <code>200 Hz</code> 全身阻抗网关在每一拍消费上层运动参考帧
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>k</mi></msub><annotation encoding="application/x-tex">u_k</annotation></semantics></math>
+时，核验帧头携带的租约令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>k</mi></msub><mi>.</mi><mi>ℓ</mi><mo>=</mo><msub><mi>ℓ</mi><mtext mathvariant="normal">active</mtext></msub></mrow><annotation encoding="application/x-tex">u_k.\ell = \ell_{\text{active}}</annotation></semantics></math>
+：</p>
+<ul>
+<li>租约在时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mo>*</mo></msup><annotation encoding="application/x-tex">t^*</annotation></semantics></math>
+由旧源
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mtext mathvariant="normal">old</mtext></msub><annotation encoding="application/x-tex">m_{\text{old}}</annotation></semantics></math>（持令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\ell_j</annotation></semantics></math>）原子切换至新源
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mtext mathvariant="normal">new</mtext></msub><annotation encoding="application/x-tex">m_{\text{new}}</annotation></semantics></math>（授新令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>ℓ</mi><mi>j</mi></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\ell_{j+1} = \ell_j + 1</annotation></semantics></math>）后，滞留在共享内存管道或异步线程中的旧源尾帧因
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>j</mi></msub><mo>&lt;</mo><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\ell_j &lt; \ell_{j+1}</annotation></semantics></math>
+被网关直接屏障，避免双源并发覆盖；</li>
+<li>若当前持有活跃业务租约的子进程异常退出或超过 <code>250 ms</code>
+未刷新有效帧，全身网关在本拍内部直接递增活跃令牌并原子回落至内建
+<code>SafeHold</code>
+源，闩锁最后一拍合法关节角与夹爪闭合量，防止力矩悬空。</li>
+</ul>
+<h3
+id="二行走-leftrightarrow-深腔操作双向交接的四步物理门禁协议">二、「行走
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>
+深腔操作」双向交接的四步物理门禁协议</h3>
+<p>租约切换必须通过全身姿态与转动动能的物理静稳门禁：</p>
+<ol type="1">
+<li><strong>进站行走切入双臂深腔操作（<code>Nav</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mo>→</mo><mrow><msub><mi>ℓ</mi><mi>j</mi></msub><mo>→</mo><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mover><annotation encoding="application/x-tex">\xrightarrow{\ell_j \to \ell_{j+1}}</annotation></semantics></math>
+<code>Manip</code>）</strong>：
+<ul>
+<li><strong>底盘静稳驻留门禁</strong>：导航末端三态伺服将期望平面速度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>v</mi><mi>x</mi><mtext mathvariant="normal">cmd</mtext></msubsup><mo>,</mo><msubsup><mi>v</mi><mi>y</mi><mtext mathvariant="normal">cmd</mtext></msubsup><mo>,</mo><msubsup><mi>ω</mi><mi>z</mi><mtext mathvariant="normal">cmd</mtext></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v_x^{\text{cmd}}, v_y^{\text{cmd}}, \omega_z^{\text{cmd}})</annotation></semantics></math>
+平滑收敛至零，并连续保持直至实测基座线速度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>B</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><msub><mi>v</mi><mtext mathvariant="normal">static</mtext></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{v}_B\|_2 \le v_{\text{static}}</annotation></semantics></math>
+、角速度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝝎</mi><mi>B</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><msub><mi>ω</mi><mtext mathvariant="normal">static</mtext></msub></mrow><annotation encoding="application/x-tex">\|\boldsymbol{\omega}_B\|_2 \le \omega_{\text{static}}</annotation></semantics></math>
+且躯干俯仰横滚摆幅进入静稳容差带；</li>
+<li><strong>实测位形快照锚定与腰锁解除</strong>：在撤销 <code>Nav</code>
+租约并签发 <code>Manip</code> 新租约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\ell_{j+1}</annotation></semantics></math>
+的同一 <code>5 ms</code> 控制拍，协调器原子捕获此刻全关节实测稳态角
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">snap</mtext></msub><mo>=</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{snap}} = \mathbf{q}(t^*)</annotation></semantics></math>
+作为逆运动学轨迹规划器的起始零点（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">manip</mtext><mtext mathvariant="normal">des</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">snap</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{manip}}^{\text{des}}(t^*) \equiv \mathbf{q}_{\text{snap}}</annotation></semantics></math>），同时解除行走期的三轴腰部零位锁，允许腰臂协同伸入窄门。</li>
+</ul></li>
+<li><strong>双臂操作完成切回携物行走（<code>Manip</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mo>→</mo><mrow><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>→</mo><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>2</mn></mrow></msub></mrow></mover><annotation encoding="application/x-tex">\xrightarrow{\ell_{j+1} \to \ell_{j+2}}</annotation></semantics></math>
+<code>Nav</code>）</strong>：
+<ul>
+<li><strong>原路径几何逆序退舱与对称抱持收拢</strong>：在狭窄机柜内完成抓取、放件或按钮按压后，<strong>禁止从深腔内部直接走欧氏直线抽手回胸前</strong>（直线收手容易擦碰门框立柱），须先沿伸入轨迹的离散路点逆序前缀无碰撞退回舱外自由空间，再平滑收拢至胸前对称低惯量抱持构型
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">carry</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{carry}}</annotation></semantics></math>（若已释放工件空手离站，则收拢至标准对称行进位形
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">stowed</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{stowed}}</annotation></semantics></math>），期间夹爪指垫维持恒定摩擦闭合目标；</li>
+<li><strong>腰部回零与角速度静稳重锁门禁（Waist Kinetic Relock
+Gate）</strong>：当三轴腰部关节平滑回正至零位邻域且实测腰部残余角速度满足静稳判据：</li>
+</ul></li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">waist</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo>≤</mo><msub><mi>ϵ</mi><mtext mathvariant="normal">waist</mtext></msub><mspace width="1.0em"></mspace><mo>∧</mo><mspace width="1.0em"></mspace><mo stretchy="false" form="postfix">∥</mo><msub><mover><mi mathvariant="bold-italic">𝒒</mi><mo accent="true">̇</mo></mover><mtext mathvariant="normal">waist</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo>≤</mo><mn>0.02</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow></mrow><annotation encoding="application/x-tex">\|\mathbf{q}_{\text{waist}}(t)\|_{\infty} \le \epsilon_{\text{waist}} \quad \land \quad \|\dot{\mathbf{q}}_{\text{waist}}(t)\|_{\infty} \le 0.02\text{ rad/s}</annotation></semantics></math></p>
+<p>协调器重新锁定腰部自由度，将上肢目标闩锁入保姿寄存器
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">hold</mtext></msub><mo>←</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">carry</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{hold}} \leftarrow \mathbf{q}_{\text{carry}}</annotation></semantics></math>
+，再原子签发新租约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>2</mn></mrow></msub><annotation encoding="application/x-tex">\ell_{j+2}</annotation></semantics></math>
+移交 <code>Nav</code> 控制器迈出离站第一步。</p>
+<h2 id="s5-4-3">5.4.3 沿一次模式切换核对动作连续性</h2>
+<p>判断多控制器切换是否满足<strong>无扰动切换（Bumpless
+Transfer）</strong>，可通过两项定量判据检验：<strong>跨交接拍的位置零阶连续性（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mn>0</mn></msup><annotation encoding="application/x-tex">C^0</annotation></semantics></math>
+无阶跃）</strong>与<strong>角速度有界利普希茨斜率约束（Lipschitz Rate
+Continuity）</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mo stretchy="true" form="prefix">∥</mo><msup><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">des</mtext></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msup><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">des</mtext></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><msub><mi>T</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">∥</mo></mrow><mi>∞</mi></msub><mo>≤</mo><msub><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi mathvariant="normal">max</mi></msub><mo>⋅</mo><msub><mi>T</mi><mi>c</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><msubsup><mi>u</mi><mtext mathvariant="normal">gripper</mtext><mtext mathvariant="normal">des</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msubsup><mi>u</mi><mtext mathvariant="normal">gripper</mtext><mtext mathvariant="normal">des</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><msub><mi>T</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mn>0</mn><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">携物态</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\left\|\mathbf{q}^{\text{des}}(t^*) - \mathbf{q}^{\text{des}}(t^* - T_c)\right\|_{\infty} \le \dot{q}_{\max} \cdot T_c, \qquad \left|u_{\text{gripper}}^{\text{des}}(t^*) - u_{\text{gripper}}^{\text{des}}(t^* - T_c)\right| = 0 \quad (\text{携物态})</annotation></semantics></math></p>
+<p>从「进站停稳交权（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>11</mn><mo>→</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\ell = 11 \to 12</annotation></semantics></math>）」「退舱重锁腰部转携物起步（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>12</mn><mo>→</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">\ell = 12 \to 13</annotation></semantics></math>）」到「异常断流切入安全驻留（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>→</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">\ell \to 14</annotation></semantics></math>）」三个边界拍上的令牌围栏与轨迹连续性时序如下：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="seq" data-viz-id="seq-bumpless-lease-handoff" data-fig-uid="seq-bumpless-lease-handoff-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 L1-04：任何时刻关节空间仅允许唯一活跃租约持有人写入，跨阶段交接通过实时姿态快照对齐与非对称斜率限幅保障 C0 位置连续与 C1 力矩平滑。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "seq", "id": "seq-bumpless-lease-handoff", "kicker": "L1 SEQUENCE 04 · SINGLE-WRITER LEASE & C0/C1 BUMPLESS HANDOFF", "title": "移动导航 → 解锁操作 → 倒放退手重锁的单写者租约无扰切换时序", "timeUnit": "s", "tMax": 12, "ticks": [0, 2, 4, 6, 8, 10, 12], "lanes": [{"id": "nav", "title": "移动与终端精停控制器", "subtitle": "Lease e = 11", "tone": "slate"}, {"id": "arb", "title": "单写者租约与惯量快照核", "subtitle": "边沿原子切换", "tone": "terracotta"}, {"id": "manip", "title": "17 轴腰臂协同操作器", "subtitle": "Lease e = 12", "tone": "ochre"}, {"id": "body", "title": "200 Hz 全身平衡执行环", "subtitle": "C0/C1 连续输出", "tone": "forest"}], "bands": [{"t0": 0, "t1": 3.5, "label": "导航精停期 (锁腰 e=11)", "tone": "slate"}, {"t0": 3.8, "t1": 8.6, "label": "上肢精细作业期 (解锁腰 + 惯量快照 e=12)", "tone": "ochre"}, {"t0": 8.9, "t1": 12.0, "label": "原前缀倒放退手与重锁恢复 (e=13)", "tone": "forest"}], "messages": [{"from": "nav", "to": "body", "t0": 0.4, "t1": 2.4, "label": "终端三态滞回精停", "tone": "slate", "detail": "底盘误差进入 25 mm / 0.04 rad 静稳带，腰部三轴保持零位刚性锁定"}, {"from": "nav", "to": "arb", "t0": 2.6, "t1": 3.4, "label": "释放租约 e=11 并驻留判稳", "tone": "slate", "detail": "确认机身俯仰角速度衰减达标后，主动交出写权限"}, {"from": "arb", "to": "manip", "t0": 3.6, "t1": 4.3, "label": "签发 e=12 + 冻结惯量快照", "tone": "terracotta", "detail": "以当前实测关节角 q_meas 作为规划起点（C0 零跳变），边沿切换操作期惯量补偿"}, {"from": "manip", "to": "body", "t0": 4.5, "t1": 8.2, "label": "17 轴前探与纯 7 轴柔顺触达", "tone": "ochre", "detail": "旧导航模块的残余速度包因 e=11 < 12 全部拒止；机身位移 >=2cm/3° 仅触发单次终态补偿"}, {"from": "manip", "to": "body", "t0": 8.5, "t1": 10.3, "label": "沿本次已发送关节前缀严格倒放", "tone": "forest", "detail": "共享同一租约与到期时限原路退出受限腔体，绝不重新搜索新逆解路径"}, {"from": "arb", "to": "body", "t0": 10.5, "t1": 11.6, "label": "腰部回零重锁并晋升 e=13", "tone": "forest", "detail": "平滑恢复行走原生动力学惯量配置，准备下一工位导航"}]}</script>
+</figure>
+<h3
+id="一三次关键模式切换边界的前后单拍delta-t-5text-ms连续性核对表">一、三次关键模式切换边界的前后单拍（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta t = 5\text{ ms}</annotation></semantics></math>）连续性核对表</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>模式交接边界场景</th>
+<th>切换前一拍状态（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><mn>5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">t^* - 5\text{ ms}</annotation></semantics></math>
+，旧租约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\ell_k</annotation></semantics></math>）</th>
+<th>切换当拍首帧状态（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mo>*</mo></msup><annotation encoding="application/x-tex">t^*</annotation></semantics></math>
+，新租约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\ell_{k+1}</annotation></semantics></math>）</th>
+<th>迟到旧帧拦截与连续性不变量验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>边界一：进站停稳切入深腔取件（<code>Nav</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>Manip</code>）</strong></td>
+<td>租约属
+<code>Nav</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">\ell = 11</annotation></semantics></math>）：底盘速度已归零且连续静稳达标；上肢维持行进收拢角
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">stowed</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{stowed}}</annotation></semantics></math>
+；三轴腰部锁定于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn mathvariant="bold">𝟎</mn><annotation encoding="application/x-tex">\mathbf{0}</annotation></semantics></math></td>
+<td>租约原子升至
+<code>Manip</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\ell = 12</annotation></semantics></math>）：逆运动学首帧锚定实测快照
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">des</mtext></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">snap</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbf{q}^{\text{des}}(t^*) = \mathbf{q}_{\text{snap}}</annotation></semantics></math>
+，首拍增量受 <code>200 Hz</code> 角速度护盾限幅；腰锁同步释放</td>
+<td><strong>跨拍位置阶跃
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>=</mo><mn>0.000</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta q = 0.000\text{ rad}</annotation></semantics></math></strong>
+；若管道中迟到一帧携带
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">\ell = 11</annotation></semantics></math>
+的踏步微调包，在网关入口因
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>&lt;</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">11 &lt; 12</annotation></semantics></math>
+被直接丢弃，抬臂瞬间底盘无抖动</td>
+</tr>
+<tr>
+<td><strong>边界二：深腔取件退舱切回携物行走（<code>Manip</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>Nav</code>）</strong></td>
+<td>租约属
+<code>Manip</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\ell = 12</annotation></semantics></math>）：双臂已逆序退出窄门并收拢至胸前对称抱持角
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">carry</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{carry}}</annotation></semantics></math>
+；夹爪保持恒定夹紧闭合量；腰部回零且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mover><mi mathvariant="bold-italic">𝒒</mi><mo accent="true">̇</mo></mover><mtext mathvariant="normal">waist</mtext></msub><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo>≤</mo><mn>0.02</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow></mrow><annotation encoding="application/x-tex">\|\dot{\mathbf{q}}_{\text{waist}}\|_{\infty} \le 0.02\text{ rad/s}</annotation></semantics></math></td>
+<td>租约原子升至
+<code>Nav</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">\ell = 13</annotation></semantics></math>）：上肢保姿寄存器闩锁
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">carry</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{carry}}</annotation></semantics></math>
+与原夹爪闭合量；腰部重新加锁；<code>50 Hz</code> 全身步态首拍即读取最新
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">carry</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{carry}}</annotation></semantics></math>
+配平前移质心后起步</td>
+<td><strong>夹爪夹持力无跌落、上肢关节无跳变</strong>；由于腰部残余角动量已在交权前衰减且步态首拍包含携物配平项，起步时无前倾冲击与偏航摆动</td>
+</tr>
+<tr>
+<td><strong>边界三：伸臂中途上游突发断流（<code>Manip</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>SafeHold</code>）</strong></td>
+<td>租约属
+<code>Manip</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\ell = 12</annotation></semantics></math>）：双臂处于中途无碰撞构型
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><mn>5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}(t^* - 5\text{ ms})</annotation></semantics></math>
+，模拟规划进程异常导致轨迹槽逾 <code>250 ms</code> 未刷新</td>
+<td>底层保护网关自动撤销失效业务租约，签发内建 <code>SafeHold</code>
+租约（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">\ell = 14</annotation></semantics></math>）：全身关节参考闩锁于最后合法帧
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒑</mi><mi mathvariant="bold-italic">𝒓</mi><mi mathvariant="bold-italic">𝒆</mi><mi mathvariant="bold-italic">𝒗</mi><mi mathvariant="bold-italic">_</mi><mi mathvariant="bold-italic">𝒒</mi></mrow><annotation encoding="application/x-tex">\mathbf{prev\_q}</annotation></semantics></math>
+，期望角速度置零，夹爪维持原态</td>
+<td><strong>无掉力矩空窗</strong>：机械臂与双足躯干保持在当前无碰撞姿态，既不因重力下沉掉件，也不跳回默认零位擦碰面前机柜</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>离站切换检查要点</strong>：双足机器人在「放完零件转身离站」瞬间的失稳或擦碰，多数源于跳过逆序退舱或省略腰部角速度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0.02</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow></mrow><annotation encoding="application/x-tex">\le 0.02\text{ rad/s}</annotation></semantics></math>
+静稳重锁门禁。先衰减旧模式的残余角动量，再将新模式首帧锚定在实测关节快照上，是保障模式平滑衔接的关键。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part5-execution/03-runtime-communication.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">5.3 运行通信与数据时效</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part5-execution/05-cross-entity-coordination.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">5.5 跨本体、设施与人的协同</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s5-4-1" id="toc-s5-4-1">5.4.1
+两个控制源争用与控制短暂悬空</a></li>
+<li><a href="#s5-4-2" id="toc-s5-4-2">5.4.2
+控制权的作用范围与交接协议</a>
+<ul>
+<li><a href="#一单写者租约不变量与单调租约令牌-ell"
+id="toc-一单写者租约不变量与单调租约令牌-ell">一、单写者租约不变量与单调租约令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math></a></li>
+<li><a href="#二行走-leftrightarrow-深腔操作双向交接的四步物理门禁协议"
+id="toc-二行走-leftrightarrow-深腔操作双向交接的四步物理门禁协议">二、「行走
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>
+深腔操作」双向交接的四步物理门禁协议</a></li>
+</ul></li>
+<li><a href="#s5-4-3" id="toc-s5-4-3">5.4.3
+沿一次模式切换核对动作连续性</a>
+<ul>
+<li><a
+href="#一三次关键模式切换边界的前后单拍delta-t-5text-ms连续性核对表"
+id="toc-一三次关键模式切换边界的前后单拍delta-t-5text-ms连续性核对表">一、三次关键模式切换边界的前后单拍（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta t = 5\text{ ms}</annotation></semantics></math>）连续性核对表</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

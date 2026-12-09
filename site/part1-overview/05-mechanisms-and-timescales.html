@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="定量推导认知推理期间物理状态的连续漂移规律，建立源采样时间与本机单调时间分离的双时钟新鲜度理论，并通过时间线实例演示陈旧观测与过期指令的分层拦截机制。" />
+  <title>1.5
+系统运行机制与时间尺度 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html" aria-current="page">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 1 部分 · 系统概览与总体架构</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part1-overview/01-system-positioning.html">1.1 系统定位：AI 如何进入物理世界</a></li>
+        <li><a href="../part1-overview/02-roles-and-boundaries.html">1.2 系统角色与职责边界</a></li>
+        <li><a href="../part1-overview/03-architecture-and-interfaces.html">1.3 总体架构与关键接口</a></li>
+        <li><a href="../part1-overview/04-tech-choices-and-tradeoffs.html">1.4 架构级技术选型与取舍</a></li>
+        <li><a href="../part1-overview/05-mechanisms-and-timescales.html" aria-current="page">1.5 系统运行机制与时间尺度</a></li>
+        <li><a href="../part1-overview/06-heterogeneous-and-sim2real.html">1.6 异构接入与虚实运行</a></li>
+        <li><a href="../part1-overview/07-vmodel-verification.html">1.7 V 模型研发规范与验证体系</a></li>
+        <li><a href="../part1-overview/08-preview-boundaries.html">1.8 v4.0.0 Preview 的实现与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+    <li><a href="../part1-overview/05-mechanisms-and-timescales.html" aria-current="page">1.5 系统运行机制与时间尺度</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 1 部分 · 系统概览与总体架构</div>
+        <h1 class="title">1.5 系统运行机制与时间尺度</h1>
+        <p class="subtitle">慢速认知推理与高频实时控制的多时间尺度分层、源采样时钟与单调时钟隔离及陈旧状态拦截</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s1-5-1">1.5.1 当上层还在推理，物理现场已经改变</h2>
+<p>具身智能体与纯软件系统的一项核心差异，是高层认知推理耗时与底层物理力学时间常数相差三个以上数量级。一次多模态语义消歧、任务图编译或高倍率阴影消除推理通常耗时
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo>∼</mo><mn>2000</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">200\text{ ms} \sim 2000\text{ ms}</annotation></semantics></math>
+；而双足人形机器人的线性倒立摆失稳发散时间常数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mtext mathvariant="normal">lip</mtext></msub><mo>=</mo><msqrt><mrow><msub><mi>z</mi><mi>c</mi></msub><mi>/</mi><mi>g</mi></mrow></msqrt><mo>≈</mo><msqrt><mrow><mn>0.85</mn><mi>/</mi><mn>9.81</mn></mrow></msqrt><mo>≈</mo><mn>294</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\tau_{\text{lip}} = \sqrt{z_c / g} \approx \sqrt{0.85 / 9.81} \approx 294\text{ ms}</annotation></semantics></math>
+，刚柔指垫与金属工装接触时的冲击力建立更发生在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo>∼</mo><mn>20</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">5\text{ ms} \sim 20\text{ ms}</annotation></semantics></math>
+之间。</p>
+<h3
+id="推理窗口内的运动学与动力学漂移算例">推理窗口内的运动学与动力学漂移算例</h3>
+<p>设双足机器人以车间巡航线速度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0.80</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m/s</mtext></mrow></mrow><annotation encoding="application/x-tex">v = 0.80\text{ m/s}</annotation></semantics></math>
+、转向角速度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mn>0.50</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad/s</mtext></mrow></mrow><annotation encoding="application/x-tex">\omega = 0.50\text{ rad/s}</annotation></semantics></math>
+沿走廊转弯逼近工位，同时伴随频率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>g</mi></msub><mo>=</mo><mn>1.3</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> Hz</mtext></mrow></mrow><annotation encoding="application/x-tex">f_g = 1.3\text{ Hz}</annotation></semantics></math>
+、躯干横向振幅
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>y</mi></msub><mo>=</mo><mn>0.042</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">A_y = 0.042\text{ m}</annotation></semantics></math>
+的交替迈步横摆。机载相机在物理源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+曝光采集一帧图像送入慢速视觉推理通道，历经
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub><mo>=</mo><mn>450</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta t_{\text{infer}} = 450\text{ ms}</annotation></semantics></math>
+后输出目标锚点相对于曝光时刻相机坐标系的局部坐标
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mi>C</mi></msup><msub><mi mathvariant="bold-italic">𝒑</mi><mtext mathvariant="normal">obj</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">{}^{C}\mathbf{p}_{\text{obj}}(t_s)</annotation></semantics></math>
+。在这
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>450</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">450\text{ ms}</annotation></semantics></math>
+窗口内，机器人基座在世界系下的位姿已经发生明显变化：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>p</mi><mtext mathvariant="normal">trans</mtext></msub><mo>=</mo><mi>v</mi><mo>⋅</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub><mo>=</mo><mn>0.360</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mtext mathvariant="normal">yaw</mtext></msub><mo>=</mo><mi>ω</mi><mo>⋅</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub><mo>=</mo><mn>0.225</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rad</mtext></mrow><mo>≈</mo><msup><mn>12.89</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\Delta p_{\text{trans}} = v \cdot \Delta t_{\text{infer}} = 0.360\text{ m}, \qquad \Delta \theta_{\text{yaw}} = \omega \cdot \Delta t_{\text{infer}} = 0.225\text{ rad} \approx 12.89^\circ</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>y</mi><mtext mathvariant="normal">sway</mtext></msub><mo>=</mo><msub><mi>A</mi><mi>y</mi></msub><mrow><mo stretchy="true" form="prefix">|</mo><mi mathvariant="normal">sin</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi mathvariant="normal">sin</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>g</mi></msub><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>2</mn><msub><mi>A</mi><mi>y</mi></msub><mo>=</mo><mn>0.084</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta y_{\text{sway}} = A_y \left|\sin(2\pi f_g (t_s + \Delta t_{\text{infer}})) - \sin(2\pi f_g t_s)\right| \le 2 A_y = 0.084\text{ m}</annotation></semantics></math></p>
+<p>若误用消息到达时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">recv</mtext></msub><mo>=</mo><msub><mi>t</mi><mi>s</mi></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">infer</mtext></msub></mrow><annotation encoding="application/x-tex">t_{\text{recv}} = t_s + \Delta t_{\text{infer}}</annotation></semantics></math>
+的当前机器人位姿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>W</mi><mo>←</mo><mi>C</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">recv</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{T}_{W \leftarrow C}(t_{\text{recv}})</annotation></semantics></math>
+去投影历史局部观测，对于前方距离
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>1.20</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">L = 1.20\text{ m}</annotation></semantics></math>
+处的机柜门框，仅航向旋转与平移耦合就会引入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝝐</mi><mtext mathvariant="normal">pos</mtext></msub><mo stretchy="false" form="postfix">∥</mo><mo>≈</mo><mi mathvariant="normal">Δ</mi><msub><mi>p</mi><mtext mathvariant="normal">trans</mtext></msub><mo>+</mo><mi>L</mi><mo>⋅</mo><mn>2</mn><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mtext mathvariant="normal">yaw</mtext></msub><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.360</mn><mo>+</mo><mn>0.269</mn><mo>=</mo><mn>0.629</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">\|\boldsymbol{\epsilon}_{\text{pos}}\| \approx \Delta p_{\text{trans}} + L \cdot 2\sin(\Delta \theta_{\text{yaw}} / 2) \approx 0.360 + 0.269 = 0.629\text{ m}</annotation></semantics></math>
+的坐标偏差。</p>
+<p>同样，在控制输出侧，如果在 <code>5.00 ms</code> 一拍的
+<code>200 Hz</code>
+物理闭环内同步加锁等待三维态势渲染、持久化归档或跨网状态汇报，单拍前置等待耗时就会从亚毫秒升至数毫秒，直接挤占实时稳定裕度。下方实测曲线对比了同步互斥锁等待与无锁异步双缓冲快照在
+<code>200 Hz</code> 周期预算下的耗时分布：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="chart" data-viz-id="chart-200hz-jitter-budget" data-fig-uid="chart-200hz-jitter-budget-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">定量曲线 C-01：采用无锁双缓冲快照后，状态准备峰值等待由同步互斥锁下的 3.72 ms 降至 0.81 ms，为全身动力学计算留出充足确定性余量。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "chart", "id": "chart-200hz-jitter-budget", "kicker": "QUANTITATIVE CURVE 01 · 200 HZ REALTIME JITTER ISOLATION", "title": "200 Hz 控制周期 (5.00 ms 红线) 下同步锁争用 vs 异步双缓冲快照等待耗时对比", "xLabel": "控制拍序号", "xUnit": "cycle", "yLabel": "单拍准备与同步耗时", "yUnit": "ms", "xValues": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195], "series": [{"label": "同步互斥锁争用基线 (峰值 3.72 ms)", "tone": "terracotta", "dashed": true, "values": [0.95, 1.3, 2.515, 3.021, 0.921, 1.298, 0.994, 2.154, 0.892, 1.294, 3.442, 0.609, 2.414, 1.287, 1.05, 0.617, 0.836, 3.698, 1.078, 0.627, 0.809, 1.267, 2.655, 0.639, 3.202, 1.254, 1.13, 2.204, 0.758, 1.238, 1.154, 3.09, 2.284, 1.221, 1.177, 0.689, 0.712, 2.751, 3.619, 0.709]}, {"label": "无锁异步双缓冲快照 (峰值 ≤ 0.81 ms)", "tone": "forest", "fillAlpha": 0.14, "values": [0.52, 0.657, 0.58, 0.56, 0.412, 0.583, 0.656, 0.516, 0.383, 0.463, 0.783, 0.626, 0.454, 0.385, 0.527, 0.658, 0.573, 0.555, 0.416, 0.589, 0.654, 0.509, 0.381, 0.47, 0.787, 0.621, 0.448, 0.387, 0.534, 0.659, 0.567, 0.551, 0.421, 0.595, 0.652, 0.502, 0.381, 0.477, 0.79, 0.616]}], "thresholds": [{"value": 5.0, "label": "200 Hz 周期硬上限 (5.000 ms)", "tone": "terracotta"}, {"value": 1.0, "label": "快照传输预算线 (1.000 ms)", "tone": "slate"}]}</script>
+</figure>
+<figure class="doc-video" data-media-id="MED-RT-01">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-RT-01.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-decoupled-physics-snapshot-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>200 Hz 物理主循环与渲染记录异步状态快照解耦原理（2026-11-23 · 1x ·
+15.0 s · FACTORY-20261123T015358-4026 · SHA256:f2ccb2b3ec）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+1.5（快慢时间尺度非阻塞隔离公理）</strong>：高频物理控制环（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>=</mo><mn>5.00</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">T_0 = 5.00\text{ ms}</annotation></semantics></math>）对低频规划、录包与可视化消费者保持无等待（Wait-Free）发布语义；慢速认知推理耗时的长尾波动不得推迟底层控制拍的触发时刻，只体现为异步目标契约的到达时间差异。</p>
+  
+</aside>
+<h2 id="s1-5-2">1.5.2 异步决策、实时控制与状态新鲜度</h2>
+<p>为在同一系统内协调秒级认知规划与毫秒级平衡反射，风行·天枢采用<strong>四级时间尺度速率阶梯</strong>与<strong>双时钟加逻辑纪元新鲜度代数（Dual-Clock
+&amp; Logical Epoch Algebra）</strong>：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="arch-clock-isolation" data-fig-uid="arch-clock-isolation-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/arch-clock-isolation.svg" alt="双时钟域严格隔离: sim_time_ns vs host_monotonic_ns 与新鲜度门禁" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">双时钟域严格隔离: sim_time_ns vs host_monotonic_ns 与新鲜度门禁</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="arch-clock-isolation-f0-drawer-sim_prod" class="diagram-drawer-panel" data-node-drawer="sim_prod" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">物理世界时钟源</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">SIM Clock · 物理生产者 · 随真实 RTF 推进</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「物理世界时钟源」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">由 MuJoCo 积分器或 ROS /clock 产生权威物理演化时间。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>物理仿真时间源</dd></div>
+      <div><dt>边界约束</dt><dd>允许受计算负载影响低于墙钟速率 (RTF &lt; 1)，严禁人为快进或伪造时间戳</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/04-digital-twin-modeling.html#s2-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-clock-isolation-f0-drawer-sim_wire" class="diagram-drawer-panel" data-node-drawer="sim_wire" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">传感与雷达仿真帧戳</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">SIM Clock · 线协议 · 200 Hz / 10 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「传感与雷达仿真帧戳」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">沿物理采样链转发传感器捕获时刻，用于点云去畸变与证据时序还原。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>不可变观测捕获时间戳</dd></div>
+      <div><dt>边界约束</dt><dd>写入 BodyStateSample、SalLidarWire 与 SpatialPosePod，专用于积分、TF 插值与审计</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-clock-isolation-f0-drawer-host_prod" class="diagram-drawer-panel" data-node-drawer="host_prod" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">宿主机单调时钟源</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Host Clock · 宿主机 · GIL 0.0002 s 基线</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「宿主机单调时钟源」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为进程心跳、看门狗与实时通信超时提供绝对单调的宿主机时间基准。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单调递增挂钟</dd></div>
+      <div><dt>边界约束</dt><dd>基于 std::steady_clock，免疫系统时间回拨与仿真慢放</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/05-mechanisms-and-timescales.html#s1-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-clock-isolation-f0-drawer-host_cmd" class="diagram-drawer-panel" data-node-drawer="host_cmd" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">指令与看门狗时间戳</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Host Clock · 保护契约 · 25 / 250 / 1000 ms</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「指令与看门狗时间戳」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保无论仿真运行快慢，端侧安全超时与急停接管始终按真实物理时间及时触发。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>分层超时看门狗</dd></div>
+      <div><dt>边界约束</dt><dd>ActuatorCommandSample 与 UDP SafetyFrame 携带；25 ms 监管、250 ms 死人开关、1000 ms Hold</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-clock-isolation-f0-drawer-fresh_gate" class="diagram-drawer-panel" data-node-drawer="fresh_gate" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">跨时钟新鲜度门禁</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Invariant · 帧龄校验 · 每帧入口校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「跨时钟新鲜度门禁」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在端侧适配器入口拦截过期点云与错位变换，防止陈旧观测污染定位与控制。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>防腐层时差门禁</dd></div>
+      <div><dt>边界约束</dt><dd>laser_age &lt;= 500 ms；IMU/TF 差 &lt;= 2 ms；序列号倒退触发 stale_seq_dropped</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/05-embodiment-adaptation.html#s3-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-clock-isolation-f0-drawer-epoch_fence" class="diagram-drawer-panel" data-node-drawer="epoch_fence" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Epoch 单调代际闸</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Invariant · 代际防护 · 状态切换边沿</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Epoch 单调代际闸」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">阻止上一代会话残留轨迹在进程重启或场景复位后意外恢复执行。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>代际令牌隔离</dd></div>
+      <div><dt>边界约束</dt><dd>重启或复位递增 epoch；robot_body_rt 立即丢弃旧 TrajectorySlotPod 与旧命令</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/02-capability-contracts.html#s3-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-clock-isolation-f0-drawer-no_backfill" class="diagram-drawer-panel" data-node-drawer="no_backfill" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">禁回填推理完成时间</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Invariant · 审计红线 · 全通道强制</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「禁回填推理完成时间」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保证故障排查与力位回路核对真实采样时刻，避免掩盖延迟或位置漂移。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>源时间戳溯源</dd></div>
+      <div><dt>边界约束</dt><dd>严禁将模型推理或规划完成时刻当作传感器捕获时间写回状态槽</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="arch-fault-and-sovereignty">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part1-overview/05-mechanisms-and-timescales.html#s1-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-clock-isolation", "title": "双时钟域严格隔离: sim_time_ns vs host_monotonic_ns 与新鲜度门禁", "kicker": "ARCH 02 · DUAL-CLOCK ISOLATION & EPOCH FRESHNESS", "meta": "禁止推理完成时间回填 · 错代 epoch 即清空旧轨迹", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "SIMULATION TIME DOMAIN", "title": "物理世界仿真时钟域 (sim_time_ns)", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "INVARIANT & FRESHNESS GATE", "title": "跨时钟校验与代际防护门禁", "tone": "terracotta", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "HOST MONOTONIC DOMAIN", "title": "宿主机单调时钟域 (host_monotonic_ns)", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "sim_prod", "title": "物理世界时钟源", "role_pill": "MuJoCo / ROS /clock", "layer": "SIM Clock · 物理生产者", "freq": "随真实 RTF 推进", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "sim_clock"], "target_href": "../part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "sim_wire", "title": "传感与雷达仿真帧戳", "role_pill": "sim_time_ns · Wire", "layer": "SIM Clock · 线协议", "freq": "200 Hz / 10 Hz", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "gate", "sim_clock"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "fresh_gate", "title": "跨时钟新鲜度门禁", "role_pill": "lidar<=500ms · TF<=2ms", "layer": "Invariant · 帧龄校验", "freq": "每帧入口校验", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "gate"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": false}, {"id": "epoch_fence", "title": "Epoch 单调代际闸", "role_pill": "跳变即清空旧槽位", "layer": "Invariant · 代际防护", "freq": "状态切换边沿", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "gate"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-2", "same_page": false}, {"id": "no_backfill", "title": "禁回填推理完成时间", "role_pill": "源时间守恒红线", "layer": "Invariant · 审计红线", "freq": "全通道强制", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_02", "flows": ["all", "gate"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": true}, {"id": "host_prod", "title": "宿主机单调时钟源", "role_pill": "steady_clock · 0.2ms", "layer": "Host Clock · 宿主机", "freq": "GIL 0.0002 s 基线", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "host_clock"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": true}, {"id": "host_cmd", "title": "指令与看门狗时间戳", "role_pill": "host_monotonic_ns", "layer": "Host Clock · 保护契约", "freq": "25 / 250 / 1000 ms", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "gate", "host_clock"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}], "edges": [{"source": "sim_prod", "target": "sim_wire", "label": "物理捕获戳", "flow": "sim_clock", "tone": "slate", "dashed": false, "both": false}, {"source": "host_prod", "target": "host_cmd", "label": "steady_clock", "flow": "host_clock", "tone": "forest", "dashed": false, "both": false}, {"source": "sim_wire", "target": "fresh_gate", "label": "帧龄核验", "flow": "gate", "tone": "slate", "dashed": false, "both": false}, {"source": "host_cmd", "target": "epoch_fence", "label": "看门狗", "flow": "gate", "tone": "forest", "dashed": false, "both": false}, {"source": "fresh_gate", "target": "epoch_fence", "label": "单调校验", "flow": "gate", "tone": "terracotta", "dashed": false, "both": false}, {"source": "epoch_fence", "target": "no_backfill", "label": "源时间守恒", "flow": "gate", "tone": "terracotta", "dashed": true, "both": false}]}</script>
+</figure>
+<p>下表给出四级控制与认知回路的周期预算、输入最大容许年龄（TTL）及超时后的保持规则：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>时间尺度层级</th>
+<th>标称频率与周期
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>k</mi></msub><annotation encoding="application/x-tex">T_k</annotation></semantics></math></th>
+<th>驻留的核心动力学/决策职能</th>
+<th>输入观测最大容许年龄
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">\tau_{\max}</annotation></semantics></math></th>
+<th>上游未刷新时的保持与退化规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 0：硬实时阻抗与反射保护环</strong></td>
+<td><code>200 Hz</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>=</mo><mn>5.00</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">T_0 = 5.00\text{ ms}</annotation></semantics></math>）</td>
+<td>关节位置/速度/力矩阻抗合成、倾角力矩衰减、碰撞与心跳看门狗、双缓冲状态导出</td>
+<td>编码器与惯导 <code>≤ 10 ms</code>；上游参考指令心跳
+<code>≤ 250 ms</code></td>
+<td>超 <code>250 ms</code>
+断流时清零主动移动项，平滑切入阻尼或原位静稳保持</td>
+</tr>
+<tr>
+<td><strong>Tier 1：全身耦合步态与斜率整形环</strong></td>
+<td><code>50 Hz</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>20.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">T_1 = 20.0\text{ ms}</annotation></semantics></math>）</td>
+<td>融合上肢姿态与前拍动作反馈计算双足平衡步态，执行非对称加速度斜率限幅</td>
+<td>本体姿态估计 <code>≤ 40 ms</code>；局部速度指令
+<code>≤ 200 ms</code></td>
+<td>速度指令过期时按受限减速度平滑刹停至零速站立状态</td>
+</tr>
+<tr>
+<td><strong>Tier 2：局部空间对齐与运动规划环</strong></td>
+<td><code>10–20 Hz</code>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><mn>50</mn><mo>∼</mo><mn>100</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">T_2 = 50 \sim 100\text{ ms}</annotation></semantics></math>）</td>
+<td>源时刻腰部外参点云配准、<code>1.3 Hz</code>
+横摆陷波、<code>0.31 s</code> 滞后补偿采样避障、<code>49</code>
+候选逆解</td>
+<td>移动期视觉/激光
+<code>≤ 300 ms</code>；静稳精定位须采样于停稳之后</td>
+<td>观测超期拒绝更新里程计；逆解未全序列可解时整段拒发轨迹前缀</td>
+</tr>
+<tr>
+<td><strong>Tier 3：系统认知编排与异源核验环</strong></td>
+<td><code>0.5–5 Hz</code> 或离散事件驱动</td>
+<td>言语行为零副作用分流、受限任务图编译、共享走廊锁仲裁、双因子连续
+<code>2.0 s</code> 驻留核验</td>
+<td>工位与能力心跳秒级更新；遮挡置信度跌破 <code>0.25</code>
+转未知态</td>
+<td>目标暂失转入原地持物驻留重观测；工装回执超时转入先查证后对账</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="双时钟与逻辑纪元的三元组准入代数">双时钟与逻辑纪元的三元组准入代数</h3>
+<p>单靠操作系统墙上时钟（Wall
+Clock）不足以保障具身执行安全：一方面，网络时间协议（NTP）校时可能带来墙上时钟回拨或正向跳变，破坏超时计算；另一方面，仅检查「报文传输延迟未超
+<code>250 ms</code>」，仍无法拦截<strong>控制阶段切换后才迟到送达的上一阶段在途报文</strong>。</p>
+<p>为此，每帧观测样本与每条控制契约统一携带三个时间与因果坐标
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo>,</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t_{\text{src}}, t_{\text{mono}}, e)</annotation></semantics></math>
+：</p>
+<ol type="1">
+<li><strong>物理源采样时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><annotation encoding="application/x-tex">t_{\text{src}}</annotation></semantics></math>（Source
+Physical
+Timestamp）</strong>：在光子曝光、激光发射或物理步进完成时打标。空间刚体坐标变换仅按
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><annotation encoding="application/x-tex">t_{\text{src}}</annotation></semantics></math>
+在历史位姿环形缓冲中执行插值回溯：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒑</mi><mi>W</mi></msub><mo>=</mo><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>W</mi><mo>←</mo><mi>B</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝑻</mi><mrow><mi>B</mi><mo>←</mo><mi>S</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝒑</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{p}_W = \mathbf{T}_{W \leftarrow B}(t_{\text{src}})\,\mathbf{T}_{B \leftarrow S}(\mathbf{q}_w(t_{\text{src}}))\,\mathbf{p}_S</annotation></semantics></math>
+。</li>
+<li><strong>本机单调递增时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><annotation encoding="application/x-tex">t_{\text{mono}}</annotation></semantics></math>（Monotonic
+Watchdog Clock）</strong>：满足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><msub><mi>t</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>t</mi><mn>1</mn></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\forall t_2 &gt; t_1,\; t_{\text{mono}}(t_2) - t_{\text{mono}}(t_1) &gt; 0</annotation></semantics></math>
+，不受系统日历修改或网络校时影响，用于度量报文存活年龄与看门狗期限。</li>
+<li><strong>单调逻辑纪元令牌
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>∈</mo><mi mathvariant="double-struck">ℕ</mi></mrow><annotation encoding="application/x-tex">e \in \mathbb{N}</annotation></semantics></math>
+（Monotonic Fencing
+Epoch）</strong>：每当控制租约移交（如由行走切换至上肢操作）、任务取消或局部重规划发生时，端侧活跃纪元
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><annotation encoding="application/x-tex">e_{\text{active}}</annotation></semantics></math>
+原子递增（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>←</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e_{\text{active}} \leftarrow e_{\text{active}} + 1</annotation></semantics></math>）。指令进入执行门禁的准入条件为：</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Admit</mtext><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">msg</mtext><mo>,</mo><msubsup><mi>t</mi><mtext mathvariant="normal">now</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo stretchy="false" form="postfix">)</mo><mo>⇔</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><msubsup><mi>t</mi><mtext mathvariant="normal">now</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>−</mo><msubsup><mi>t</mi><mtext mathvariant="normal">msg</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>≤</mo><msub><mi>τ</mi><mi mathvariant="normal">max</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><msub><mi>e</mi><mtext mathvariant="normal">msg</mtext></msub><mo>=</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Admit}(\text{msg}, t_{\text{now}}^{\text{mono}}) \iff \Big(t_{\text{now}}^{\text{mono}} - t_{\text{msg}}^{\text{mono}} \le \tau_{\max}\Big) \;\land\; \Big(e_{\text{msg}} = e_{\text{active}}\Big)</annotation></semantics></math></p>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>单调时钟与逻辑纪元的分工</strong>：单调时钟负责核验数据「是否还在有效期内」，逻辑纪元负责核验指令「是否仍属于当前控制阶段」。即使一条旧阶段（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">e = 4</annotation></semantics></math>）的前进速度指令仅在网络中延迟了
+<code>42 ms</code>（小于 <code>200 ms</code> 有效期），只要机器人在这
+<code>42 ms</code>
+内已进站停稳并切换至上肢操作纪元（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">e_{\text{active}} = 5</annotation></semantics></math>），条件
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">msg</mtext></msub><mo>&lt;</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub></mrow><annotation encoding="application/x-tex">e_{\text{msg}} &lt; e_{\text{active}}</annotation></semantics></math>
+便会在入口将其拦截，避免双臂伸入机柜时底盘受迟到尾包驱动发生微动。</p>
+  
+</aside>
+<h2 id="s1-5-3">1.5.3 从一张时序图读出系统的现场行为</h2>
+<p>下方双时钟围栏时序图重现了网络排队迟到的旧纪元指令被入口门禁拒止、新纪元轨迹连续衔接的时间波形：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="seq" data-viz-id="seq-dual-clock-fencing" data-fig-uid="seq-dual-clock-fencing-v1">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 L1-02：即便旧纪元报文（e = 4）因系统抖动延迟到达时仍未超过物理 TTL，逻辑纪元不等式 e_cmd &lt; e_active 仍在零微秒内将其代数拦截。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "seq", "id": "seq-dual-clock-fencing", "kicker": "L1 SEQUENCE 02 · DUAL-CLOCK ALGEBRAIC FENCING", "title": "物理单调时钟 t_mono 与逻辑纪元令牌 e 联合拦截在途陈旧报文波形", "timeUnit": "ms", "tMax": 120, "ticks": [0, 20, 40, 60, 80, 100, 120], "lanes": [{"id": "orch", "title": "高层任务派发器", "subtitle": "纪元签发源", "tone": "slate"}, {"id": "net", "title": "异步无线/网格缓冲", "subtitle": "存在排队抖动", "tone": "ochre"}, {"id": "gate", "title": "端侧双时钟门禁核", "subtitle": "e_active ∧ Δt_mono", "tone": "terracotta"}, {"id": "rt", "title": "200 Hz 关节阻抗环", "subtitle": "单写者受保护域", "tone": "forest"}], "bands": [{"t0": 0, "t1": 48, "label": "纪元 Epoch e = 4 活跃期", "tone": "slate"}, {"t0": 48, "t1": 120, "label": "重规划切换后 Epoch e = 5 活跃期", "tone": "forest"}], "messages": [{"from": "orch", "to": "net", "t0": 10, "t1": 24, "label": "发送指令 A (e=4)", "tone": "slate", "detail": "旧任务阶段签发的前进指令，在无线缓冲区遭遇 62 ms 突发排队延迟"}, {"from": "orch", "to": "gate", "t0": 44, "t1": 50, "label": "状态抢占晋升 e := 5", "tone": "forest", "detail": "局部避障或任务切换触发纪元单调自增，端侧原子更新 e_active = 5"}, {"from": "gate", "to": "rt", "t0": 52, "t1": 62, "label": "新轨迹 (e=5) 准入执行", "tone": "forest", "detail": "满足 e_cmd == 5 >= e_active 且年龄 8 ms <= TTL，平滑切入 200 Hz 执行环"}, {"from": "net", "to": "gate", "t0": 24, "t1": 86, "label": "迟到旧指令 A (e=4) 遭代数拒止", "tone": "terracotta", "dashed": true, "rejected": true, "detail": "虽然报文年龄 76 ms 尚未超过 250 ms 物理超时，但因 e_cmd(4) < e_active(5) 被当场丢弃，防止幽灵抽搐"}, {"from": "gate", "to": "rt", "t0": 92, "t1": 112, "label": "维持 e=5 连续平滑力矩", "tone": "forest", "detail": "200 Hz 执行器全程无扰动保持 e=5 单写者控制律"}]}</script>
+</figure>
+<p>对照该时间线，一次包含「推理延迟视觉帧」「租约切换在途旧包」与「上游突发卡顿看门狗接管」的演化过程可按时间点逐拍核对：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>单调时钟读数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mtext mathvariant="normal">mono</mtext></msup><annotation encoding="application/x-tex">t^{\text{mono}}</annotation></semantics></math></th>
+<th>物理与网络现场发生的真实事件</th>
+<th>双时钟与纪元门禁核查算式</th>
+<th>端侧确定性行为与物理现场表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$t = 10\text{ ms}$</code></td>
+<td>机器人在导航纪元
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">e = 4</annotation></semantics></math>
+下减速进站；高层发出最后一条微调速度包 <code>Cmd_A(e=4)</code>
+，但在无线缓冲经历 <code>76 ms</code> 排队抖动</td>
+<td><code>200 Hz</code>
+环消费本地最新态：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub><mo>=</mo><mn>1.1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo>≤</mo><mn>10</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}} = 1.1\text{ ms} \le 10\text{ ms}</annotation></semantics></math></td>
+<td>双足步态平稳收敛；后台异步快照耗时 <code>0.81 ms</code> ，未影响
+<code>5.00 ms</code> 控制节拍</td>
+</tr>
+<tr>
+<td><code>$t = 35\text{ ms}$</code></td>
+<td>一帧曝光于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>s</mi></msub><mo>=</mo><mi>−</mi><mn>415</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow></mrow><annotation encoding="application/x-tex">t_s = -415\text{ ms}</annotation></semantics></math>
+的行进期视觉检测框完成推理抵达局部规划环</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">age</mtext></msub><mo>=</mo><mn>450</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo>&gt;</mo><msub><mi>τ</mi><mtext mathvariant="normal">nav_vis</mtext></msub><mo stretchy="false" form="prefix">(</mo><mn>300</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta t_{\text{age}} = 450\text{ ms} &gt; \tau_{\text{nav\_vis}}(300\text{ ms})</annotation></semantics></math></td>
+<td>判定为动态期超龄观测，不用于跳变当前里程计，登记在停稳后重新触发静态精定位</td>
+</tr>
+<tr>
+<td><code>$t = 48\text{ ms}$</code></td>
+<td>底盘误差连续驻留于 <code>25 mm / 0.04 rad</code>
+内且躯干俯仰衰减达标；单写者租约移交上肢操作器，纪元原子递增</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo>:</mo><mn>4</mn><mo>→</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">e_{\text{active}}: 4 \to 5</annotation></semantics></math>
+，操作期惯量快照边沿锁定</td>
+<td>以当前实测关节角
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">meas</mtext></msub><mo stretchy="false" form="prefix">(</mo><mn>48</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{meas}}(48\text{ ms})</annotation></semantics></math>
+作为上肢轨迹零跳变起点（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mn>0</mn></msup><annotation encoding="application/x-tex">C^0</annotation></semantics></math>
+连续）</td>
+</tr>
+<tr>
+<td><code>$t = 86\text{ ms}$</code></td>
+<td>滞留网络的旧前进指令 <code>Cmd_A(e=4)</code>
+抵达端侧门禁核（物理年龄 <code>76 ms &lt; 200 ms</code>）</td>
+<td>物理年龄未超限，但
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">msg</mtext></msub><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e_{\text{msg}}(4) \neq e_{\text{active}}(5)</annotation></semantics></math>
+触发代际拦截</td>
+<td>旧导航尾包在门禁入口被丢弃并记入诊断计数，正在前探的双臂与静止底盘不受扰动</td>
+</tr>
+<tr>
+<td><code>$t = 1450\text{ ms}$</code></td>
+<td>故障注入：模拟机载上层规划进程挂起，连续 <code>250 ms</code>
+未刷新心跳</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>t</mi><mtext mathvariant="normal">now</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>−</mo><msubsup><mi>t</mi><mtext mathvariant="normal">hb</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>=</mo><mn>250.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo>&gt;</mo><msub><mi>τ</mi><mtext mathvariant="normal">wd</mtext></msub><mo stretchy="false" form="prefix">(</mo><mn>250</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms</mtext></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">t_{\text{now}}^{\text{mono}} - t_{\text{hb}}^{\text{mono}} = 250.5\text{ ms} &gt; \tau_{\text{wd}}(250\text{ ms})</annotation></semantics></math></td>
+<td><code>200 Hz</code> 保护核自主切入本机安全保持态，维持站立平衡与双爪
+<code>2.45 N</code> 夹持力，工装不滑落</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>时间戳打标要求</strong>：传感器驱动层不得用「数据写入共享内存的接收时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>r</mi></msub><annotation encoding="application/x-tex">t_r</annotation></semantics></math>」代替「物理源采样时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">src</mtext></msub><annotation encoding="application/x-tex">t_{\text{src}}</annotation></semantics></math>」。若驱动层直接用当前系统时间覆盖相机硬件曝光时间戳，下游看门狗会将延迟图像误判为刚采集的新鲜帧，并用错位时刻的腰部关节角计算外参，绕过新鲜度门禁而产生十厘米级抓取偏置。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part1-overview/04-tech-choices-and-tradeoffs.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">1.4 架构级技术选型与取舍</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part1-overview/06-heterogeneous-and-sim2real.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">1.6 异构接入与虚实运行</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s1-5-1" id="toc-s1-5-1">1.5.1
+当上层还在推理，物理现场已经改变</a>
+<ul>
+<li><a href="#推理窗口内的运动学与动力学漂移算例"
+id="toc-推理窗口内的运动学与动力学漂移算例">推理窗口内的运动学与动力学漂移算例</a></li>
+</ul></li>
+<li><a href="#s1-5-2" id="toc-s1-5-2">1.5.2
+异步决策、实时控制与状态新鲜度</a>
+<ul>
+<li><a href="#双时钟与逻辑纪元的三元组准入代数"
+id="toc-双时钟与逻辑纪元的三元组准入代数">双时钟与逻辑纪元的三元组准入代数</a></li>
+</ul></li>
+<li><a href="#s1-5-3" id="toc-s1-5-3">1.5.3
+从一张时序图读出系统的现场行为</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

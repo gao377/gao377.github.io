@@ -1,9 +1,10 @@
-"""Validate hierarchical public handbook, redirect stubs, zero binary media, and modern web invariants."""
+"""Validate v4.0.0 Preview public handbook, single-view interactive plates, redirect stubs, zero binary media, and modern web invariants."""
 from __future__ import annotations
 
 from collections import Counter
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlparse
@@ -18,6 +19,15 @@ FORBIDDEN_RE = re.compile(
     r"|\b(?:sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|dckr_pat_[A-Za-z0-9_-]{20,})\b"
 )
 
+FORBIDDEN_MULTIVIEW_TOKENS = (
+    "diagram-view-switch",
+    "data-viz-view-mode",
+    "data-svg-fallback",
+    "diagram-flow-filters",
+    "diagram-tabs-bar",
+    "diagram-tab-btn",
+)
+
 
 class SiteHtmlAuditor(HTMLParser):
     def __init__(self) -> None:
@@ -28,11 +38,13 @@ class SiteHtmlAuditor(HTMLParser):
         self.has_site_nav = False
         self.has_until_found = False
         self.static_diagram_imgs: list[str] = []
-        self.inline_arch_svgs = 0
-        self.bad_svg_roles = 0
+        self.viz_figures = 0
+        self.noscript_depth = 0
         self.videos: list[dict[str, str | None]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "noscript":
+            self.noscript_depth += 1
         amap = dict(attrs)
         for key in ("href", "src", "poster", "data"):
             val = amap.get(key)
@@ -46,14 +58,16 @@ class SiteHtmlAuditor(HTMLParser):
             self.has_site_nav = True
         if amap.get("hidden") == "until-found":
             self.has_until_found = True
-        if tag == "img" and "assets/diagrams/" in (amap.get("src") or ""):
+        if tag == "img" and self.noscript_depth == 0 and "assets/diagrams/" in (amap.get("src") or ""):
             self.static_diagram_imgs.append(amap.get("src") or "")
-        if tag == "svg" and "interactive-arch-svg" in (amap.get("class") or "").split():
-            self.inline_arch_svgs += 1
-            if amap.get("role") != "group":
-                self.bad_svg_roles += 1
+        if tag == "figure" and amap.get("data-viz-enhanced") == "true":
+            self.viz_figures += 1
         if tag == "video":
             self.videos.append(amap)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "noscript" and self.noscript_depth > 0:
+            self.noscript_depth -= 1
 
 
 def main() -> None:
@@ -62,27 +76,36 @@ def main() -> None:
     manifest_path = SITE_ROOT / "media-manifest.json"
     assert release_path.is_file(), "Missing site/release.json"
     assert manifest_path.is_file(), "Missing site/media-manifest.json"
+    assert (SITE_ROOT / "assets" / "facri-viz.js").is_file(), "Missing site/assets/facri-viz.js"
+    assert (SITE_ROOT / "assets" / "facri-viz.css").is_file(), "Missing site/assets/facri-viz.css"
 
-    # 1. Zero video binaries anywhere in the git repository / site tree
+    # 1. Zero video binaries and zero dangling symlinks anywhere in the git repository / site tree
     for ext in ("*.mp4", "*.webm", "*.mov", "*.mkv"):
         binaries = list(REPO_ROOT.rglob(ext))
         assert not binaries, f"Forbidden binary video files found: {binaries[:5]}"
+    for root_str, dirnames, filenames in os.walk(SITE_ROOT, followlinks=False):
+        rp = Path(root_str)
+        for name in [*dirnames, *filenames]:
+            assert not (rp / name).is_symlink(), f"Forbidden symlink in published site: {(rp / name).relative_to(SITE_ROOT)}"
 
-    # 2. Verify release manifest & media manifest
+    # 2. Verify release manifest & media manifest (51 pages + 136 redirects + 17 post-2026-11-20 clips)
     release = json.loads(release_path.read_text(encoding="utf-8"))
     pages = release.get("pages", [])
     expected_pages = {row["file"] for row in pages}
-    assert len(expected_pages) == 28, f"Expected 28 pages, got {len(expected_pages)}"
+    assert len(expected_pages) == 51, f"Expected 51 pages, got {len(expected_pages)}"
     assert "index.html" in expected_pages, "index.html missing from release.json"
     redirects_count = int(release.get("redirects_count", 0))
-    assert redirects_count == 109, f"Expected 109 redirects, got {redirects_count}"
+    assert redirects_count == 136, f"Expected 136 redirects, got {redirects_count}"
 
     media = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert media.get("release_tag") == "media-v4.0", f"Unexpected release_tag: {media.get('release_tag')}"
     clips = media.get("clips", [])
-    assert len(clips) == 12, f"Expected 12 curated clips in media-manifest.json, got {len(clips)}"
+    assert len(clips) == 17, f"Expected 17 curated clips in media-manifest.json, got {len(clips)}"
     for clip in clips:
+        rec_date = str(clip.get("recorded_date", ""))
+        assert rec_date >= "2026-11-20", f"Pre-2026-11-20 clip forbidden: {clip.get('id')} ({rec_date})"
         url = clip.get("url", "")
-        assert url.startswith("https://github.com/gao377/gao377.github.io/releases/download/media-v2.1/"), url
+        assert url.startswith("https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/"), url
         poster_rel = clip.get("poster", "")
         assert poster_rel and (SITE_ROOT / "assets" / poster_rel).is_file(), f"Missing poster for {clip.get('id')}: {poster_rel}"
 
@@ -96,19 +119,20 @@ def main() -> None:
     )
 
     site_resolved = SITE_ROOT.resolve()
-    total_inline_svgs = 0
+    total_viz_figures = 0
     for html_file in all_html:
         rel = html_file.relative_to(SITE_ROOT).as_posix()
         text = html_file.read_text(encoding="utf-8")
         assert not FORBIDDEN_RE.search(text), f"Forbidden private or slop content in {rel}"
+        for tok in FORBIDDEN_MULTIVIEW_TOKENS:
+            assert tok not in text, f"Forbidden multi-view diagram token {tok!r} in {rel}"
 
         auditor = SiteHtmlAuditor()
         auditor.feed(text)
         dups = [k for k, v in Counter(auditor.ids).items() if v > 1]
         assert not dups, f"Duplicate DOM IDs in {rel}: {dups[:5]}"
-        assert not auditor.static_diagram_imgs, f"Inert <img> diagram tags remain in {rel}: {auditor.static_diagram_imgs}"
-        assert auditor.bad_svg_roles == 0, f"Interactive SVG missing role='group' in {rel}"
-        total_inline_svgs += auditor.inline_arch_svgs
+        assert not auditor.static_diagram_imgs, f"Inert <img> diagram tags remain outside <noscript> in {rel}: {auditor.static_diagram_imgs}"
+        total_viz_figures += auditor.viz_figures
 
         for ref in auditor.refs:
             parsed = urlparse(ref)
@@ -132,10 +156,10 @@ def main() -> None:
                     assert vid.get("loading") == "lazy", f"Below-fold video in {rel} should use loading='lazy'"
                     assert vid.get("width") and vid.get("height"), f"Video in {rel} must specify explicit width & height"
 
-    assert total_inline_svgs > 0, "Expected inline interactive <svg> diagrams across handbook pages"
+    assert total_viz_figures >= 80, f"Expected >= 80 interactive single-view figures across handbook pages, got {total_viz_figures}"
     print(
         f"Verified {len(expected_pages)} handbook pages, {redirects_count} redirect stubs, "
-        f"{len(svgs)} SVGs ({total_inline_svgs} inline), {len(clips)} external media refs, and 0 repo video binaries."
+        f"{len(svgs)} SVGs ({total_viz_figures} single-view interactive plates), {len(clips)} post-2026-11-20 external media refs, and 0 repo video binaries."
     )
 
 

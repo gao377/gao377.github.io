@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · report theme" />
+  <meta name="description" content="揭示事故复盘中将「事后全知记录」误当作「决策当时可知信息」的后见之明偏差，建立按源采样时钟重建物理现场与按单调接收时钟重建智能体认知视界的双视角分析法，并阐述单因素受控对照的因果证伪规范。" />
+  <title>6.4
+回放、重建与因果分析 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-report.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-report">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html" aria-current="page">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 6 部分 · 结果验证、运行证据与演化</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part6-verification/01-goal-predicates.html">6.1 目标与成功判据</a></li>
+        <li><a href="../part6-verification/02-independent-verification.html">6.2 独立核验与结果判定</a></li>
+        <li><a href="../part6-verification/03-evidence-chain.html">6.3 运行证据的记录与关联</a></li>
+        <li><a href="../part6-verification/04-replay-and-causality.html" aria-current="page">6.4 回放、重建与因果分析</a></li>
+        <li><a href="../part6-verification/05-verification-tiers.html">6.5 验证层级与结论适用范围</a></li>
+        <li><a href="../part6-verification/06-failure-diagnosis.html">6.6 失败诊断与经验沉淀</a></li>
+        <li><a href="../part6-verification/07-constrained-evolution.html">6.7 受约束演化与改进验证</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+    <li><a href="../part6-verification/04-replay-and-causality.html" aria-current="page">6.4 回放、重建与因果分析</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 6 部分 · 结果验证、运行证据与演化</div>
+        <h1 class="title">6.4 回放、重建与因果分析</h1>
+        <p class="subtitle">全知事后视角与受限决策视角的认知分离、双时间线状态重建及单变量受控消融因果检验</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s6-4-1">6.4.1 事后看到的全貌，不等于当时可知的信息</h2>
+<p>多机协同任务在现场发生意外中止、退避或停靠微调后，打开离线归并完毕的全通道回放器时，容易产生一种直觉误判：时间轴第
+<code>138.500 s</code> 二区机床已经翻转为忙碌闭门态，为什么系统智能体在
+<code>138.520 s</code>
+仍向四号机发出准备进站投料的预备报文，似乎是规划器的状态判断写反了。</p>
+<p>这种归因混淆了分布式物理系统复盘中的两类时间视角，即<strong>后见之明全知偏差（Hindsight
+Omniscience Fallacy）</strong>。</p>
+<p>在实验结束后的离线归档文件中，来自四台移动本体、十六座固定工位与多路视觉通道的全部消息，已被离线排序器按每条物理事件在源头发生的<strong>物理源采样时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math></strong>
+归并为一条全局全知序列。但在真实运行推进到单调时刻
+<code>t = 138.520 s</code>
+时，计算节点上的系统智能体受限于物理采样与网络传输延迟：那条在
+<code>138.500 s</code>
+于机床控制器内部产生的寄存器翻转，需依次经过现场控制器轮询周期、独立设施网关预写账本持久化及跨机协同网格路由，直到单调接收时刻
+<code>t = 138.538 s</code>（耗时
+<code>38 ms</code>）才抵达智能体的输入内存槽。</p>
+<p>因此，在 <code>t_d = 138.520 s</code>
+智能体生成指令的时刻，<code>138.500 s</code>
+的远端设备状态跃迁仍处于<strong>智能体因果认知光锥（Epistemic
+Lightcone）之外的在途盲窗</strong>中：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>复盘视角处理方式</th>
+<th>所依据的时间排序基准</th>
+<th>隐含的物理假设</th>
+<th>导致的归因偏差或误修改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>事后全知视角混同当时视角</strong></td>
+<td>仅按各通道源产生时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+全局归并排序</td>
+<td>默认跨进程、跨车间无线网的物理观测具有零延迟瞬时传输能力（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">recv</mtext></msub><mo>≡</mo><msub><mi>t</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">t_{\text{recv}} \equiv t_s</annotation></semantics></math>）</td>
+<td>将正常的在途传输盲窗
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">transit</mtext></msub><mo>=</mo><msub><mi>t</mi><mtext mathvariant="normal">recv</mtext></msub><mo>−</mo><msub><mi>t</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\Delta t_{\text{transit}} = t_{\text{recv}} - t_s</annotation></semantics></math>
+误判为「规划器忽略已知状态」，在规划层添加无效锁分支</td>
+</tr>
+<tr>
+<td><strong>仅看接收时间忽略源采样老化</strong></td>
+<td>仅按消费者本地接收时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">recv</mtext></msub><annotation encoding="application/x-tex">t_{\text{recv}}</annotation></semantics></math>
+观察，不查源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math></td>
+<td>默认刚从套接字读出的报文即代表物理现场当前毫秒的真实位置</td>
+<td>未能识别某帧激光位姿在上游队列积压 <code>180 ms</code>
+后才送达的老化事实，误判步态控制器发散而改动底层阻尼增益</td>
+</tr>
+<tr>
+<td><strong>双时间线因果视界分离（FACRI 规范）</strong></td>
+<td>平行构建<strong>源时刻物理真实线
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒲</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}_{\text{phys}}(t_s)</annotation></semantics></math></strong>
+与<strong>接收截断认知视界集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math></strong></td>
+<td>承认有限信息传播延迟与样本存活窗口，分离「现场当时发生了什么」与「决策主体当时能看到什么」</td>
+<td>明确区分「给定当时可知信息下的决策逻辑缺陷」与「在途传播盲窗需由端侧近场二次前置门禁拦截」</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>因果复盘分离公理
+6.4（认知视界光锥截断公理）</strong>：审计智能体或控制器于单调时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>d</mi></msub><annotation encoding="application/x-tex">t_d</annotation></semantics></math>
+做出的历史决策是否合法时，唯一有效的评判输入集是截至
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>d</mi></msub><annotation encoding="application/x-tex">t_d</annotation></semantics></math>
+已完成本地接收且未超出新鲜度有效期的<strong>认知视界截断集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math></strong>
+，不得引用满足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>s</mi></msub><mo>≤</mo><msub><mi>t</mi><mi>d</mi></msub><mo>&lt;</mo><msub><mi>t</mi><mtext mathvariant="normal">recv</mtext></msub></mrow><annotation encoding="application/x-tex">t_s \le t_d &lt; t_{\text{recv}}</annotation></semantics></math>
+的在途未达事件去判定当时的决策逻辑违约。</p>
+  
+</aside>
+<h2 id="s6-4-2">6.4.2 分别重建现场过程与决策视角</h2>
+<p>为在离线回放与自动化根因审计中消除全知偏差，系统在每一帧共享内存槽与每一条跨网报文头部同时记录双时钟对
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mi>t</mi><mtext mathvariant="normal">recv</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t_s,\, t_{\text{recv}}^{\text{mono}})</annotation></semantics></math>
+。基于这对时间戳，离线重建引擎对任一实验片段同步生成<strong>两条可逐毫秒对照的投影时间线</strong>。</p>
+<p>同一物理事件在「现场真实演化线
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>」与「智能体认知视界线
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>t</mi><mtext mathvariant="normal">recv</mtext><mtext mathvariant="normal">mono</mtext></msubsup><annotation encoding="application/x-tex">t_{\text{recv}}^{\text{mono}}</annotation></semantics></math>」之间的传播延迟、在途盲窗
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mi>s</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">recv</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_s, t_{\text{recv}}]</annotation></semantics></math>
+及端侧近场前置守卫二次拦截时序如下：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="seq" data-viz-id="seq-epistemic-lightcone" data-fig-uid="seq-epistemic-lightcone-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 L1-06：防止事后上帝视角误判（Hindsight Bias）——审计 t_d 时刻的控制决策合理性时，只能使用传输延迟到达前已进入认知光锥 H(t_d^-) 的观测帧。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "seq", "id": "seq-epistemic-lightcone", "kicker": "L1 SEQUENCE 06 · PHYSICAL TIMELINE VS CAUSAL EPISTEMIC HORIZON", "title": "物理真值发生轴 t_s 与决策时刻因果认知视界 H(t_d^-) 双时间线对齐", "timeUnit": "ms", "tMax": 200, "ticks": [0, 40, 80, 120, 160, 200], "lanes": [{"id": "world", "title": "物理客观世界演化轴", "subtitle": "真实事件时刻 t_s", "tone": "forest"}, {"id": "pipe", "title": "传感器曝光与特征提取", "subtitle": "传输处理延迟 Δt", "tone": "ochre"}, {"id": "brain", "title": "端侧决策认知视界 H(t_d^-)", "subtitle": "因果可见信息集", "tone": "slate"}], "bands": [{"t0": 0, "t1": 110, "label": "t_d=110 ms 因果可见光锥", "tone": "slate"}, {"t0": 110, "t1": 165, "label": "在途不可见盲区 (禁止事后归责)", "tone": "terracotta"}], "messages": [{"from": "world", "to": "pipe", "t0": 20, "t1": 55, "label": "帧 F1 采样 (t_s = 20 ms)", "tone": "forest", "detail": "硬件曝光瞬间注入源时间戳 t_s = 20 ms"}, {"from": "pipe", "to": "brain", "t0": 55, "t1": 85, "label": "F1 在 t_r = 85 ms 入视界", "tone": "slate", "detail": "满足 t_r(85) < t_d(110)，属于决策时刻 t_d 合法可见证据"}, {"from": "world", "to": "pipe", "t0": 92, "t1": 128, "label": "突发障碍物切入 F2 (t_s = 92 ms)", "tone": "terracotta", "detail": "物理事件虽发生在 t_d=110 ms 之前，但仍在图像特征流水线处理中"}, {"from": "brain", "to": "brain", "t0": 102, "t1": 115, "label": "t_d = 110 ms 签发控制决策", "tone": "slate", "detail": "基于认知视界 H(110^-) = {F1} 做出最优保守动作，此时 F2 尚未抵达"}, {"from": "pipe", "to": "brain", "t0": 128, "t1": 158, "label": "F2 在 t_r = 158 ms 抵达触发重规划", "tone": "ochre", "dashed": true, "detail": "回放诊断严格区分「传感器延迟盲区」与「决策算法缺陷」，触发下一拍最小扰动避让"}]}</script>
+</figure>
+<h3
+id="一双平行时间线的形式化重建方程与跨机频偏不确定度定界">一、双平行时间线的形式化重建方程与跨机频偏不确定度定界</h3>
+<ol type="1">
+<li><strong>物理现场客观真实线（Physical Ground-Truth
+Timeline，锚定源时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>）</strong>：
+<ul>
+<li>将全机群 <code>200 Hz</code>
+关节运动学、激光原始扫描帧、台面刚体接触力跃迁与设施硬件限位翻转按物理采样源头时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+排列，用于还原碰撞动力学、摩擦微滑移与真实几何净空。</li>
+<li><strong>跨宿主机时钟频偏不确定区间（Clock-Skew Uncertainty
+Band）</strong>：在同一宿主机多进程或已部署硬件精密时钟同步协议的节点间，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
+具备亚毫秒级全序；若离线并入未启用硬件精密对时的外部工控机日志（设最大残余时钟频偏上界为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mtext mathvariant="normal">skew</mtext></msub><annotation encoding="application/x-tex">\delta_{\text{skew}}</annotation></semantics></math>），重建器将该外部事件标注为宽度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>δ</mi><mtext mathvariant="normal">skew</mtext></msub></mrow><annotation encoding="application/x-tex">2\delta_{\text{skew}}</annotation></semantics></math>
+的不确定区间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mi>s</mi></msub><mo>−</mo><msub><mi>δ</mi><mtext mathvariant="normal">skew</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>t</mi><mi>s</mi></msub><mo>+</mo><msub><mi>δ</mi><mtext mathvariant="normal">skew</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_s - \delta_{\text{skew}},\, t_s + \delta_{\text{skew}}]</annotation></semantics></math>
+；凡两个跨机事件的不确定区间存在交集，审计报告不强行断言二者先后次序。</li>
+</ul></li>
+<li><strong>决策主体认知视界线（Agent Epistemic Horizon，锚定接收截断集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math>）</strong>：
+<ul>
+<li>针对受审决策点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>d</mi></msub><annotation encoding="application/x-tex">t_d</annotation></semantics></math>
+，离线回放器通过确定性时间谓词重构当时决策函数可见的内存快照集：</li>
+</ul></li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mspace width="0.167em"></mspace><mi>m</mi><mo>∈</mo><msub><mi mathvariant="script">ℬ</mi><mtext mathvariant="normal">mcap</mtext></msub><mo>∪</mo><msub><mi mathvariant="script">𝒥</mi><mtext mathvariant="normal">wal</mtext></msub><mspace width="0.278em"></mspace><mo stretchy="true" form="infix">|</mo><mspace width="0.278em"></mspace><msubsup><mi>t</mi><mtext mathvariant="normal">recv</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msub><mi>t</mi><mi>d</mi></msub><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo>−</mo><msubsup><mi>t</mi><mtext mathvariant="normal">pub</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msub><mi>τ</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>∧</mo><mspace width="0.278em"></mspace><msub><mi>G</mi><mrow><mn>1</mn><mi>.</mi><mn>.4</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">True</mtext><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">}</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal{H}\!\left(t_d^-\right) = \left\{\, m \in \mathcal{B}_{\text{mcap}} \cup \mathcal{J}_{\text{wal}} \;\middle|\; t_{\text{recv}}^{\text{mono}}(m) \le t_d \;\land\; \left(t_d - t_{\text{pub}}^{\text{mono}}(m) \le \tau_{\max}(m)\right) \;\land\; G_{1..4}(m) = \text{True} \,\right\}</annotation></semantics></math></p>
+<p>将历史决策输出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="normal">Π</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(t_d) = \Pi\big(\mathcal{H}(t_d^-)\big)</annotation></semantics></math>
+与物理真实线
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒲</mi><mtext mathvariant="normal">phys</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}_{\text{phys}}(t_d)</annotation></semantics></math>
+做差分比对，问题即可归入两类正交诊断结论之一：</p>
+<ul>
+<li><strong>第一类（内在策略或算法缺陷）</strong>：在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math>
+中关键异常或忙碌信号<strong>已送达且新鲜有效</strong>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>t</mi><mtext mathvariant="normal">recv</mtext><mtext mathvariant="normal">mono</mtext></msubsup><mo>≤</mo><msub><mi>t</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">t_{\text{recv}}^{\text{mono}} \le t_d</annotation></semantics></math>），但决策输出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(t_d)</annotation></semantics></math>
+违背了安全契约或过早放弃了可恢复任务（如 <code>6.6</code> 章中四号机
+<code>V0</code>
+策略已观测到下游正常加工忙碌却直接报错退出）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+<strong>定位为需修改决策状态机或控制律</strong>；</li>
+<li><strong>第二类（在途传播盲窗耦合）</strong>：在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>d</mi></msub><annotation encoding="application/x-tex">t_d</annotation></semantics></math>
+时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>t</mi><mi>d</mi><mo>−</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{H}(t_d^-)</annotation></semantics></math>
+确实仍显示目标工位空闲，状态翻转刚发生在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>s</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">transit</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">t_s \in (t_d - \Delta t_{\text{transit}},\, t_d]</annotation></semantics></math>
+的网络传输途中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+说明高层在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>d</mi></msub><annotation encoding="application/x-tex">t_d</annotation></semantics></math>
+的派发无逻辑错误，<strong>由 <code>5.1</code> 章的端侧启动前置守卫
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">guard</mtext></msub><annotation encoding="application/x-tex">\Psi_{\text{guard}}</annotation></semantics></math>
+在动作发力前执行本地近场二次核验拦截</strong>。</li>
+</ul>
+<h2 id="s6-4-3">6.4.3 通过一次受控对照检验原因解释</h2>
+<p>从历史录制包中定位出疑似根因，仅完成了<strong>提出可证伪因果假说（Formulating
+a Falsifiable Causal
+Hypothesis）</strong>的前半步。若在整改中同时修改多个参数、更换地图又下调行走速度，即便下一次运行通过，也无法确认哪一项修改真正生效。</p>
+<p>为验证因果假说，系统要求执行<strong>同初态单变量受控消融实验（Ceteris-Paribus
+Single-Factor Controlled
+Ablation）</strong>：锁定物理初态、外部扰动序列与全部验收门限，仅切换待检验假说对应的单一结构自变量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">X \in \{0, 1\}</annotation></semantics></math>
+，测定目标效应量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>Y</mi><mo>=</mo><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta Y = Y(X=1) - Y(X=0)</annotation></semantics></math>
+，同时在结论栏中说明单次对照尚未覆盖的外部边界。</p>
+<p>三项核心机制改进的单变量受控消融对比及其未覆盖物理外推边界如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>待检验的因果机理假说</th>
+<th>锁定不变的同初态基准（Ceteris Paribus）</th>
+<th>唯一切换的单因子自变量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></th>
+<th>实测因果净效应量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">\Delta Y</annotation></semantics></math></th>
+<th>尚未由该实验覆盖的物理外推边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>假说一（移动控制域）</strong>：车间 <code>1.2 m</code>
+窄道连续转弯外甩越线，主因是滚动导航未计入双足 <code>0.31 s</code>
+迈步响应一阶滞后</td>
+<td>同一窄走廊几何边界、同一巡航目标速度、<code>1.3 Hz</code>
+滤波定位流及 <code>50 Hz</code> 底层步态模型冻结不变</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X=0</annotation></semantics></math>
+：理想零滞后刚体预测；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X=1</annotation></semantics></math>
+：预测模型嵌入七参数步态一阶滞后加侧滑项（代数合并精简
+<code>25.5%</code>）</td>
+<td><code>95%</code> 分位弯道 <code>2.0 s</code> 前瞻航向误差由
+<code>6.33°</code> 降至 <strong><code>3.29°</code></strong>
+，位置外推误差由 <code>16.68 cm</code> 明显收敛，消除弯道外侧越线</td>
+<td>线性一阶滞后模型在地面油污低摩擦打滑（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>&lt;</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\mu &lt; 0.25</annotation></semantics></math>）或负载突变超
+<code>15 kg</code>
+时的非线性高阶耦合项，仍需物理真机低摩擦路面专项复验</td>
+</tr>
+<tr>
+<td><strong>假说二（柔顺操作域）</strong>：无腕力传感器下放在肘腕近伸直区频繁误触发触底抖动，主因是雅可比伪逆在腕旋奇异方向将关节微噪放大逾
+<code>6</code> 倍</td>
+<td>同一组 <code>55</code>
+点下放实测关节轨迹序列、同一重力与连杆质量补偿模型冻结不变</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X=0</annotation></semantics></math>
+：各向同性阻尼
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.08</annotation></semantics></math>
+；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X=1</annotation></semantics></math>
+：仅将手腕旋转奇异主轴定向阻尼提升至
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mtext mathvariant="normal">wrist</mtext></msub><mo>=</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">\lambda_{\text{wrist}} = 0.35</annotation></semantics></math></td>
+<td>近奇异区噪声放大倍数由 <code>6.25x</code> 压降至
+<strong><code>1.43x</code></strong>（降幅
+<code>77.1%</code>），竖直接触托力稳态偏差保持
+<strong><code>0.000 N</code></strong></td>
+<td>物理真机谐波减速器在冷启动低温与连续带载温升 <code>40 °C</code>
+后的粘滞摩擦漂移对空载零偏基线的影响，需真机热平衡实验单独标定</td>
+</tr>
+<tr>
+<td><strong>假说三（任务演化域）</strong>：四号机在案例
+<code>6ba0</code> 二区前 <code>200.08 s</code>
+中止，根因是策略缺少「遇下游正常忙碌时抱件原地稳等并周期复查」规则，而非运动学或夹持滑移</td>
+<td><code>2026-11-24</code>
+同一车间四机十六工位初态、同一二区/三区工位忙碌节拍及<strong>完全相同的
+<code>540</code> 项冻结安全精度判据</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X=0</annotation></semantics></math>（<code>V0</code>）：遇
+<code>receiver_ready == false</code>
+直接中止尝试；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X=1</annotation></semantics></math>（<code>V1</code>）：增补区分于
+<code>UNKNOWN</code> 的抱件稳等与定时复查转移边</td>
+<td>端到端业务目标由 <code>2/9</code>
+中止（<code>200.08 s</code>）转为跨越二区、三区两次等待后
+<strong><code>9/9</code> 全部通过（<code>949.83 s</code>
+归位停稳）</strong></td>
+<td>验证了有界工艺忙碌周期下的闭环有效性；若下游机床发生机械卡死无法完工，须在超出最大安全驻留上限后触发跨工位换站重排或人工介入</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>消融记录规范</strong>：在消融实验结论表的末列同步注明「本实验尚未覆盖哪些极端物理条件」，有助于后续外场联调团队直接定位真机补验重点。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part6-verification/03-evidence-chain.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">6.3 运行证据的记录与关联</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part6-verification/05-verification-tiers.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">6.5 验证层级与结论适用范围</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s6-4-1" id="toc-s6-4-1">6.4.1
+事后看到的全貌，不等于当时可知的信息</a></li>
+<li><a href="#s6-4-2" id="toc-s6-4-2">6.4.2
+分别重建现场过程与决策视角</a>
+<ul>
+<li><a href="#一双平行时间线的形式化重建方程与跨机频偏不确定度定界"
+id="toc-一双平行时间线的形式化重建方程与跨机频偏不确定度定界">一、双平行时间线的形式化重建方程与跨机频偏不确定度定界</a></li>
+</ul></li>
+<li><a href="#s6-4-3" id="toc-s6-4-3">6.4.3
+通过一次受控对照检验原因解释</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

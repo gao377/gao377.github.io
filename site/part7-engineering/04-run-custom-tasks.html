@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="面向平台使用者的任务操作指南：演示如何在运行前确认在线本体与可用能力，如何基于
+dynamic-capability 提交自定义多目标任务，以及如何在 W2 门户与 Lichtblick
+Studio 中观察进度、获取结果与执行单机定向取消。" />
+  <title>7.4
+使用系统：运行自己的任务 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html" aria-current="page">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 7 部分 · 工程指南与技术参考</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part7-engineering/01-quickstart.html">7.1 快速开始：完成第一次运行</a></li>
+        <li><a href="../part7-engineering/02-code-walkthrough.html">7.2 学习系统：跟着一个任务读源码</a></li>
+        <li><a href="../part7-engineering/03-reproduce-experiments.html">7.3 复现项目提供的示例与实验</a></li>
+        <li><a href="../part7-engineering/04-run-custom-tasks.html" aria-current="page">7.4 使用系统：运行自己的任务</a></li>
+        <li><a href="../part7-engineering/05-extend-data-capabilities.html">7.5 接入自己的本体、能力与数据</a></li>
+        <li><a href="../part7-engineering/06-testing-and-troubleshooting.html">7.6 测试与故障排查</a></li>
+        <li><a href="../part7-engineering/07-command-api-reference.html">7.7 命令、配置与接口速查</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+    <li><a href="../part7-engineering/04-run-custom-tasks.html" aria-current="page">7.4 使用系统：运行自己的任务</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 7 部分 · 工程指南与技术参考</div>
+        <h1 class="title">7.4 使用系统：运行自己的任务</h1>
+        <p class="subtitle">查询在线本体可用能力、替换目标与完成条件提交任务、在
+W2 门户与 Studio 核查结果及定向取消</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s7-4-1">7.4.1 选择本体与能力</h2>
+<p>在现有制造车间或机坪环境中编排自定义巡检、跨区物料转运或设备协同流程时，无需修改
+Rust
+规划器核心代码或重新编译二进制。风行·天枢通过声明式动态能力规划器（<code>skill_id: "dynamic-capability"</code>），支持以标准
+JSON 描述多目标依赖图，由系统自动执行五维候选匹配与无环校验。</p>
+<p>编写任务请求前，按以下三步确认目标任务所需的原子能力以及当前会话中具备合法执行资格的在线实例：</p>
+<h3
+id="一第一步对照标准原子能力词典拆解业务工序">一、第一步：对照标准原子能力词典拆解业务工序</h3>
+<p>将业务动作拆解为系统内建的 <strong><code>14</code>
+项具身本体规范原子能力</strong>与 <strong><code>13</code>
+项主动设施标准操作</strong>（形式化前置与后置条件见 <a
+href="../part3-embodiment/02-capability-contracts.html">3.2
+能力契约</a>）：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>业务动作大类</th>
+<th>常用标准 <code>capability_id</code> 标识符</th>
+<th>必填核心几何与载荷参数</th>
+<th>关联的端侧租约与独立核验要素</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>远距导航与精准泊靠</strong></td>
+<td><code>navigation.navigate_to</code>、<code>navigation.dock_to_target</code>、<code>navigation.return_to_dock</code></td>
+<td><code>surface_id</code>、<code>target_xy</code>、<code>station_id</code>、<code>mutex_resources</code></td>
+<td>独占 <code>Nav</code>
+移动租约；外环激光配准位姿加惯导角速度连续静稳驻留核验</td>
+</tr>
+<tr>
+<td><strong>刚体提取与受控放置</strong></td>
+<td><code>manipulation.pick</code>、<code>manipulation.place</code>、<code>manipulation.handover</code></td>
+<td><code>object_id</code>、<code>payload_mass_kg</code>（须
+<code>&lt;= max_payload_kg</code>）、<code>station_id</code></td>
+<td>停稳后切换 <code>Manip</code> 租约与 <code>49</code>
+候选逆解；<code>place</code> 绑定台面独立接触支撑事件</td>
+</tr>
+<tr>
+<td><strong>机构触发与按钮使能</strong></td>
+<td><code>manipulation.actuate_mechanism</code></td>
+<td><code>station_id</code>、面板目标锚点与逆序退舱安全位</td>
+<td>建立 <code>:18642</code> <code>FacilityHAL</code>
+双阶段近场物理使能位 <code>ARMED</code></td>
+</tr>
+<tr>
+<td><strong>非接触光学确认质检</strong></td>
+<td><code>perception.inspect_target</code>、<code>perception.localize_6d</code></td>
+<td><code>station_id</code>、<code>object_id</code>、目标检测视场标识</td>
+<td>只读或对准观测，产出带源图像哈希锚定的几何测量结论</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二第二步与第三步核对静态构型档案并探测在线健康度">二、第二步与第三步：核对静态构型档案并探测在线健康度</h3>
+<ol type="1">
+<li><p><strong>静态构型边界核查</strong>：在
+<code>configs/robots/&lt;model&gt;/description.yaml</code>
+中查阅候选机型的额定负载上限
+<code>rated_payload_kg</code>、末端接触特征集
+<code>supported_affordances</code> 以及活动二维流形（车间地面
+<code>map_factory</code>、机坪地面 <code>map_apron</code> 或客舱甲板
+<code>map_cabin</code>）。</p></li>
+<li><p><strong>运行前在线存活与净空探测</strong>：集群启动后，依次向北向门户与独立设施网关发送三条只读状态探针：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sS</span> http://127.0.0.1:18640/api/topology/live</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sS</span> http://127.0.0.1:18640/api/telemetry/robots</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sS</span> http://127.0.0.1:18642/state</span></code></pre></div>
+<p>确认候选机器人在当前 <code>case_ns</code>
+命名空间下心跳在线、安全状态不处于失联驻留（<code>LOCAL_HOLD</code>）或故障制动（<code>FAIL_CLOSED_BRAKE</code>）、无上一轮遗留未核销物料（<code>holding_active == false</code>），且目标主动工位未处于
+<code>FAULT</code> 或重启未决 <code>UNKNOWN</code> 态。</p></li>
+</ol>
+<h2 id="s7-4-2">7.4.2 配置并提交任务</h2>
+<p>确认在线资源健康后，推荐遵循<strong>先调用
+<code>/api/missions/plan</code> 零副作用干跑预审（Dry-Run
+Preview），核对指派无误后再调用 <code>/api/missions/start</code>
+正式下发</strong>的两阶段提交流程。</p>
+<p>自定义任务声明、五维预审、正式派发与单机定向控制的接口端点与状态流转如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-custom-task-lifecycle" data-fig-uid="flow-custom-task-lifecycle-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 7.4-1：工程师编写自定义作业规约后，须先通过离线静态契约与持物守恒干跑校验，投递执行中若需中止则使用单任务级取消令牌安全退手释锁。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-custom-task-lifecycle-v0-drawer-t_json" class="diagram-drawer-panel" data-node-drawer="t_json" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">编写结构化任务与约束 JSON</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 1 · Authoring · 声明式规约</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「编写结构化任务与约束 JSON」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">构造自定义业务工单。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>引用受版本保护的合法工位锚点与标准原子能力名</dd></div>
+      <div><dt>边界约束</dt><dd>禁止硬编码裸电机弧度或绕过安全门禁字段</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/04-run-custom-tasks.html#s7-4-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-custom-task-lifecycle-v0-drawer-t_dry" class="diagram-drawer-panel" data-node-drawer="t_dry" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">facrictl check 静态干跑预检</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 2 · Dry-Run Check · 零物理副作用</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「facrictl check 静态干跑预检」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把配置错误消灭在投递之前。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>在毫秒级离线验证语法、空间锁偏序与能力匹配度</dd></div>
+      <div><dt>边界约束</dt><dd>预检报错直接定位字段行号，不惊动在线运行车队</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/04-run-custom-tasks.html#s7-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-custom-task-lifecycle-v0-drawer-t_sub" class="diagram-drawer-panel" data-node-drawer="t_sub" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">幂等投递与在线态势追踪</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 3 · Execution · 实时事件流</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「幂等投递与在线态势追踪」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">受控在线执行。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>经系统核心编排派发并实时订阅五道断面进度事件</dd></div>
+      <div><dt>边界约束</dt><dd>支持在只读视口与命令行同步观测驻留谓词收敛</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/04-run-custom-tasks.html#s7-4-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-custom-task-lifecycle-v0-drawer-t_cancel" class="diagram-drawer-panel" data-node-drawer="t_cancel" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">单任务级定向取消与安全收尾</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 4 · Scoped Cancel · 零全局连坐</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「单任务级定向取消与安全收尾」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">精细化现场作业调控。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>仅使目标 task_id 的旧纪元指令失效并引导本机退回稳态</dd></div>
+      <div><dt>边界约束</dt><dd>其余并发机器人任务与仿真主会话继续无扰运行</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/04-run-custom-tasks.html#s7-4-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-custom-task-lifecycle", "kicker": "L2 TASK OPERATION · CUSTOM TASK DRY-RUN, SUBMIT & SCOPED CANCEL", "title": "自定义任务 JSON 契约静态预检、定向投递与单任务级安全取消流水线", "meta": "取消单个任务绝不触发全局车队停机", "rankdir": "LR", "nodes": [{"id": "t_json", "title": "编写结构化任务与约束 JSON", "role_pill": "指定目标工位、工件与时限", "layer": "Step 1 · Authoring", "freq": "声明式规约", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "引用受版本保护的合法工位锚点与标准原子能力名", "contracts": "禁止硬编码裸电机弧度或绕过安全门禁字段", "summary": "构造自定义业务工单。", "target": "part7-engineering/04-run-custom-tasks.html#s7-4-1", "target_href": "../part7-engineering/04-run-custom-tasks.html#s7-4-1", "same_page": true}, {"id": "t_dry", "title": "facrictl check 静态干跑预检", "role_pill": "Schema ∧ 流形可达 ∧ ΣΔh=0", "layer": "Step 2 · Dry-Run Check", "freq": "零物理副作用", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "在毫秒级离线验证语法、空间锁偏序与能力匹配度", "contracts": "预检报错直接定位字段行号，不惊动在线运行车队", "summary": "把配置错误消灭在投递之前。", "target": "part7-engineering/04-run-custom-tasks.html#s7-4-2", "target_href": "../part7-engineering/04-run-custom-tasks.html#s7-4-2", "same_page": true}, {"id": "t_sub", "title": "幂等投递与在线态势追踪", "role_pill": "分配 task_id 与初始纪元 e", "layer": "Step 3 · Execution", "freq": "实时事件流", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "经系统核心编排派发并实时订阅五道断面进度事件", "contracts": "支持在只读视口与命令行同步观测驻留谓词收敛", "summary": "受控在线执行。", "target": "part7-engineering/04-run-custom-tasks.html#s7-4-2", "target_href": "../part7-engineering/04-run-custom-tasks.html#s7-4-2", "same_page": true}, {"id": "t_cancel", "title": "单任务级定向取消与安全收尾", "role_pill": "晋升 e+1 → 前缀退手 → 释锁", "layer": "Step 4 · Scoped Cancel", "freq": "零全局连坐", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "仅使目标 task_id 的旧纪元指令失效并引导本机退回稳态", "contracts": "其余并发机器人任务与仿真主会话继续无扰运行", "summary": "精细化现场作业调控。", "target": "part7-engineering/04-run-custom-tasks.html#s7-4-3", "target_href": "../part7-engineering/04-run-custom-tasks.html#s7-4-3", "same_page": true}], "edges": [{"source": "t_json", "target": "t_dry", "label": "离线契约校验", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "t_dry", "target": "t_sub", "label": "干跑 0 错误放行", "tone": "forest", "flow": "all", "dashed": false, "both": false}, {"source": "t_sub", "target": "t_cancel", "label": "按需定向中止 task_id", "tone": "terracotta", "flow": "all", "dashed": true, "both": false}]}</script>
+</figure>
+<h3
+id="一dynamic-capability-任务载荷核心字段契约速查">一、<code>dynamic-capability</code>
+任务载荷核心字段契约速查</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>JSON 层级与字段名</th>
+<th>类型与单位</th>
+<th>规划器编译期施加的硬约束</th>
+<th>填写错误时的确定性报错码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>robots[].surface_id</code> /
+<code>goals[].surface_id</code></td>
+<td>字符串（如 <code>"map_apron"</code>、<code>"map_cabin"</code>）</td>
+<td>候选本体所在流形须同目标流形<strong>一致</strong>（无合法升降转运节点不跨层指派）</td>
+<td><code>DYNAMIC_PLAN_NO_FEASIBLE_ROBOT</code></td>
+</tr>
+<tr>
+<td><code>robots[].max_payload_kg</code> /
+<code>goals[].payload_mass_kg</code></td>
+<td>浮点数（国际单位 <code>kg</code>）</td>
+<td>核验不等式
+<code>max_payload_kg - payload_mass_kg &gt;= 0.0</code></td>
+<td>超载机器在硬门直接淘汰，不降级搬运</td>
+</tr>
+<tr>
+<td><code>goals[].depends_on</code></td>
+<td><code>goal_id</code> 字符串数组</td>
+<td>所有前驱目标标识须存在且有向图拓扑排序无环（<code>TeamPlan::validate_and_sort</code>）</td>
+<td>发现环路或悬空引用在编译期直接驳回</td>
+</tr>
+<tr>
+<td><code>goals[].mutex_resources</code></td>
+<td>共享走廊/泊位锁名称数组</td>
+<td>跨步占用区间按全局字典序申请与释放，消除多机迎头相向死锁</td>
+<td>冲突机器在缓冲区外排队等待令牌释放</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二两步实操演练机坪与客舱双流形协同自定义任务">二、两步实操演练：机坪与客舱双流形协同自定义任务</h3>
+<ol type="1">
+<li><p><strong>第一步：发送只读规划预审请求（<code>/api/missions/plan</code>），零物理动作核验分派方案</strong></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sS</span> <span class="at">-X</span> POST http://127.0.0.1:18640/api/missions/plan <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">    &quot;scene_id&quot;: &quot;c919&quot;,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="st">    &quot;skill_id&quot;: &quot;dynamic-capability&quot;,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="st">    &quot;robots&quot;: [</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="st">      {</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;robot_id&quot;: &quot;facri_apron_01&quot;,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;instance_id&quot;: &quot;inst_facri_01&quot;,</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;model_id&quot;: &quot;facri_native_31&quot;,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;surface_id&quot;: &quot;map_apron&quot;,</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;capabilities&quot;: [&quot;navigation.navigate_to&quot;, &quot;manipulation.pick&quot;, &quot;manipulation.place&quot;, &quot;perception.inspect_target&quot;],</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;max_payload_kg&quot;: 18.0,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;position_xy&quot;: [4.0, -2.0]</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="st">      },</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="st">      {</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;robot_id&quot;: &quot;rp1_cabin_01&quot;,</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;instance_id&quot;: &quot;inst_rp1_01&quot;,</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;model_id&quot;: &quot;roboparty_rp1_cabin_attendant&quot;,</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;surface_id&quot;: &quot;map_cabin&quot;,</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;capabilities&quot;: [&quot;navigation.navigate_to&quot;, &quot;perception.inspect_target&quot;, &quot;manipulation.actuate_mechanism&quot;],</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;max_payload_kg&quot;: 3.0,</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;position_xy&quot;: [0.5, 0.0]</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="st">      }</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="st">    ],</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="st">    &quot;goals&quot;: [</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="st">      {</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;goal_id&quot;: &quot;g_apron_box_pick&quot;,</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;title&quot;: &quot;机坪航材箱提取&quot;,</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;capability_id&quot;: &quot;manipulation.pick&quot;,</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;surface_id&quot;: &quot;map_apron&quot;,</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;payload_mass_kg&quot;: 12.0,</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;station_id&quot;: &quot;AC06_FWD_CARGO_DOOR&quot;,</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;object_id&quot;: &quot;cargo_box_01&quot;,</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;target_xy&quot;: [8.5, -3.2],</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;mutex_resources&quot;: [&quot;c919.dock.cargo_fwd&quot;],</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;depends_on&quot;: []</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="st">      },</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="st">      {</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;goal_id&quot;: &quot;g_cabin_latch_inspect&quot;,</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;title&quot;: &quot;客舱行李架锁扣复核&quot;,</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;capability_id&quot;: &quot;perception.inspect_target&quot;,</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;surface_id&quot;: &quot;map_cabin&quot;,</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;payload_mass_kg&quot;: 0.0,</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;station_id&quot;: &quot;CABIN_ROW_12&quot;,</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;object_id&quot;: &quot;overhead_bin_12A&quot;,</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;target_xy&quot;: [6.0, 0.0],</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;mutex_resources&quot;: [&quot;c919.cabin.aisle_mid&quot;],</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="st">        &quot;depends_on&quot;: [&quot;g_apron_box_pick&quot;]</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="st">      }</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="st">    ]</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="st">  }&#39;</span></span></code></pre></div>
+<p>核查返回的 <code>TeamPlan</code> 预览
+JSON：<code>g_apron_box_pick</code>（<code>12.0 kg</code>、<code>map_apron</code>）指派给地面双足本体
+<code>facri_apron_01</code>（<code>18.0 &gt;= 12.0</code>），而
+<code>g_cabin_latch_inspect</code>（<code>map_cabin</code>）隔离指派给客舱甲板上的
+<code>rp1_cabin_01</code>，同时补齐了前驱依赖边、<code>ResourceInterval</code>
+互斥锁区间与每一步的 <code>GoalPredicate</code>。</p></li>
+<li><p><strong>第二步：正式提交执行（<code>/api/missions/start</code>）</strong>：确认预览拓扑符合预期后，将请求路径由
+<code>/api/missions/plan</code> 改为 <code>/api/missions/start</code>
+发送相同的 JSON 载荷，<code>:18641</code> <code>TeamRuntime</code>
+随即签发正式 <code>mission_id</code> 并沿 <code>Zenoh</code>
+协同网格向目标本体投递带代际令牌的执行契约。</p></li>
+</ol>
+<h2 id="s7-4-3">7.4.3 观察进度并取得结果</h2>
+<p>任务派发后，平台提供 <code>Option W2</code> 统一态势门户、同源内嵌
+<code>Lichtblick Studio</code> 高频工作台以及结构化 REST API
+三条旁路观测渠道。前端视图与实时控制面之间的单向只读隔离结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="guide-ui-readonly-separation" data-fig-uid="guide-ui-readonly-separation-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/guide-ui-readonly-separation.svg" alt="Option W2 :18640 / Studio 只读三态隔离与控制单向边界" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">Option W2 :18640 / Studio 只读三态隔离与控制单向边界</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块查阅源码路径与接口契约</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="guide-ui-readonly-separation-f0-drawer-ui_shell" class="diagram-drawer-panel" data-node-drawer="ui_shell" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">主态势与三维观察视口</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">前端表现 · Shell · 浏览器渲染帧率</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「主态势与三维观察视口」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承载多机协作态势、规划 DAG、技能库与 RsiLab 离线实验面板，无独立控制循环。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>17+ 面板 + C01 条件入口</dd></div>
+      <div><dt>边界约束</dt><dd>P01–P07 核心面板；C01 CollaborationBar 仅在 --enable-control 时激活</dd></div>
+      <div><dt>源码实现</dt><dd><code>apps/collaboration_platform/web/index.html</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-ui_iframe" class="diagram-drawer-panel" data-node-drawer="ui_iframe" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">同源 3D 视口 iframe</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">前端表现 · 3D 隔离 · DPR &lt;= 1.25 · 双解码</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「同源 3D 视口 iframe」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">隔离高保真场景渲染，精修 WebGL / Lichtblick Studio 外观资产绝不自动赋予物理碰撞或规划资格。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>同源沙箱 + 仅相机 postMessage</dd></div>
+      <div><dt>边界约束</dt><dd>AgX 色调 / PCF 1024；强制标记 preview_only，禁止暴露机器人控制接口</dd></div>
+      <div><dt>源码实现</dt><dd><code>apps/collaboration_platform/src/embodied_hybrid/modules</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-ui_voice" class="diagram-drawer-panel" data-node-drawer="ui_voice" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">多模态语音交互终端</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">前端表现 · 观众/运维 · SSE LiveHub 推流</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「多模态语音交互终端」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">分离观众讲解视图与运维页面，通过 SSE 推送只读实时状态快照。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只读快照投影</dd></div>
+      <div><dt>边界约束</dt><dd>P08 /client 零后台入口；P09–P17 运维页；Ctrl+C 不中断后台物理仿真</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-system-core/src/intent.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-mode_live" class="diagram-drawer-panel" data-node-drawer="mode_live" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">LIVE 实时代理模式</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">三态隔离 · LIVE · 互斥 --system-url/domain</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「LIVE 实时代理模式」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">绑定真实系统端点的活动观测模式，严格禁止前端绕过系统层直连端侧进程。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>受控代理模式</dd></div>
+      <div><dt>边界约束</dt><dd>固定 auto_start=false 防止浏览器访问误起仿真；仅经 facri-system-core 下发指令</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-collab-gateway/src/proxy.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-mode_replay" class="diagram-drawer-panel" data-node-drawer="mode_replay" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">REPLAY 只读归档模式</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">三态隔离 · REPLAY · 静态目录回放</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「REPLAY 只读归档模式」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">以 facri-collab-gateway --data 回放历史归档，所有下发与写入路由全部关闭。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只读归档代理</dd></div>
+      <div><dt>边界约束</dt><dd>批次封存期间返回 503 OBSERVER_FINALIZING；严格区分 LIVE / HISTORY / STALE</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-foxglove-bridge/src/bag_http.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-mode_demo" class="diagram-drawer-panel" data-node-drawer="mode_demo" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">?demo=1 设计预览</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">三态隔离 · DEMO · 静态前端样例</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「?demo=1 设计预览」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">仅用于界面排版与视觉设计预览，与真实运行证据和物理验收严格划清界限。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>防假阳性降级红线</dd></div>
+      <div><dt>边界约束</dt><dd>刷新即清零草稿；LIVE 断连时绝不静默回退至演示假数据</dd></div>
+      <div><dt>源码实现</dt><dd><code>apps/collaboration_platform/web/index.html</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-roi_guard" class="diagram-drawer-panel" data-node-drawer="roi_guard" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">RoiGatewayGuard</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">带宽门禁 · 安全校验 · 15 s 租约 TTL</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「RoiGatewayGuard」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">防止多机高分辨率图像流挤占调度与总线带宽，确保感知资源安全只读呈现。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>守门代理 + SHA-256 逐块验真</dd></div>
+      <div><dt>边界约束</dt><dd>全局最多 2 路视频流、640×480 分辨率；readDisplayResource 逐块核验长度与哈希</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-system-core/src/model_gateway.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="guide-ui-readonly-separation-f0-drawer-phys_boundary" class="diagram-drawer-panel" data-node-drawer="phys_boundary" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">底层控制隔离边界</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">权威物理 · Rust · 200 Hz 传感回路</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「底层控制隔离边界」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">从架构上确保前端不能创建第二套物理运行器，也不允许渲染结果伪造 L3/L4 通过。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单向观测不可逆红线</dd></div>
+      <div><dt>边界约束</dt><dd>PlanningCore 仅消费 SpatialPosePod 与传感器观测，严禁读取 r180 网格或显示真值</dd></div>
+      <div><dt>源码实现</dt><dd><code>crates/facri-motion-plan/src/main.rs</code></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/05-mechanisms-and-timescales.html#s1-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "guide-ui-readonly-separation", "title": "Option W2 :18640 / Studio 只读三态隔离与控制单向边界", "kicker": "GUIDE 02 · UI ISOLATION & THREE-STATE GUARD", "meta": "Three.js r186 Shell + r180 iframe · preview_only", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "BROWSER PRESENTATION", "title": "双端口只读观测层", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "THREE-STATE ISOLATION", "title": "三态严格隔离墙", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "BANDWIDTH & CONTROL GUARD", "title": "配额防线与物理控制边界", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "ui_shell", "title": "主态势与三维观察视口", "role_pill": "单向投影 · 预览隔离", "layer": "前端表现 · Shell", "freq": "浏览器渲染帧率", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "live", "replay"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "ui_iframe", "title": "同源 3D 视口 iframe", "role_pill": "r180 · preview_only", "layer": "前端表现 · 3D 隔离", "freq": "DPR <= 1.25 · 双解码", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "replay"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "ui_voice", "title": "多模态语音交互终端", "role_pill": "只读推流 · 意图确认", "layer": "前端表现 · 观众/运维", "freq": "SSE LiveHub 推流", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "live"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "mode_live", "title": "LIVE 实时代理模式", "role_pill": "auto_start=false", "layer": "三态隔离 · LIVE", "freq": "互斥 --system-url/domain", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "guard", "live"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "mode_replay", "title": "REPLAY 只读归档模式", "role_pill": "写入门禁全锁死", "layer": "三态隔离 · REPLAY", "freq": "静态目录回放", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "replay"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "mode_demo", "title": "?demo=1 设计预览", "role_pill": "零真实证据隔离", "layer": "三态隔离 · DEMO", "freq": "静态前端样例", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "replay"], "target_href": "../part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "roi_guard", "title": "RoiGatewayGuard", "role_pill": "<=2 流 · 640p · 15s", "layer": "带宽门禁 · 安全校验", "freq": "15 s 租约 TTL", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_03", "flows": ["all", "guard"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "phys_boundary", "title": "底层控制隔离边界", "role_pill": "禁读显示真值", "layer": "权威物理 · Rust", "freq": "200 Hz 传感回路", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "guard"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}], "edges": [{"source": "ui_shell", "target": "mode_live", "label": "C01 受控代理", "flow": "live", "tone": "forest", "dashed": false, "both": false}, {"source": "ui_shell", "target": "mode_replay", "label": "回放", "flow": "replay", "tone": "ink", "dashed": true, "both": false}, {"source": "ui_iframe", "target": "mode_demo", "label": "设计预览", "flow": "replay", "tone": "ochre", "dashed": true, "both": false}, {"source": "roi_guard", "target": "mode_live", "label": "2 流 640p", "flow": "guard", "tone": "slate", "dashed": true, "both": false}, {"source": "ui_voice", "target": "mode_live", "label": "SSE 只读", "flow": "live", "tone": "slate", "dashed": true, "both": false}, {"source": "mode_live", "target": "phys_boundary", "label": "禁读显示真值", "flow": "guard", "tone": "terracotta", "dashed": true, "both": false}]}</script>
+</figure>
+<h3
+id="一区分界面静态外壳可达实时流活跃与目标独立证实">一、区分「界面静态外壳可达」「实时流活跃」与「目标独立证实」</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>观测入口与访问路径</th>
+<th>看到的表层现象</th>
+<th>对应的真实系统状态定界</th>
+<th>常见误读提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>全局三维态势门户（<code>http://127.0.0.1:18640/#global</code>）</strong></td>
+<td>网页三维场景加载完毕，右上角徽标亮起
+<strong><code>LIVE</code></strong> 且单调时间戳连续递增</td>
+<td><code>:18640</code>
+静态服务与后端遥测流均在线，有向无环图节点颜色随执行进度实时翻转</td>
+<td>若网页可打开但徽标停在 <code>PREVIEW / OFFLINE</code>
+且时间戳静止，说明仅静态网页壳可达，不得误当作实时仿真正在运行</td>
+</tr>
+<tr>
+<td><strong>同源内嵌专业工作台（<code>http://127.0.0.1:18640/studio/</code>）</strong></td>
+<td>经 <code>:8765</code> 只读 <code>Foxglove WebSocket</code>
+桥实时绘制
+<code>/facri/&lt;robot_id&gt;/nav_path</code>、<code>joint_states</code>、<code>safety_gates</code>
+等 <code>29</code> 路波形</td>
+<td>旁路无锁消费机载共享内存快照，可核查关节角速度斜率、定位残差与看门狗裕度</td>
+<td>工作台无控制反写接口，拖拽时间轴或关闭浏览器标签页对机器人
+<code>200 Hz</code> 闭环无反作用</td>
+</tr>
+<tr>
+<td><strong>结构化终态核验接口（<code>GET http://127.0.0.1:18640/api/missions</code>）</strong></td>
+<td>返回快照中
+<code>"verification": {"passed": true, "failed_goals": 0}</code>，且案例目录下生成
+<code>EvidenceStore</code> JSONL 与 <code>.mcap</code></td>
+<td><strong>法定完工判据</strong>：全部 <code>GoalPredicate</code>
+已获异源独立物理证据核验闭合且完成 <code>CRC32</code> 持久化</td>
+<td>需提取并保存该 JSON 快照与 <code>.mcap</code>
+路径作为任务交付凭证</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3
+id="二运行中途单机定向暂停恢复与取消的作用域控制">二、运行中途单机定向暂停、恢复与取消的作用域控制</h3>
+<p>当操作员需要令某一台正在作业的机器人临时停下调整或放弃后续步骤时，调用单机定向控制端点（或在门户交互栏输入「取消
+<code>facri_apron_01</code>」）：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 仅针对 facri_apron_01 依次可执行定向暂停 (pause)、继续 (resume) 或取消未完成步骤 (cancel)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sS</span> <span class="at">-X</span> POST http://127.0.0.1:18640/api/missions/<span class="op">&lt;</span>mission_id<span class="op">&gt;</span>/robots/facri_apron_01/cancel</span></code></pre></div>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>单机干预的作用域边界（对应 <code>5.6</code>
+章爆炸半径隔离公理）</strong>： 1. <strong>友机无连带停机</strong>：定向
+<code>cancel</code> 命令递增 <code>facri_apron_01</code>
+的控制代际令牌并仅终止该单机尚未完成的节点（在任务图中显式
+<code>depends_on</code>
+该未完节点的直接后继节点安全挂起）；同一会话内其他无因果依赖的并行机器人（例如另一侧独立巡检的
+<code>m20</code>）照常运行直至 <code>SUCCEEDED</code>，全局会话标志保持
+<strong><code>session_stopped == false</code></strong>； 2.
+<strong>在途持物责任保留</strong>：若 <code>facri_apron_01</code>
+被取消时双掌已抓起
+<code>"cargo_box_01"</code>，端侧实时环保持夹持力不松爪，未清算持物引用
+<code>holding_context_ref</code> 持久保留在 <code>RobotRunRecord</code>
+账本中，要求先完成受控卸货清算，再向其分派下一轮新任务。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part7-engineering/03-reproduce-experiments.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">7.3 复现项目提供的示例与实验</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part7-engineering/05-extend-data-capabilities.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">7.5 接入自己的本体、能力与数据</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s7-4-1" id="toc-s7-4-1">7.4.1 选择本体与能力</a>
+<ul>
+<li><a href="#一第一步对照标准原子能力词典拆解业务工序"
+id="toc-一第一步对照标准原子能力词典拆解业务工序">一、第一步：对照标准原子能力词典拆解业务工序</a></li>
+<li><a href="#二第二步与第三步核对静态构型档案并探测在线健康度"
+id="toc-二第二步与第三步核对静态构型档案并探测在线健康度">二、第二步与第三步：核对静态构型档案并探测在线健康度</a></li>
+</ul></li>
+<li><a href="#s7-4-2" id="toc-s7-4-2">7.4.2 配置并提交任务</a>
+<ul>
+<li><a href="#一dynamic-capability-任务载荷核心字段契约速查"
+id="toc-一dynamic-capability-任务载荷核心字段契约速查">一、<code>dynamic-capability</code>
+任务载荷核心字段契约速查</a></li>
+<li><a href="#二两步实操演练机坪与客舱双流形协同自定义任务"
+id="toc-二两步实操演练机坪与客舱双流形协同自定义任务">二、两步实操演练：机坪与客舱双流形协同自定义任务</a></li>
+</ul></li>
+<li><a href="#s7-4-3" id="toc-s7-4-3">7.4.3 观察进度并取得结果</a>
+<ul>
+<li><a href="#一区分界面静态外壳可达实时流活跃与目标独立证实"
+id="toc-一区分界面静态外壳可达实时流活跃与目标独立证实">一、区分「界面静态外壳可达」「实时流活跃」与「目标独立证实」</a></li>
+<li><a href="#二运行中途单机定向暂停恢复与取消的作用域控制"
+id="toc-二运行中途单机定向暂停恢复与取消的作用域控制">二、运行中途单机定向暂停、恢复与取消的作用域控制</a></li>
+</ul></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

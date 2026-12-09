@@ -28,15 +28,16 @@
   <rect x="0" y="0" width="1200" height="540" fill="url(#sub-facility-wal-fsm-dot-grid)"/>
   <rect x="0.75" y="0.75" width="1198.5" height="538.5" fill="none" stroke="#D8D3C8" stroke-width="1.5"/>
   <rect x="36.0" y="86.0" width="1128.0" height="190.0" rx="3.0" fill="#F3F0E8" stroke="#D8D3C8" stroke-width="1.35"/>
-  <text x="50.0" y="105.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">NORMAL COMMIT FLOW</text>
-  <text x="50.0" y="122.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">正常请求受理 -&gt; WAL 落盘 -&gt; 真实终态写回</text>
+  <text x="50.0" y="102.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">NORMAL COMMIT FLOW</text>
+  <text x="50.0" y="117.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">正常请求受理 -&gt; WAL 落盘 -&gt; 真实终态写回</text>
   <rect x="36.0" y="294.0" width="1128.0" height="192.0" rx="3.0" fill="#FDF3EE" stroke="#B04A1A" stroke-width="1.35"/>
-  <text x="50.0" y="313.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.0" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">CRASH RECOVERY FLOW</text>
-  <text x="50.0" y="330.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">进程崩溃或断电重启恢复路径</text>
+  <text x="50.0" y="310.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.8" font-weight="700" fill="#B04A1A" letter-spacing="0.06em">CRASH RECOVERY FLOW</text>
+  <text x="50.0" y="325.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#16181D">进程崩溃或断电重启恢复路径</text>
   <g class="arch-edge" data-from="wal_req" data-to="wal_pending" data-flow="normal">
     <path d="M 298.0 182.0 L 336.0 182.0" fill="none" stroke="#1E4D8C" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sub-facility-wal-fsm-arrow-slate)"/>
-    <rect x="296.2" y="173.0" width="41.7" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
-    <text x="317.0" y="185.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">先落盘</text>
+    <line x1="317.0" y1="182.0" x2="317.0" y2="136.0" stroke="#1E4D8C" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="296.2" y="127.0" width="41.7" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#1E4D8C" stroke-width="0.8"/>
+    <text x="317.0" y="139.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#1E4D8C" text-anchor="middle">先落盘</text>
   </g>
   <g class="arch-edge" data-from="wal_pending" data-to="wal_exec" data-flow="normal">
     <path d="M 584.0 182.0 L 622.0 182.0" fill="none" stroke="#8A5A19" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sub-facility-wal-fsm-arrow-ochre)"/>
@@ -45,8 +46,9 @@
   </g>
   <g class="arch-edge" data-from="wal_exec" data-to="wal_done" data-flow="normal">
     <path d="M 862.0 182.0 L 900.0 182.0" fill="none" stroke="#2C5E3F" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sub-facility-wal-fsm-arrow-forest)"/>
-    <rect x="855.2" y="173.0" width="51.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
-    <text x="881.0" y="185.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">实测真值</text>
+    <line x1="881.0" y1="182.0" x2="881.0" y2="136.0" stroke="#2C5E3F" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.65"/>
+    <rect x="855.2" y="127.0" width="51.6" height="17.0" rx="2.0" fill="#FAFAF7" fill-opacity="0.96" stroke="#2C5E3F" stroke-width="0.8"/>
+    <text x="881.0" y="139.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="9.6" font-weight="600" fill="#2C5E3F" text-anchor="middle">实测真值</text>
   </g>
   <g class="arch-edge" data-from="wal_pending" data-to="wal_crash" data-flow="recovery">
     <path d="M 460.0 218.0 L 460.0 356.0" fill="none" stroke="#B04A1A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sub-facility-wal-fsm-arrow-terracotta)"/>
@@ -64,18 +66,18 @@
       <text class="arch-node-title" x="70.0" y="171.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">1. POST /commands 接入</text>
       <text class="arch-node-role" x="70.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#434853">幂等 request_id 校验</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/facility-hal-equipment.html#contracts" aria-label="前往「1. POST /commands 接入」对应章节">
+    <a class="arch-node-jump" href="handbook://part3-embodiment/02-capability-contracts.html#s3-2-2" aria-label="前往「1. POST /commands 接入」对应章节">
       <rect x="270.0" y="150.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#D8D3C8" stroke-width="0.85"/>
       <text x="282.0" y="166.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#16181D" text-anchor="middle">↗</text>
     </a>
   </g>
   <g class="arch-node-card" data-node-id="wal_pending">
-    <g class="arch-node" role="button" tabindex="0" data-node-id="wal_pending" data-flows="all,normal,recovery" aria-expanded="false" aria-label="2. AckJournal PENDING（预写日志先落盘）">
+    <g class="arch-node" role="button" tabindex="0" data-node-id="wal_pending" data-flows="all,normal,recovery" aria-expanded="false" aria-label="2. AckJournal PENDING（预写日志先持久化）">
       <rect class="arch-node-box" x="336.0" y="146.0" width="248.0" height="72.0" rx="3.0" fill="#EFF4FA" stroke="#1E4D8C" stroke-width="1.35"/>
       <text class="arch-node-title" x="348.0" y="171.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">2. AckJournal PENDING</text>
-      <text class="arch-node-role" x="348.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">预写日志先落盘</text>
+      <text class="arch-node-role" x="348.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#1E4D8C">预写日志先持久化</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/facility-hal-equipment.html#principles" aria-label="前往「2. AckJournal PENDING」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「2. AckJournal PENDING」对应章节">
       <rect x="556.0" y="150.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#1E4D8C" stroke-width="0.85"/>
       <text x="568.0" y="166.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#1E4D8C" text-anchor="middle">↗</text>
     </a>
@@ -86,7 +88,7 @@
       <text class="arch-node-title" x="634.0" y="171.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">3. IFacilityHalDriver 执行</text>
       <text class="arch-node-role" x="634.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#8A5A19">13+1 标准动作映射</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/facility-hal-equipment.html#flow" aria-label="前往「3. IFacilityHalDriver 执行」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「3. IFacilityHalDriver 执行」对应章节">
       <rect x="834.0" y="150.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#8A5A19" stroke-width="0.85"/>
       <text x="846.0" y="166.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#8A5A19" text-anchor="middle">↗</text>
     </a>
@@ -97,7 +99,7 @@
       <text class="arch-node-title" x="912.0" y="171.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.0" font-weight="700" fill="#16181D">4. 终态 SUCCEEDED / FAILED</text>
       <text class="arch-node-role" x="912.0" y="204.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#2C5E3F">真实 completion_field</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/facility-hal-equipment.html#evidence" aria-label="前往「4. 终态 SUCCEEDED / FAILED」对应章节">
+    <a class="arch-node-jump" href="handbook://part6-verification/02-independent-verification.html#s6-2-2" aria-label="前往「4. 终态 SUCCEEDED / FAILED」对应章节">
       <rect x="1112.0" y="150.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#2C5E3F" stroke-width="0.85"/>
       <text x="1124.0" y="166.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#2C5E3F" text-anchor="middle">↗</text>
     </a>
@@ -108,7 +110,7 @@
       <text class="arch-node-title" x="348.0" y="381.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">5. 进程崩溃或断电重放</text>
       <text class="arch-node-role" x="348.0" y="416.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">扫描未终结 PENDING</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/facility-hal-equipment.html#principles" aria-label="前往「5. 进程崩溃或断电重放」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-2" aria-label="前往「5. 进程崩溃或断电重放」对应章节">
       <rect x="648.0" y="360.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="660.0" y="376.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>
@@ -119,7 +121,7 @@
       <text class="arch-node-title" x="772.0" y="381.0" font-family="&quot;Inter&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#16181D">6. 强制判为 UNKNOWN</text>
       <text class="arch-node-role" x="772.0" y="416.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="10.5" font-weight="600" fill="#B04A1A">严禁伪造成功状态</text>
     </g>
-    <a class="arch-node-jump" href="handbook://subsystems/facility-hal-equipment.html#paradigm" aria-label="前往「6. 强制判为 UNKNOWN」对应章节">
+    <a class="arch-node-jump" href="handbook://part5-execution/05-cross-entity-coordination.html#s5-5-1" aria-label="前往「6. 强制判为 UNKNOWN」对应章节">
       <rect x="1092.0" y="360.0" width="24.0" height="24.0" rx="2.0" fill="#FAFAF7" stroke="#B04A1A" stroke-width="0.85"/>
       <text x="1104.0" y="376.0" font-family="&quot;JetBrains Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#B04A1A" text-anchor="middle">↗</text>
     </a>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="面向二次开发者的扩展实操指南：演示如何将外部传感器观测对齐映射至共享内存总线，如何为本体或主动设施实现一项带异常回执的新能力适配，以及如何用正反双向用例在任务图中验收新能力。" />
+  <title>7.5
+接入自己的本体、能力与数据 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html" aria-current="page">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 7 部分 · 工程指南与技术参考</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part7-engineering/01-quickstart.html">7.1 快速开始：完成第一次运行</a></li>
+        <li><a href="../part7-engineering/02-code-walkthrough.html">7.2 学习系统：跟着一个任务读源码</a></li>
+        <li><a href="../part7-engineering/03-reproduce-experiments.html">7.3 复现项目提供的示例与实验</a></li>
+        <li><a href="../part7-engineering/04-run-custom-tasks.html">7.4 使用系统：运行自己的任务</a></li>
+        <li><a href="../part7-engineering/05-extend-data-capabilities.html" aria-current="page">7.5 接入自己的本体、能力与数据</a></li>
+        <li><a href="../part7-engineering/06-testing-and-troubleshooting.html">7.6 测试与故障排查</a></li>
+        <li><a href="../part7-engineering/07-command-api-reference.html">7.7 命令、配置与接口速查</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+    <li><a href="../part7-engineering/05-extend-data-capabilities.html" aria-current="page">7.5 接入自己的本体、能力与数据</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 7 部分 · 工程指南与技术参考</div>
+        <h1 class="title">7.5 接入自己的本体、能力与数据</h1>
+        <p class="subtitle">外部观测时空字段映射、新增本体能力适配与异常回执实现，以及正负例契约联调步骤</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s7-5-1">7.5.1 接入一种数据源</h2>
+<p>向风行·天枢接入新的物理观测源（例如在工位龙门架上增设
+<code>AprilTag</code>
+固定靶标视觉定位相机、接入固态三维激光雷达，或接入工位台面承托力传感器），核心边界是：<strong>禁止将第三方传感器
+SDK
+的原始数据结构或异构坐标系直接传入下游规划器与控制器</strong>；须在南向入口桥接进程内完成<strong>国际单位制（SI）归一化、右手系坐标变换、双单调时钟打标与会话命名空间绑定</strong>，转换为
+<code>L0</code> <code>crates/facri-contracts/</code> 中的标准
+<code>#[repr(C)]</code> 零拷贝共享内存帧写入
+<code>FacriBus</code>（<code>iceoryx2</code>）。</p>
+<h3
+id="一外部观测接入的四项二进制契约对齐清单">一、外部观测接入的四项二进制契约对齐清单</h3>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>对齐维度</th>
+<th><code>facri-contracts</code> 标准结构与目标字段</th>
+<th>物理与代数规范</th>
+<th>常见接入错误与防范措施</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 载荷类型选型</strong></td>
+<td>• 定长空间位姿：<code>SpatialPoseSample</code><br>•
+变长相机帧：<code>CameraFrameHeader + &amp;[u8]</code><br>•
+变长激光帧：<code>LidarFrameHeader + &amp;[LidarPointXYZIT]</code></td>
+<td>使用 <code>#[repr(C)]</code> 定长或头加切片零拷贝布局，禁止在
+<code>200 Hz / 30 Hz</code> 热路径中做 <code>JSON</code>
+字符串序列化</td>
+<td>新增字段后执行 <code>xtask verify --tier t1</code>
+校验跨语言字节偏移与 <code>CRC32</code></td>
+</tr>
+<tr>
+<td><strong>2. 国际单位制（SI）与右手坐标系</strong></td>
+<td>位置 <code>pos_m: [f64; 3]</code>、四元数
+<code>quat_xyzw</code>、深度比例因子</td>
+<td>长度统一化为<strong>米（<code>m</code>）</strong>（<code>Z16</code>
+毫米深度图须标注比例系数
+<code>0.001</code>），角度统一化为<strong>弧度（<code>rad</code>）</strong>，机体系采用
+<strong><code>FLU</code>（前 <code>+X</code>、左 <code>+Y</code>、上
+<code>+Z</code>）右手系</strong></td>
+<td>光学相机原生坐标系多为 <code>RDF</code>（右 <code>+X</code>、下
+<code>+Y</code>、前
+<code>+Z</code>），须在入口桥接处左乘固定旋转矩阵完成
+<code>RDF -&gt; FLU</code> 变换</td>
+</tr>
+<tr>
+<td><strong>3. 双单调时钟与地图版本锚定</strong></td>
+<td><code>source_mono_ns</code>、<code>publish_mono_ns</code>、<code>map_version</code></td>
+<td>调用
+<code>facri_runtime::monotonic_now_ns()</code>（<code>CLOCK_MONOTONIC</code>
+纳秒）分别标定硬件采样时刻与写入共享内存时刻，并填入当前有效
+<code>map_version</code></td>
+<td><strong>禁止将外部相机未经同步的日历墙钟秒数直接写入
+<code>source_mono_ns</code></strong>，否则会在下游第 <code>5</code>
+道新鲜度门禁引起年龄计算异常丢包</td>
+</tr>
+<tr>
+<td><strong>4. 会话命名空间与代际序号</strong></td>
+<td><code>seq</code>（严格递增）、<code>epoch</code>、<code>robot_slot</code>、主题前缀
+<code>case_ns</code></td>
+<td>通过 <code>crates/facri-runtime/src/topics.rs</code>（如
+<code>topics::camera_rgbd(case_ns, robot_id, "overhead_cam")</code> 或
+<code>topics::spatial_pose(case_ns, robot_id)</code>）构造发布器</td>
+<td>保证同宿主机并行测试的其他 <code>case_ns</code>
+互不可见，防止跨实验数据串扰</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="二消费端两步无侵扰到账核验">二、消费端两步无侵扰到账核验</h3>
+<p>桥接进程启动发布后，无需改动业务控制器，可直接通过本机
+<code>iceoryx2</code> 内省探针与只读工作台核验数据到账：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 第一步：使用 facri-iox2-cli 只读探针核查共享内存服务注册与发布/订阅 QoS 端点绑定</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> scripts/env_rust_toolchain.sh</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> run <span class="at">--release</span> <span class="at">--offline</span> <span class="at">-p</span> facri-iox2-cli <span class="at">--</span> <span class="dt">\</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  service details <span class="st">&quot;facri/QUICKSTART-01/robot_r1/spatial_pose&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 第二步：打开 http://127.0.0.1:18640/studio/ 或在消费者单测中断言帧率、FLU 轴向及样本年龄 (now_ns - source_mono_ns &lt; 40 ms)</span></span></code></pre></div>
+<h2 id="s7-5-2">7.5.2 为本体接入一项能力</h2>
+<p>为既有机器人、新接入异构本体或主动工位设施扩展一项可执行能力时，遵循
+<code>3.4</code> 章与 <code>3.7</code>
+章的<strong>单调能力收敛与南向防腐隔离准则</strong>：新能力需同时补齐<strong>静态构型声明、硬件位图合成、准入租约路由与确定性异常回执</strong>四个环节，方可暴露给全局规划器。</p>
+<p>从数据源与构型声明、能力位图合成、南向驱动适配到正负例双向验收的五步接入流程如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-plugin-5step-onboarding" data-fig-uid="flow-plugin-5step-onboarding-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 7.5-1：扩展系统能力时严禁在 L3 系统核心内散落机型特判分支；一切硬件协议与轴序差异均通过 L0 类型契约与 L2 对称适配层标准化接入。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-plugin-5step-onboarding-v0-drawer-ex_l0" class="diagram-drawer-panel" data-node-drawer="ex_l0" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">1. L0 契约与量纲定义</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 1 · L0 Contract · 零外部依赖</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「1. L0 契约与量纲定义」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确立全栈唯一类型真值。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>声明源时间戳字段、国际单位制量纲与内存对齐布局</dd></div>
+      <div><dt>边界约束</dt><dd>新增或变更字段必须同步通过双端兼容性单测</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/05-extend-data-capabilities.html#s7-5-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-plugin-5step-onboarding-v0-drawer-ex_l2" class="diagram-drawer-panel" data-node-drawer="ex_l2" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">2. L2 防腐驱动与仿真对偶桩</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 2 · L2 Adapter · 轴序签名校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「2. L2 防腐驱动与仿真对偶桩」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">封装全部物理硬件异构细节。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>在硬件抽象层完成字节序转换、CRC 校验与源时钟打标</dd></div>
+      <div><dt>边界约束</dt><dd>禁止把厂商私有 SDK 头文件泄漏到 L3 控制与规划模块</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/05-extend-data-capabilities.html#s7-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-plugin-5step-onboarding-v0-drawer-ex_spec" class="diagram-drawer-panel" data-node-drawer="ex_spec" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">3. 声明式四层本体/工装清单注册</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 3 · Manifest · SHA-256 锁定</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「3. 声明式四层本体/工装清单注册」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">向系统核心声明自身物理边界。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>登记保守碰撞几何与可提供的原子能力前后置契约</dd></div>
+      <div><dt>边界约束</dt><dd>自动接入三层单调能力交集运算器</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/05-extend-data-capabilities.html#s7-5-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-plugin-5step-onboarding-v0-drawer-ex_verify" class="diagram-drawer-panel" data-node-drawer="ex_verify" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">4. T0–T3 分层回归与异常注入</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 4 · V-Model Gate · 自动化门禁</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「4. T0–T3 分层回归与异常注入」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">用自动化门禁替代人工肉眼担保。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>依次通过架构分层审计、组件契约测试与多进程集成测试</dd></div>
+      <div><dt>边界约束</dt><dd>注入断流超时与越界输入验证安全退避终态</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/05-extend-data-capabilities.html#s7-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-plugin-5step-onboarding-v0-drawer-ex_fep" class="diagram-drawer-panel" data-node-drawer="ex_fep" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">5. Ed25519 签名打包与双槽部署</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Step 5 · Signed Release · A/B 原子回滚</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「5. Ed25519 签名打包与双槽部署」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">闭环交付至边缘运行节点。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>交叉编译目标架构二进制并生成加密签名发布包</dd></div>
+      <div><dt>边界约束</dt><dd>端侧校验签名与健康心跳通过后方可提交活跃槽位</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part7-engineering/05-extend-data-capabilities.html#s7-5-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-plugin-5step-onboarding", "kicker": "L2 EXTENSION PIPELINE · FIVE-STEP SENSOR, SKILL & EMBODIMENT ONBOARDING", "title": "新传感器、新原子能力与新硬件本体接入的五步防腐扩展流水线", "meta": "遵循 L0→L4 单向分层铁律 · 本体差异严格封锁在 L2 适配层", "rankdir": "LR", "nodes": [{"id": "ex_l0", "title": "1. L0 契约与量纲定义", "role_pill": "facri-contracts 定长结构", "layer": "Step 1 · L0 Contract", "freq": "零外部依赖", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "声明源时间戳字段、国际单位制量纲与内存对齐布局", "contracts": "新增或变更字段必须同步通过双端兼容性单测", "summary": "确立全栈唯一类型真值。", "target": "part7-engineering/05-extend-data-capabilities.html#s7-5-1", "target_href": "../part7-engineering/05-extend-data-capabilities.html#s7-5-1", "same_page": true}, {"id": "ex_l2", "title": "2. L2 防腐驱动与仿真对偶桩", "role_pill": "真实驱动 + Mock/Sim 对称实现", "layer": "Step 2 · L2 Adapter", "freq": "轴序签名校验", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "在硬件抽象层完成字节序转换、CRC 校验与源时钟打标", "contracts": "禁止把厂商私有 SDK 头文件泄漏到 L3 控制与规划模块", "summary": "封装全部物理硬件异构细节。", "target": "part7-engineering/05-extend-data-capabilities.html#s7-5-2", "target_href": "../part7-engineering/05-extend-data-capabilities.html#s7-5-2", "same_page": true}, {"id": "ex_spec", "title": "3. 声明式四层本体/工装清单注册", "role_pill": "YAML 限位 · 胶囊包络 · 能力表", "layer": "Step 3 · Manifest", "freq": "SHA-256 锁定", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "登记保守碰撞几何与可提供的原子能力前后置契约", "contracts": "自动接入三层单调能力交集运算器", "summary": "向系统核心声明自身物理边界。", "target": "part7-engineering/05-extend-data-capabilities.html#s7-5-2", "target_href": "../part7-engineering/05-extend-data-capabilities.html#s7-5-2", "same_page": true}, {"id": "ex_verify", "title": "4. T0–T3 分层回归与异常注入", "role_pill": "cargo xtask verify 全绿", "layer": "Step 4 · V-Model Gate", "freq": "自动化门禁", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "依次通过架构分层审计、组件契约测试与多进程集成测试", "contracts": "注入断流超时与越界输入验证安全退避终态", "summary": "用自动化门禁替代人工肉眼担保。", "target": "part7-engineering/05-extend-data-capabilities.html#s7-5-3", "target_href": "../part7-engineering/05-extend-data-capabilities.html#s7-5-3", "same_page": true}, {"id": "ex_fep", "title": "5. Ed25519 签名打包与双槽部署", "role_pill": "bundle-fep 离线边缘包", "layer": "Step 5 · Signed Release", "freq": "A/B 原子回滚", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "交叉编译目标架构二进制并生成加密签名发布包", "contracts": "端侧校验签名与健康心跳通过后方可提交活跃槽位", "summary": "闭环交付至边缘运行节点。", "target": "part7-engineering/05-extend-data-capabilities.html#s7-5-3", "target_href": "../part7-engineering/05-extend-data-capabilities.html#s7-5-3", "same_page": true}], "edges": [{"source": "ex_l0", "target": "ex_l2", "label": "实现强类型接口", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "ex_l2", "target": "ex_spec", "label": "绑定构型规约", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "ex_spec", "target": "ex_verify", "label": "执行 T0–T3 门禁", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}, {"source": "ex_verify", "target": "ex_fep", "label": "签发边缘部署包", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="一新能力接入的四层源码落点与职责清单">一、新能力接入的四层源码落点与职责清单</h3>
+<ol type="1">
+<li><strong>静态构型与部署覆盖声明（<code>configs/robots/&lt;model&gt;/</code>）</strong>：
+<ul>
+<li>在 <code>configs/robots/&lt;model&gt;/description.yaml</code>
+中声明运动学原型 <code>manipulation.archetype</code>、末端执行器类型
+<code>effector_archetype</code>、额定安全载荷
+<code>rated_payload_kg</code> 与支持接触特征
+<code>supported_affordances</code>；</li>
+<li>在部署档文件（<code>sim.yaml</code>、<code>sal-readonly.yaml</code>）中配置允许暴露的能力白名单（部署覆盖层仅做集合交集缩减，不得放大硬件未具备的能力）。</li>
+</ul></li>
+<li><strong>单调能力合成位图绑定（<code>crates/facri-contracts/src/embodiment.rs</code>）</strong>：
+<ul>
+<li>在 <code>EmbodimentSpec::synthesize</code>
+中将该原子能力绑定至对应的硬件就绪位
+<code>hal_cap_bit</code>（例如主动机构驱动绑定
+<code>hal_cap_bit::MECHANISM</code>，双腕力矩导纳绑定
+<code>WRIST_FT_LEFT | WRIST_FT_RIGHT</code>），保证底层传感器或驱动离线时该能力自动从在线半格中单调收敛剔除；</li>
+<li>在 <code>crates/facri-task-agent/src/capability_router.rs</code>
+中确认其映射至 <code>14</code> 项规范原子能力，并显式标记
+<code>requires_motion_lease: true/false</code>（凡驱动关节或底盘移动的能力须持有单写者运动租约）；</li>
+<li>若新增固定工位或机坪地面保障设施操作，则在
+<code>crates/facri-facility-hal/src/contracts.rs</code> 的
+<code>operation_completion_field</code>
+中注册操作标识符与完工硬件寄存器布尔位，并在
+<code>crates/facri-facility-hal/src/drivers/</code> 下实现
+<code>FacilityDriver</code> 特征。</li>
+</ul></li>
+<li><strong>南向防腐执行适配（<code>HAL / SAL</code> 边界）</strong>：
+<ul>
+<li>将本体特定协议封装在 <code>L2</code> 防腐边界之内：物理仿真走
+<code>crates/facri-hal-sal/src/lib.rs</code>（<code>SalClient</code>），实机双足上肢走
+<code>crates/facri-hal-g1/src/hal.rs</code>（原生
+<code>dust_dds 0.16.0</code>；退役的 <code>v2.0.8</code>
+<code>FastDDS Domain 126</code>
+仅作历史档案记录，不在新接入中恢复），工业工位控制器走
+<code>ModbusDriver</code>。</li>
+</ul></li>
+<li><strong>完备的结构化异常回执映射（禁止静默吞错）</strong>：
+<ul>
+<li>适配器遇到门禁阻断或物理超时时，禁止返回空成功或令调用线程无界阻塞，须按标准错误字典返回结构化
+<code>FAILED / REJECTED</code> 回执：</li>
+</ul></li>
+</ol>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>现场触发的物理或权限阻断情形</th>
+<th>适配器须返回的规范原因码</th>
+<th>端侧伴随执行的物理保护动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本体当前处于只读观测档位（如 <code>G2Readonly</code>）</td>
+<td><code>GATE_REJECTED_READONLY</code></td>
+<td><strong>零发力准入拦截</strong>（关节目标与使能位零改动）</td>
+</tr>
+<tr>
+<td><code>SafetyStatusSample</code> 报告电池管理门禁
+<code>bms_gate_blocked == 1</code> 或处于 <code>LOCAL_HOLD</code></td>
+<td><code>SAFETY_GATE_BLOCKED</code> / <code>IN_LOCAL_HOLD</code></td>
+<td>维持当前安全驻留锁定，拒绝注入新运动轨迹</td>
+</tr>
+<tr>
+<td>本地 <code>MotionCoordinator</code>
+单写者控制租约正被占用或未达停稳门禁</td>
+<td><code>LEASE_BUSY</code> / <code>SETTLE_GATE_UNMET</code></td>
+<td>零动作驳回，禁止并发双源写覆盖共享内存命令槽</td>
+</tr>
+<tr>
+<td>执行时长超出契约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>T</mi><mtext mathvariant="normal">deadline</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta T_{\text{deadline}}</annotation></semantics></math>
+或底层传感器未测得目标限位闭合</td>
+<td><code>ACTUATION_TIMEOUT</code> /
+<code>EQUIPMENT_COMPLETION_FALSE</code></td>
+<td>平滑斜坡刹停切入
+<code>SafeHold</code>，保留现场位姿与持物令牌供核验排障</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s7-5-3">7.5.3 在任务中调用新能力</h2>
+<p>新能力适配代码编译通过后，不应直接投入四机或九机并发大场景试跑。按
+<code>3.7</code> 章的四阶准入规范，依次执行<strong>合成代数单测
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+单目标正向闭环
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+故障注入负向否决</strong>三步联调：</p>
+<ol type="1">
+<li><strong>第一步：合成代数与位图退化单元测试（<code>T1 / T2</code>
+级）</strong>
+<ul>
+<li>在组件测试中分别构造「<code>hal_cap_bit</code>
+全齐」与「关键传感器位清零 / 只读部署档」两组输入调用
+<code>EmbodimentSpec::synthesize</code>；</li>
+<li><strong>通过标准</strong>：硬件位齐备时新能力出现在收敛集中，任一依赖位缺失时新能力自动收敛剔除。</li>
+</ul></li>
+<li><strong>第二步：最小会话集群正向任务调用（Positive Contract
+Verification）</strong>
+<ul>
+<li>使用 <code>./facrictl start --mock --case EXT-VERIFY-01</code>
+拉起隔离集群，通过
+<code>POST /api/missions/start</code>（<code>skill_id: "dynamic-capability"</code>）提交仅包含该新
+<code>capability_id</code>、合法载荷与对应 <code>surface_id</code>
+的单步任务；</li>
+<li><strong>通过标准</strong>：五维规划器选中该本体
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+端侧获取唯一写租约执行适配逻辑
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+返回 <code>TaskReceiptResp(SUCCEEDED)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>TeamVerifier</code> 结合独立证据输出 <code>"passed": true</code>
+并写入 <code>EvidenceStore</code>（<code>entry_crc32</code>
+校验有效）。</li>
+</ul></li>
+<li><strong>第三步：违约与硬件阻断负向注入测试（Negative
+Fault-Containment Verification）</strong>
+<ul>
+<li>在同一隔离集群内注入两类边界条件：① 提交
+<code>payload_mass_kg</code> 超出 <code>rated_payload_kg</code>
+的超载请求；② 在适配驱动侧模拟 <code>bms_gate_blocked == 1</code>
+或传感器限位未闭合超时；</li>
+<li><strong>通过标准</strong>：超载请求在规划与路由入口被零动作拦截（<code>DYNAMIC_PLAN_NO_FEASIBLE_ROBOT</code>
+/ <code>PAYLOAD_LIMIT_EXCEEDED</code>）；执行期阻断请求回传结构化
+<code>FAILED</code> 原因码并使该单机切入
+<code>SafeHold</code>（<code>TeamVerifier</code> 判定
+<code>"passed": false</code>），全过程守护进程无崩溃（<code>panic == 0</code>）、租约无死锁、同会话内其余健康机器人无连带停机。</li>
+</ul></li>
+</ol>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>二次扩展准入边界</strong>：新接入的传感器桥或本体能力适配器均须将设备特定协议封装在
+<code>L2</code> <code>HAL / SAL</code> 防腐边界之内，不得向上游
+<code>L3</code>
+规划控制核暴露原始驱动类型，并须同时提交正向闭环与负向阻断双向契约测试。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part7-engineering/04-run-custom-tasks.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">7.4 使用系统：运行自己的任务</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part7-engineering/06-testing-and-troubleshooting.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">7.6 测试与故障排查</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s7-5-1" id="toc-s7-5-1">7.5.1 接入一种数据源</a>
+<ul>
+<li><a href="#一外部观测接入的四项二进制契约对齐清单"
+id="toc-一外部观测接入的四项二进制契约对齐清单">一、外部观测接入的四项二进制契约对齐清单</a></li>
+<li><a href="#二消费端两步无侵扰到账核验"
+id="toc-二消费端两步无侵扰到账核验">二、消费端两步无侵扰到账核验</a></li>
+</ul></li>
+<li><a href="#s7-5-2" id="toc-s7-5-2">7.5.2 为本体接入一项能力</a>
+<ul>
+<li><a href="#一新能力接入的四层源码落点与职责清单"
+id="toc-一新能力接入的四层源码落点与职责清单">一、新能力接入的四层源码落点与职责清单</a></li>
+</ul></li>
+<li><a href="#s7-5-3" id="toc-s7-5-3">7.5.3 在任务中调用新能力</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

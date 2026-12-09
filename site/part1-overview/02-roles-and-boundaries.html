@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析目标提出、认知推断与物理执行分属不同主体时的权限边界，建立六类系统角色的职责矩阵与不可逾越的禁止越权线，并推导跨主体判断冲突时的确定性裁决公理。" />
+  <title>1.2
+系统角色与职责边界 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html" aria-current="page">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 1 部分 · 系统概览与总体架构</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part1-overview/01-system-positioning.html">1.1 系统定位：AI 如何进入物理世界</a></li>
+        <li><a href="../part1-overview/02-roles-and-boundaries.html" aria-current="page">1.2 系统角色与职责边界</a></li>
+        <li><a href="../part1-overview/03-architecture-and-interfaces.html">1.3 总体架构与关键接口</a></li>
+        <li><a href="../part1-overview/04-tech-choices-and-tradeoffs.html">1.4 架构级技术选型与取舍</a></li>
+        <li><a href="../part1-overview/05-mechanisms-and-timescales.html">1.5 系统运行机制与时间尺度</a></li>
+        <li><a href="../part1-overview/06-heterogeneous-and-sim2real.html">1.6 异构接入与虚实运行</a></li>
+        <li><a href="../part1-overview/07-vmodel-verification.html">1.7 V 模型研发规范与验证体系</a></li>
+        <li><a href="../part1-overview/08-preview-boundaries.html">1.8 v4.0.0 Preview 的实现与证据边界</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+    <li><a href="../part1-overview/02-roles-and-boundaries.html" aria-current="page">1.2 系统角色与职责边界</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 1 部分 · 系统概览与总体架构</div>
+        <h1 class="title">1.2 系统角色与职责边界</h1>
+        <p class="subtitle">人、概率模型、系统智能体、具身本体、数字孪生与物理环境的权限分层与冲突裁决公理</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s1-2-1">1.2.1 当目标、判断和行动来自不同主体</h2>
+<p>在纯虚拟对话代理或单机械臂固定脚本中，「目标由谁提出」「局势由谁判断」与「力矩由谁施加」往往写进同一个顺序循环里。但在多机协同具身现场，这三项职能分布在信息视野半径、响应时间常数与数学确定性等级各不相同的多类主体上：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>参与主体维度</th>
+<th>空间信息视野半径</th>
+<th>固有响应时间常数</th>
+<th>结论的数学确定性性质</th>
+<th>典型盲区与潜在失效倾向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>人类操作员</strong></td>
+<td>宏观业务全局与现场直觉</td>
+<td>秒级至分钟级（<code>1–60 s</code>）</td>
+<td>价值目标权威，但几何参数高度省略</td>
+<td>口语指代简略（「把那边工装拿过来」），无法人工核算 <code>31</code>
+轴关节避障包络</td>
+</tr>
+<tr>
+<td><strong>概率认知模型（LLM / VLM）</strong></td>
+<td>开放语义常识与单帧局部视窗</td>
+<td>百毫秒至数秒（<code>0.3–3.0 s</code>）</td>
+<td>条件概率分布采样（存在非零长尾误差）</td>
+<td>可能编造欧氏坐标、忽略走廊互斥死锁或跨高程流形误指派</td>
+</tr>
+<tr>
+<td><strong>系统编排与车队仲裁核</strong></td>
+<td>全车间工位状态、锁表与能力清单</td>
+<td>百毫秒级离散事件（<code>50–200 ms</code>）</td>
+<td>形式化图代数与布尔/凸优化确定性</td>
+<td>受跨网传输延迟限制，无法感知机载毫秒级足底滑移或瞬时碰撞冲击</td>
+</tr>
+<tr>
+<td><strong>端侧本体实时控制环</strong></td>
+<td>本机关节编码器、惯导与近场障碍</td>
+<td>毫秒级硬周期（<code>5 ms</code> / <code>200 Hz</code>）</td>
+<td>李雅普诺夫稳定域与硬限位裁剪</td>
+<td>仅见局部近场，不掌握跨工位工艺偏序与友机远期调度意图</td>
+</tr>
+<tr>
+<td><strong>独立工装与设施网关</strong></td>
+<td>本设备限位开关、夹具位移与安全门</td>
+<td>十毫秒至秒级机电事务</td>
+<td>预写账本幂等与硬件机电联锁确定性</td>
+<td>仅守护本设备机械腔体安全，不感知外部机器人移动路径</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>这种「宏观视野慢而概括、微观保护快而局部」的结构说明，没有任何单一主体具备独立控制物理现场的完整条件。若允许概率认知模型越级直写电机期望角，一次采样偏差就可能引发机柜碰撞；反之，若允许高层车队调度器覆盖端侧本体的倾角失稳保护或工装夹具的机电联锁，网络抖动就会演变为倾覆或夹伤事故。系统架构需要明确规定：谁仅有提议权、谁负责准入审查、谁持有物理单写权、谁享有安全否决权。</p>
+<aside class="doc-callout doc-callout--important" role="note">
+  <div class="doc-callout-title">IMPORTANT · 关键约束</div>
+  <p><strong>架构公理
+1.2（特权与视野反比分离公理）</strong>：主体在语义空间上的开放泛化自由度越高，其直接驱动物理执行器的特权等级越低；越贴近机械结构损伤与重力倾覆边界的底层主体，其单向安全否决权优先级越高，且不得被高层语义意图通过软件参数旁路。</p>
+  
+</aside>
+<h2 id="s1-2-2">1.2.2 人、模型、智能体、本体与环境的职责模型</h2>
+<p>风行·天枢将协同闭环划分为六类正交角色，按单向安全否决优先级构成偏序结构。下图给出了从底层反射保护到高层语义提议的主权层级与否决关系：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-sovereignty-veto-lattice" data-fig-uid="flow-sovereignty-veto-lattice-v0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">图 1.2-1：六类运行角色主权偏序拓扑——认知智能体仅拥有最低优先级「方案提议权」，任何违背门禁、设施联锁、操作员停机主权或硬件反射保护的指令均被上层单向否决。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="flow-sovereignty-veto-lattice-v0-drawer-r6_reflex" class="diagram-drawer-panel" data-node-drawer="r6_reflex" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">R6 本体反射保护核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Sovereignty Tier 1 · 200 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「R6 本体反射保护核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">直接驻留关节驱动环前，无条件拦截任何危及本体结构与倾覆安全的指令。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>倾角/力矩/看门狗硬裁剪</dd></div>
+      <div><dt>边界约束</dt><dd>超时 250 ms 或失稳越界立即转入被动安全阻尼</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/02-roles-and-boundaries.html#s1-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-sovereignty-veto-lattice-v0-drawer-r5_operator" class="diagram-drawer-panel" data-node-drawer="r5_operator" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">R5 现场操作员主权</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Sovereignty Tier 2 · 人工裁决</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「R5 现场操作员主权」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">掌握实验与作业会话的最终接管、急停与演化版本采纳签字权。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>生命周期最高人工主权</dd></div>
+      <div><dt>边界约束</dt><dd>取消自动性能阈值停机；仅操作员可启停全局会话</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part1-overview/02-roles-and-boundaries.html#s1-2-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-sovereignty-veto-lattice-v0-drawer-r4_facility" class="diagram-drawer-panel" data-node-drawer="r4_facility" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">R4 独立设施事务网关</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Sovereignty Tier 3 · 预写账本</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「R4 独立设施事务网关」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">守护产线夹具与登机桥设备的自身机械安全，不受机器人进程支配。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>独立鉴权与物理限位核验</dd></div>
+      <div><dt>边界约束</dt><dd>未获安全区清空确认拒绝释放工装夹具</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-sovereignty-veto-lattice-v0-drawer-r3_gate" class="diagram-drawer-panel" data-node-drawer="r3_gate" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">R3 确定性准入门禁核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Sovereignty Tier 4 · 20–50 Hz</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「R3 确定性准入门禁核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">将高层离散提议翻译为受物理边界约束的合法轨迹。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>纪元/租约/包络/稳定度核准</dd></div>
+      <div><dt>边界约束</dt><dd>任一前置谓词不成立即原地拒止提议</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-sovereignty-veto-lattice-v0-drawer-r2_fleet" class="diagram-drawer-panel" data-node-drawer="r2_fleet" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">R2 多机资源仲裁器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Sovereignty Tier 5 · 事件驱动</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「R2 多机资源仲裁器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在并发多机之间仲裁共享走廊与工位区间，隔离单机故障。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>时空令牌独占与防死锁</dd></div>
+      <div><dt>边界约束</dt><dd>未持锁代理必须在开阔缓冲区排队等候</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/06-allocation-and-coordination.html#s4-6-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="flow-sovereignty-veto-lattice-v0-drawer-r1_agent" class="diagram-drawer-panel" data-node-drawer="r1_agent" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">R1 认知规划智能体</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Sovereignty Tier 6 · 秒级异步</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「R1 认知规划智能体」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">负责开放语义理解与任务编排提议，不具备任何直接物理发力特权。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>言语理解与候选任务图生成</dd></div>
+      <div><dt>边界约束</dt><dd>严禁直写电机寄存器或绕过确定性核验器</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-sovereignty-veto-lattice", "kicker": "L0 SOVEREIGNTY LATTICE · SIX-ROLE VETO PARTIAL ORDER", "title": "六角色控制主权与单向否决偏序关系图（安全级严禁被下级覆盖）", "meta": "否决优先级 R6 > R5 > R4 > R3 > R2 > R1", "rankdir": "TB", "flows": [{"id": "veto", "label": "单向硬否决权"}, {"id": "propose", "label": "受限提议下发"}], "nodes": [{"id": "r6_reflex", "title": "R6 本体反射保护核", "role_pill": "最高否决权 · 5 ms 级", "layer": "Sovereignty Tier 1", "freq": "200 Hz", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["veto"], "pattern": "倾角/力矩/看门狗硬裁剪", "contracts": "超时 250 ms 或失稳越界立即转入被动安全阻尼", "summary": "直接驻留关节驱动环前，无条件拦截任何危及本体结构与倾覆安全的指令。", "target": "part1-overview/02-roles-and-boundaries.html#s1-2-2", "target_href": "../part1-overview/02-roles-and-boundaries.html#s1-2-2", "same_page": true}, {"id": "r5_operator", "title": "R5 现场操作员主权", "role_pill": "唯一会话启停权", "layer": "Sovereignty Tier 2", "freq": "人工裁决", "tone": "ochre", "status": "I", "dashed": false, "flows": ["veto"], "pattern": "生命周期最高人工主权", "contracts": "取消自动性能阈值停机；仅操作员可启停全局会话", "summary": "掌握实验与作业会话的最终接管、急停与演化版本采纳签字权。", "target": "part1-overview/02-roles-and-boundaries.html#s1-2-3", "target_href": "../part1-overview/02-roles-and-boundaries.html#s1-2-3", "same_page": true}, {"id": "r4_facility", "title": "R4 独立设施事务网关", "role_pill": "设备双阶联锁权", "layer": "Sovereignty Tier 3", "freq": "预写账本", "tone": "ochre", "status": "I", "dashed": false, "flows": ["veto"], "pattern": "独立鉴权与物理限位核验", "contracts": "未获安全区清空确认拒绝释放工装夹具", "summary": "守护产线夹具与登机桥设备的自身机械安全，不受机器人进程支配。", "target": "part5-execution/05-cross-entity-coordination.html#s5-5-1", "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-1", "same_page": false}, {"id": "r3_gate", "title": "R3 确定性准入门禁核", "role_pill": "五门禁序贯审查", "layer": "Sovereignty Tier 4", "freq": "20–50 Hz", "tone": "forest", "status": "I", "dashed": false, "flows": ["veto", "propose"], "pattern": "纪元/租约/包络/稳定度核准", "contracts": "任一前置谓词不成立即原地拒止提议", "summary": "将高层离散提议翻译为受物理边界约束的合法轨迹。", "target": "part5-execution/03-runtime-communication.html#s5-3-3", "target_href": "../part5-execution/03-runtime-communication.html#s5-3-3", "same_page": false}, {"id": "r2_fleet", "title": "R2 多机资源仲裁器", "role_pill": "走廊与工位互斥锁", "layer": "Sovereignty Tier 5", "freq": "事件驱动", "tone": "slate", "status": "I", "dashed": false, "flows": ["propose"], "pattern": "时空令牌独占与防死锁", "contracts": "未持锁代理必须在开阔缓冲区排队等候", "summary": "在并发多机之间仲裁共享走廊与工位区间，隔离单机故障。", "target": "part4-agent-decision/06-allocation-and-coordination.html#s4-6-2", "target_href": "../part4-agent-decision/06-allocation-and-coordination.html#s4-6-2", "same_page": false}, {"id": "r1_agent", "title": "R1 认知规划智能体", "role_pill": "零特权方案提议者", "layer": "Sovereignty Tier 6", "freq": "秒级异步", "tone": "card", "status": "I", "dashed": false, "flows": ["propose"], "pattern": "言语理解与候选任务图生成", "contracts": "严禁直写电机寄存器或绕过确定性核验器", "summary": "负责开放语义理解与任务编排提议，不具备任何直接物理发力特权。", "target": "part4-agent-decision/01-agent-authority.html#s4-1-1", "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-1", "same_page": false}], "edges": [{"source": "r6_reflex", "target": "r3_gate", "label": "力矩/看门狗硬裁剪", "tone": "terracotta", "flow": "veto", "dashed": false, "both": false}, {"source": "r5_operator", "target": "r2_fleet", "label": "全局启停与人工接管", "tone": "ochre", "flow": "veto", "dashed": false, "both": false}, {"source": "r5_operator", "target": "r6_reflex", "label": "急停阻尼触发", "tone": "terracotta", "flow": "veto", "dashed": false, "both": false}, {"source": "r4_facility", "target": "r3_gate", "label": "工装联锁条件否决", "tone": "ochre", "flow": "veto", "dashed": false, "both": false}, {"source": "r1_agent", "target": "r2_fleet", "label": "提交候选 DAG 提议", "tone": "slate", "flow": "propose", "dashed": false, "both": false}, {"source": "r2_fleet", "target": "r3_gate", "label": "授予空间区间租约", "tone": "slate", "flow": "propose", "dashed": false, "both": false}, {"source": "r3_gate", "target": "r6_reflex", "label": "准入平滑参考轨迹", "tone": "forest", "flow": "propose", "dashed": false, "both": false}]}</script>
+</figure>
+<p>六类系统角色的法定输入、唯一合法输出与禁止越权边界定义如下：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>系统角色</th>
+<th>核心职责与信息范围</th>
+<th>法定输出产物（唯一合法出口）</th>
+<th>禁止越权红线（编译期与运行期硬隔离）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>一、人类操作员（Human Operator）</strong></td>
+<td>设定高层业务目标、答复欠定槽位追问、行使会话级启停权与演化版本签批权</td>
+<td>自然语言意图、澄清确认、单任务取消或全局运行会话启停命令</td>
+<td>无需手工示教关节弧度；不得通过软件界面绕过硬件急停回路或工装安全光幕硬联锁</td>
+</tr>
+<tr>
+<td><strong>二、概率认知模型（Cognitive Models）</strong></td>
+<td>解析开放言语行为类别、抽取结构化目标槽位、执行沙箱内局部视觉候选定位与离线故障假设归纳</td>
+<td>言语行为标签、符号锚点槽位草稿、带置信度候选区域及离线反思报告</td>
+<td><strong>零直接物理驱动权</strong>：禁止输出裸关节力矩或自由生成三维欧氏坐标，禁止在线热改控制律增益</td>
+</tr>
+<tr>
+<td><strong>三、系统智能体与仲裁核（System Agent）</strong></td>
+<td>汇总在线世界五元组与各机收敛能力集
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}</annotation></semantics></math>
+，编译满足持物守恒与空间互斥的有向无环任务图，调度异源核验</td>
+<td>只读答复、定向澄清反问、受限任务图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒢</mi><annotation encoding="application/x-tex">\mathcal{G}</annotation></semantics></math>
+、带纪元令牌的分派契约与核验裁决</td>
+<td>不介入机载 <code>200 Hz</code>
+平衡闭环；当单机上报能力收敛不足或处于本机安全驻留时，禁止强制覆写执行</td>
+</tr>
+<tr>
+<td><strong>四、数字孪生与只读视口（Digital Twin &amp;
+UI）</strong></td>
+<td>在显式声明的几何或刚柔接触假设下维护空间态势只读投影、提供离线回放与反事实单变量推演沙箱</td>
+<td>空间连通性查询、离线反事实推演对比轨迹、区分三态标签的可视化画面</td>
+<td><strong>展示只读约束</strong>：渲染视口不充当物理目标达成的裁判；精修预览外观网格不自动获取物理碰撞包络资格</td>
+</tr>
+<tr>
+<td><strong>五、具身本体（Embodied Agent）</strong></td>
+<td>运行机载多尺度感知与 <code>200 Hz</code>
+全身平衡控制，执行五道确定性门禁、单写者运动租约仲裁、<code>49</code>
+候选逆解与失联安全保持</td>
+<td>定频关节阻抗指令、携带纪元令牌的幂等动作回执、实时健康与单调收敛能力心跳</td>
+<td>单机故障收敛于本机保持态（<code>LOCAL_HOLD</code>），禁止单机任务终态越权发送全局会话停机指令影响健康友机</td>
+</tr>
+<tr>
+<td><strong>六、物理环境与独立设施（Environment &amp;
+Facility）</strong></td>
+<td>承载接触力学演化，通过独立预写账本网关托管产线夹具、门锁与机坪特种设备事务</td>
+<td>接触支撑反力、独立位移计（LVDT）与工位状态位、崩溃恢复未决态对账回执</td>
+<td>独立于机器人控制内存运行；未完成双阶使能与安全区清空确认前，拒止松夹或启停请求</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--tip" role="note">
+  <div class="doc-callout-title">TIP · 工程建议</div>
+  <p><strong>为什么要区分「系统智能体」与「概率认知模型」</strong>：部分智能体框架将大模型直接等同于系统智能体。在风行·天枢中，概率认知模型是系统智能体按有界并发配额调用的「语义解析与假设提议协处理器」；持有任务图状态机、空间互斥锁表与守恒核验器的系统智能体核则是确定性的原生逻辑模块。即使停用外部大模型服务，系统智能体仍可通过标准工艺模板接口编译任务图并维持多机安全运行。</p>
+  
+</aside>
+<h2 id="s1-2-3">1.2.3 一次判断有分歧时，系统依据什么行动</h2>
+<p>当多类主体围绕同一时刻、同一物理对象给出冲突判断时，系统不采用「加权平均」或「多数投票」（将两条避障路径取平均往往正好穿过障碍物），而是执行<strong>非对称安全优先合取裁决规则（Asymmetric
+Safety-First Conjunctive Precedence）</strong>。</p>
+<p>设某项物理动作在时刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+的最终放行谓词为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Allow</mtext><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\text{Allow}(u, t) \in \{0, 1\}</annotation></semantics></math>
+，各层角色给出的局部许可布尔量分别为：人类会话主权许可
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mtext mathvariant="normal">op</mtext></msub><annotation encoding="application/x-tex">A_{\text{op}}</annotation></semantics></math>
+、认知与任务图语义授权
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mtext mathvariant="normal">plan</mtext></msub><annotation encoding="application/x-tex">A_{\text{plan}}</annotation></semantics></math>
+、多机空间与设施联锁许可
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mtext mathvariant="normal">lock</mtext></msub><annotation encoding="application/x-tex">A_{\text{lock}}</annotation></semantics></math>
+、端侧确定性能力与门禁核准
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mtext mathvariant="normal">gate</mtext></msub><annotation encoding="application/x-tex">A_{\text{gate}}</annotation></semantics></math>
+，以及 <code>200 Hz</code> 本体反射稳定安全域许可
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mtext mathvariant="normal">reflex</mtext></msub><annotation encoding="application/x-tex">A_{\text{reflex}}</annotation></semantics></math>
+。物理发力遵循逻辑合取与单向否决偏序：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Allow</mtext><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>A</mi><mtext mathvariant="normal">op</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>∧</mo><msub><mi>A</mi><mtext mathvariant="normal">plan</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>∧</mo><msub><mi>A</mi><mtext mathvariant="normal">lock</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>∧</mo><msub><mi>A</mi><mtext mathvariant="normal">gate</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>∧</mo><msub><mi>A</mi><mtext mathvariant="normal">reflex</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Allow}(u, t) = A_{\text{op}}(t) \land A_{\text{plan}}(t) \land A_{\text{lock}}(t) \land A_{\text{gate}}(t) \land A_{\text{reflex}}(t)</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">VetoRank</mtext><mo>:</mo><mspace width="1.0em"></mspace><msub><mi>R</mi><mn>6</mn></msub><mtext mathvariant="normal">（本体反射与物理硬限位）</mtext><mo>≻</mo><msub><mi>R</mi><mn>5</mn></msub><mtext mathvariant="normal">（操作员停机主权）</mtext><mo>≻</mo><msub><mi>R</mi><mn>4</mn></msub><mtext mathvariant="normal">（独立设施机械联锁）</mtext><mo>≻</mo><msub><mi>R</mi><mn>3</mn></msub><mtext mathvariant="normal">（端侧五门禁准入）</mtext><mo>≻</mo><msub><mi>R</mi><mn>2</mn></msub><mtext mathvariant="normal">（车队空间互斥仲裁）</mtext><mo>≻</mo><msub><mi>R</mi><mn>1</mn></msub><mtext mathvariant="normal">（认知模型语义提议）</mtext></mrow><annotation encoding="application/x-tex">\text{VetoRank}: \quad R_6\text{（本体反射与物理硬限位）} \succ R_5\text{（操作员停机主权）} \succ R_4\text{（独立设施机械联锁）} \succ R_3\text{（端侧五门禁准入）} \succ R_2\text{（车队空间互斥仲裁）} \succ R_1\text{（认知模型语义提议）}</annotation></semantics></math></p>
+<p>下表列出工程现场五类典型跨主体分歧场景及系统的裁决行为：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>冲突场景编号</th>
+<th>认知/编排层判断（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mi>/</mi><msub><mi>R</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">R_1/R_2</annotation></semantics></math>）</th>
+<th>端侧/设施层实测（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>3</mn></msub><mo>∼</mo><msub><mi>R</mi><mn>6</mn></msub></mrow><annotation encoding="application/x-tex">R_3 \sim R_6</annotation></semantics></math>）</th>
+<th>生效的最高否决主体</th>
+<th>确定性物理动作与上行诊断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C-01 语义可行 vs 载荷越界</strong></td>
+<td>语言模型解析「令客舱人形搬运 <code>12 kg</code>
+备件箱」语义成立，提议派单</td>
+<td>客舱人形收敛能力契约额定载荷
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>3.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kg</mtext></mrow></mrow><annotation encoding="application/x-tex">m_{\max} = 3.0\text{ kg}</annotation></semantics></math>
+，裕度 <code>-9.0 kg &lt; 0</code></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>3</mn></msub><annotation encoding="application/x-tex">R_3</annotation></semantics></math>
+能力签名硬门禁</td>
+<td><strong>零轨迹生成</strong>：拒绝派发，向操作员回报载荷越界差值与可替代机型建议</td>
+</tr>
+<tr>
+<td><strong>C-02 跨流形几何误指派</strong></td>
+<td>草稿尝试指派机坪宽体牵引车前往客舱第 <code>8</code> 排巡检</td>
+<td>空间拓扑图核出机坪
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=0.0\text{ m}</annotation></semantics></math>
+与客舱
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>3.47</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z=3.47\text{ m}</annotation></semantics></math>
+连通分量为零，且车宽 <code>&gt; 0.50 m</code></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>2</mn></msub><mi>/</mi><msub><mi>R</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">R_2/R_3</annotation></semantics></math>
+拓扑流形门禁</td>
+<td><strong>编译期硬剪枝</strong>：在任务图实例化阶段直接剔除该非法指派分支</td>
+</tr>
+<tr>
+<td><strong>C-03 计划请求伸臂 vs 基座未稳</strong></td>
+<td>全局任务图已解锁取件节点并下发前探契约（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">e = 12</annotation></semantics></math>）</td>
+<td>机器人刚刹停，躯干俯仰角速度仍高于静稳阈值，或 <code>49</code>
+候选全序列仅 <code>38/100</code> 段无碰撞</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>3</mn></msub><annotation encoding="application/x-tex">R_3</annotation></semantics></math>
+稳定与全序列可解门</td>
+<td><strong>整段轨迹拒止</strong>：不执行残缺前缀，维持安全站姿等待俯仰衰减或触发局部微调重对位</td>
+</tr>
+<tr>
+<td><strong>C-04 机器人请求松夹 vs 工装未就绪</strong></td>
+<td>机器人已到位并发出「松开工装卡爪」事务请求</td>
+<td>独立设施网关检出加工主轴尚未停转或双阶使能令牌缺失</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>4</mn></msub><annotation encoding="application/x-tex">R_4</annotation></semantics></math>
+独立设施事务网关</td>
+<td><strong>事务幂等拒止</strong>：工装保持机械锁紧，机器人停留在安全区外等待</td>
+</tr>
+<tr>
+<td><strong>C-05 单机局部超时 vs 全局运行主权</strong></td>
+<td>三号机视觉目标被临时遮挡超时，无法继续当前子任务</td>
+<td>三号机 <code>200 Hz</code>
+平衡正常，一、二、四号机正在各自走廊正常搬运</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>5</mn></msub><annotation encoding="application/x-tex">R_5</annotation></semantics></math>
+操作员会话主权 &amp; 单机隔离律</td>
+<td><strong>单机局部收敛</strong>：仅三号机转入本机
+<code>LOCAL_HOLD</code>
+并释放未占走廊锁；不发全局停机信号中断其余三机</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>历史教训：为什么废除了「任务终态自动触发全局会话停机」与「速率门限自动停机」</strong>：早期实验脚本曾规定，只要单机子任务报错或瞬时仿真速率低于阈值，便自动向全局会话广播
+<code>STOP</code>。实测显示，这类规则会让一台机器人的短暂视觉遮挡连带中断另外三台正在半空放件的健康机器人。现行冻结规则明确：单机失败只影响本机，物理运行会话的停止主权仅归属运行方操作员。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part1-overview/01-system-positioning.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">1.1 系统定位：AI 如何进入物理世界</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part1-overview/03-architecture-and-interfaces.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">1.3 总体架构与关键接口</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s1-2-1" id="toc-s1-2-1">1.2.1
+当目标、判断和行动来自不同主体</a></li>
+<li><a href="#s1-2-2" id="toc-s1-2-2">1.2.2
+人、模型、智能体、本体与环境的职责模型</a></li>
+<li><a href="#s1-2-3" id="toc-s1-2-3">1.2.3
+一次判断有分歧时，系统依据什么行动</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>

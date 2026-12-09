@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="generator" content="facri-docs · interactive theme" />
+  <meta name="description" content="剖析本体拥有某项原子能力后为何在具体现场几何、高程拓扑、负载与接触条件下仍可能不可行，系统推导受限深腔双掌闭链锁距与冗余零空间收肘逆运动学、无腕力传感器抗奇异雅可比柔顺放件理论，并给出可行、不可行与待确认三态判定实例。" />
+  <title>3.3
+物理约束与交互条件 · 风行·天枢 v4.0.0 Preview 技术文档</title>
+  <link rel="stylesheet" href="../assets/site-shell.css" />
+  <link rel="stylesheet" href="../assets/theme-interactive.css" />
+  <link rel="stylesheet" href="../assets/facri-viz.css" />
+  <script src="../assets/site-shell.js" defer></script>
+  <script src="../assets/facri-viz.js" defer></script>
+</head>
+<body class="page-doc theme-interactive">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="../index.html"><span>风行·天枢</span><span class="site-logo-tag">v4.0.0 Preview</span></a>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">导航菜单</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="../part1-overview/01-system-positioning.html">概览与架构</a></li>
+          <li><a href="../part2-world-twin/01-world-representation.html">感知与孪生</a></li>
+          <li><a href="../part3-embodiment/01-embodiment-representation.html" aria-current="page">本体与能力</a></li>
+          <li><a href="../part4-agent-decision/01-agent-authority.html">智能体决策</a></li>
+          <li><a href="../part5-execution/01-execution-contracts.html">执行与协同</a></li>
+          <li><a href="../part6-verification/01-goal-predicates.html">验证与演化</a></li>
+          <li><a href="../part7-engineering/01-quickstart.html">工程与参考</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="切换配色模式">主题: 自动</button>
+    </div>
+  </div>
+</header>
+
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="栏目目录">
+<div class="doc-sidebar-group">第 3 部分 · 具身本体与能力建模</div>
+      <ul class="doc-sidebar-list">
+        <li><a href="../part3-embodiment/01-embodiment-representation.html">3.1 本体表征：怎样描述一个具身行动主体</a></li>
+        <li><a href="../part3-embodiment/02-capability-contracts.html">3.2 能力契约：怎样把「能做什么」说清楚</a></li>
+        <li><a href="../part3-embodiment/03-physical-constraints.html" aria-current="page">3.3 物理约束与交互条件</a></li>
+        <li><a href="../part3-embodiment/04-capability-convergence.html">3.4 从声明能力到当前可用能力</a></li>
+        <li><a href="../part3-embodiment/05-embodiment-adaptation.html">3.5 本体适配：能力如何绑定到实际执行</a></li>
+        <li><a href="../part3-embodiment/06-registration-and-discovery.html">3.6 能力注册、发现与比较</a></li>
+        <li><a href="../part3-embodiment/07-onboarding-and-qualification.html">3.7 新本体接入与能力资格</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="doc-content-column">
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../part3-embodiment/01-embodiment-representation.html">本体与能力</a></li>
+    <li><a href="../part3-embodiment/03-physical-constraints.html" aria-current="page">3.3 物理约束与交互条件</a></li>
+  </ol>
+</nav>
+
+      <header class="doc-title-block">
+        <div class="eyebrow">第 3 部分 · 具身本体与能力建模</div>
+        <h1 class="title">3.3 物理约束与交互条件</h1>
+        <p class="subtitle">双层拓扑流形、冗余零空间收肘避障逆运动学、全身质心稳定域与无力传感器柔顺接触约束</p>
+      </header>
+
+      <article class="doc-article">
+<h2 id="s3-3-1">3.3.1 为什么本体具备能力，现场任务仍可能不可行</h2>
+<p>一台双足人形机器人的实时能力清单中包含「双臂抓取与受控安放」，仅说明其驱动器健康且控制回路在线，并不意味着它在任意几何腔体与任意驻车偏置下都能物理可行地完成操作。具身本体伸手与受限工业环境发生机械交互时，需要同时满足四项几何与力学约束：</p>
+<ol type="1">
+<li><strong>受限门框立柱干涉与双掌刚性闭链的几何冲突</strong>：在航空制造车间向半封闭加工机柜深腔取放宽框金属工装时，左右手掌须全程紧贴工装两侧平行夹持面：双掌间距拉伸超过指垫弹性变形量（约
+<code>1–2 mm</code>）即会滑脱，挤压或相对扭转则会把工装卡在导槽内。在双手锁定工装深入窄门的同时，标准无约束逆运动学容易使向外张开的双肘擦碰机柜左右金属立柱。</li>
+<li><strong>深腔大跨度前探与欠驱动双足腰部倾覆的耦合边界</strong>：为触达深腔内侧工位，单靠手臂长度往往不足，需解锁腰部三轴协同前倾伸展（共
+<code>3 + 7 + 7 = 17</code> 个耦合自由度）。腰部前倾角每增加
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>5</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">5^\circ</annotation></semantics></math>
+，上身与工装的合成质心便前移数十毫米；若越出前脚掌支撑边界，整机将向前失稳倾覆。</li>
+<li><strong>残缺前缀卡滞问题</strong>：若采用边移动边求单步逆解的贪婪局部控制，机械臂可能顺利伸入前
+<code>40 cm</code> ，却在最后 <code>10 cm</code>
+因奇异或立柱阻挡无解，停滞在加工舱内部。</li>
+<li><strong>无腕部六维力传感器下的近奇异噪声放大与触底冲击</strong>：为降低末端转动惯量并提升工业耐用性，机械臂手腕未安装六维力传感器，而是依靠关节电机电流残差经雅可比矩阵反推接触反力。手臂向低处承托面伸展接近肘部伸直奇异位形时，矩阵最小奇异值趋近于零：若采用常规各向同性阻尼，要么把微小电流纹波放大
+<code>6</code>
+倍以上导致半空误判触底松爪，要么阻尼过大导致触台冲击偏高。</li>
+</ol>
+<p>下方三维物理实验台 <code>3D-05</code>
+复现了受限机柜窄门双掌闭链锁距与七轴零空间向内收肘逆解的几何运动学过程；调节「零空间向内收肘投影权重
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>」与「受限机柜门框净宽」滑块，可以观察双手手掌与工装保持
+<code>0.00 mm</code>
+相对静止的同时，左右手肘沿肩—腕冗余圆弧向内收拢避开门框立柱的轨迹：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="3d" data-viz-id="confined-nullspace-ik" data-fig-uid="confined-nullspace-ik-v0">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">三维交互实验台 3D-05：拖动零空间收肘权重 α 与门框净宽，观察双手手掌紧锁工装保持 0.00 mm 零漂移的同时，双肘沿零空间圆弧向内收拢避开门框立柱。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "3d", "sceneId": "confined-nullspace-ik", "kicker": "3D LAB 05 · CLOSED-CHAIN LOCKED PALMS & NULL-SPACE ELBOW TUCK", "title": "受限机柜窄门双掌闭链锁距与七轴零空间向内收肘逆解三维实验台"}</script>
+</figure>
+<h2 id="s3-3-2">3.3.2 将本体能力与环境条件放到同一约束中</h2>
+<p>系统将空间流形准入、<code>17</code>
+轴闭链全序列可解门与无力传感器定向抗奇异柔顺接触统一纳入显式约束求解框架。</p>
+<h3
+id="一非对称腰部硬限位双掌闭链锁距与-49-候选全序列可解门">一、非对称腰部硬限位、双掌闭链锁距与
+<code>49</code> 候选全序列可解门</h3>
+<p>在双臂协同取放周期内，系统在 <code>17</code> 维腰臂广义关节空间
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒒</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msubsup><mi mathvariant="bold-italic">𝒒</mi><mi>w</mi><mi>⊤</mi></msubsup><mo>,</mo><msubsup><mi mathvariant="bold-italic">𝒒</mi><mi>L</mi><mi>⊤</mi></msubsup><mo>,</mo><msubsup><mi mathvariant="bold-italic">𝒒</mi><mi>R</mi><mi>⊤</mi></msubsup><msup><mo stretchy="false" form="postfix">]</mo><mi>⊤</mi></msup><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>17</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf{q} = [\mathbf{q}_w^\top, \mathbf{q}_L^\top, \mathbf{q}_R^\top]^\top \in \mathbb{R}^{17}</annotation></semantics></math>
+上同时施加四项硬约束：</p>
+<ol type="1">
+<li><strong>非对称腰部倾覆围栏</strong>：固定腰部三轴可行盒
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mtext mathvariant="normal">pitch</mtext></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><msup><mn>10</mn><mo>∘</mo></msup><mo>,</mo><mi>+</mi><msup><mn>30</mn><mo>∘</mo></msup><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>q</mi><mtext mathvariant="normal">roll</mtext></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><msup><mn>25</mn><mo>∘</mo></msup><mo>,</mo><mi>+</mi><msup><mn>25</mn><mo>∘</mo></msup><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>q</mi><mtext mathvariant="normal">yaw</mtext></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><msup><mn>40</mn><mo>∘</mo></msup><mo>,</mo><mi>+</mi><msup><mn>40</mn><mo>∘</mo></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">q_{\text{pitch}} \in [-10^\circ, +30^\circ],\; q_{\text{roll}} \in [-25^\circ, +25^\circ],\; q_{\text{yaw}} \in [-40^\circ, +40^\circ]</annotation></semantics></math>
+，从几何源头限制大后仰与大侧倾失稳；</li>
+<li><strong>双掌闭链相对锁距等式约束与零空间收肘投影</strong>：设左右抓取末端中心（TCP）任务雅可比为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑱</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{J}(\mathbf{q})</annotation></semantics></math>
+，双掌相对刚体变换锁定为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="bold-italic">𝑻</mi><mi>L</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo><msub><mi mathvariant="bold-italic">𝑻</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><msubsup><mi mathvariant="bold-italic">𝑻</mi><mtext mathvariant="normal">grasp</mtext><mtext mathvariant="normal">const</mtext></msubsup></mrow><annotation encoding="application/x-tex">\mathbf{T}_L^{-1}(\mathbf{q})\mathbf{T}_R(\mathbf{q}) \equiv \mathbf{T}_{\text{grasp}}^{\text{const}}</annotation></semantics></math>
+。在每一离散分段步（步距 <code>20 mm</code> 、周期 <code>20 ms</code>
+、单段轨迹上限 <code>100</code> 段）采用带门框立柱排斥势场
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mtext mathvariant="normal">pillar</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">U_{\text{pillar}}(\mathbf{q})</annotation></semantics></math>
+零空间梯度的加权阻尼最小二乘更新律：</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi mathvariant="bold-italic">𝒒</mi><mi>k</mi></msub><mo>=</mo><munder><munder><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi mathvariant="bold-italic">𝑱</mi><mi>⊤</mi></msup><msub><mi mathvariant="bold-italic">𝑾</mi><mi>x</mi></msub><mi mathvariant="bold-italic">𝑱</mi><mo>+</mo><msup><mi>λ</mi><mn>2</mn></msup><msub><mi mathvariant="bold-italic">𝑾</mi><mi>q</mi></msub><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi mathvariant="bold-italic">𝑱</mi><mi>⊤</mi></msup><msub><mi mathvariant="bold-italic">𝑾</mi><mi>x</mi></msub><msub><mi mathvariant="bold-italic">𝒆</mi><mtext mathvariant="normal">tcp</mtext></msub></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">主任务：双掌锁距精确跟踪</mtext></munder><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝑰</mi><mn>17</mn></msub><mo>−</mo><msup><mi mathvariant="bold-italic">𝑱</mi><mi>#</mi></msup><mi mathvariant="bold-italic">𝑱</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo>−</mo><mi>α</mi><msub><mi>∇</mi><mi mathvariant="bold-italic">𝒒</mi></msub><msub><mi>U</mi><mtext mathvariant="normal">pillar</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">零空间辅任务：双掌不动、双肘向内收拢避柱</mtext></munder></mrow><annotation encoding="application/x-tex">\Delta \mathbf{q}_k = \underbrace{\big(\mathbf{J}^\top \mathbf{W}_x \mathbf{J} + \lambda^2 \mathbf{W}_q\big)^{-1}\mathbf{J}^\top \mathbf{W}_x \mathbf{e}_{\text{tcp}}}_{\text{主任务：双掌锁距精确跟踪}} \;+\; \underbrace{\big(\mathbf{I}_{17} - \mathbf{J}^{\#}\mathbf{J}\big)\big(-\alpha \nabla_{\mathbf{q}} U_{\text{pillar}}(\mathbf{q}_k)\big)}_{\text{零空间辅任务：双掌不动、双肘向内收拢避柱}}</annotation></semantics></math></p>
+<p>由于零空间投影算子满足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑱</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝑰</mi><mn>17</mn></msub><mo>−</mo><msup><mi mathvariant="bold-italic">𝑱</mi><mi>#</mi></msup><mi mathvariant="bold-italic">𝑱</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>≡</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{J}(\mathbf{q})\big(\mathbf{I}_{17} - \mathbf{J}^{\#}\mathbf{J}\big) \equiv \mathbf{0}</annotation></semantics></math>
+，收肘避障梯度对双掌夹持相对距离的一阶扰动在代数上恒等于零。 3.
+<strong><code>49</code>
+组三维位置微扰候选与全序列可解门禁（All-or-Nothing Full-Sequence
+Gate）</strong>：针对进站停靠残余微偏置，规划器仅在三维末端位置网格上生成最多
+<code>49</code> 组确定性候选序列（不做冗余的 <code>±5°</code>
+姿态角网格穷举），配合碰撞预筛将平均逆解试探次数由 <code>16.5</code>
+次压降至 <strong><code>1.37</code> 次</strong>。候选轨迹唯有从第
+<code>1</code> 段到最后一段（全序列 <code>≤ 100</code>
+段）全部收敛且无胶囊碰撞，才允许整段下发；若所有候选均在中途受阻，整条动作在发力前直接拒止，不执行残缺前缀。
+4.
+<strong>机身单次终态补偿与原前缀逆序倒放退手</strong>：解锁腰部的空间轨迹执行完毕后，若状态估计检出浮动基座累计相对漂移达
+<code>≥ 2 cm</code> 或 <code>≥ 3°</code>
+，触发至多单次静态闭环补偿（运动途中不开启正运动学高频纠偏循环，避免诱发全身耦合振荡）；完成抓放后，退手动作不重新搜索新逆解路径，而是保留同一控制租约与到期时限，将本次安全走通并已下发的关节轨迹前缀逐拍逆序倒放退出窄门。</p>
+<p><code>17</code> 轴 <code>49</code>
+候选全序列位置逆解与前缀倒放管线的架构图如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-manip-49cand-ik" data-fig-uid="algo-manip-49cand-ik-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-manip-49cand-ik.svg" alt="17 轴位置优先加权 DLS 与 49 候选微扰全段打包规划流水线" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">17 轴位置优先加权 DLS 与 49 候选微扰全段打包规划流水线</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-manip-49cand-ik-f0-drawer-tcp_origin" class="diagram-drawer-panel" data-node-drawer="tcp_origin" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">双 TCP 位置优先目标</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation · 目标生成 · 按实测夹持关系</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「双 TCP 位置优先目标」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">统一采用模型抓取 TCP（按键禁用网格尖端偏移），在源头消除虚假不可达。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>位置优先约束削减</dd></div>
+      <div><dt>边界约束</dt><dd>原 Pink/10° 姿态约束导致 169 组无解；现仅约束双 TCP 位置并按实测手距生成</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-49cand-ik-f0-drawer-cand_49" class="diagram-drawer-panel" data-node-drawer="cand_49" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">49 候选微扰搜索流水线</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation · 候选搜索 · 执行前全量搜索</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「49 候选微扰搜索流水线」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">废除旧前缀执行与 ±5° 角搜索，确保任何执行出来的轨迹均全程可达无断层。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>先想完再执行搜索策略</dd></div>
+      <div><dt>边界约束</dt><dd>原目标 -&gt; 单手 ±X/Y/Z 30 mm (各 7) -&gt; 双手组合共 49 组；仅执行首个全段成功组</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-49cand-ik-f0-drawer-dls_17" class="diagram-drawer-panel" data-node-drawer="dls_17" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">17-DOF 加权 DLS IK 核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation Rust · 求解器 · ik_damping = 0.015</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「17-DOF 加权 DLS IK 核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">由底层原生 DLS 核从同一捕获状态求解全分段位置轨迹。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 阻尼最小二乘求解核</dd></div>
+      <div><dt>边界约束</dt><dd>3 腰 + 14 双臂联合规划；高 roll 权重抑制侧倾，注册腰零软偏好</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-49cand-ik-f0-drawer-waist_bounds" class="diagram-drawer-panel" data-node-drawer="waist_bounds" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">腰三轴硬范围与臂豁免</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation · 运动学限位 · 规划与 actuation 同源</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「腰三轴硬范围与臂豁免」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">向 IK、打包、actuation、HAL/SAL 与 MJCF 一致传播同一约束边界。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单真源限位传播</dd></div>
+      <div><dt>边界约束</dt><dd>pitch 前倾 30°/后仰 10°、roll ±25°、yaw ±40°；14 双臂关节全链解除位置限位</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/04-authority-and-handoff.html#s5-4-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-49cand-ik-f0-drawer-pack_100" class="diagram-drawer-panel" data-node-drawer="pack_100" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">公共时间表打包 (&lt;=100 段)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation · 轨迹打包 · 最多 100 段 @ 20 ms</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「公共时间表打包 (&lt;=100 段)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">废除逐手软重定时与全局速度缩放，保证双手与腰部严格同步推进。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单次公共时间表采样</dd></div>
+      <div><dt>边界约束</dt><dd>一次生成左右手公共路段；0.2 m/s 仅作软偏好不拒绝轨迹；保留同一 lease 与截止</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-49cand-ik-f0-drawer-hermite_totg" class="diagram-drawer-panel" data-node-drawer="hermite_totg" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">CubicHermite + TOTG 过渡</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation Python · 关节路径 · 无阶跃冲击插值</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「CubicHermite + TOTG 过渡」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为自由非接触衔接提供零加速度突变的平滑关节曲线。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>C2 五次 Hermite + 关节尾段</dd></div>
+      <div><dt>边界约束</dt><dd>覆盖空手收臂 (plan_posture)、胸前携物姿态 (.6589,0,.3547)m 与按钮前缀倒放退手</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-49cand-ik-f0-drawer-body_comp" class="diagram-drawer-panel" data-node-drawer="body_comp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">轨迹完成后机身补偿</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation · 后补偿 · 轨迹结束单次判定</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「轨迹完成后机身补偿」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">消除执行期间双足微移引起的空间误差，绝不扩展为执行期 FK 循环。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>非循环单次相对重规划</dd></div>
+      <div><dt>边界约束</dt><dd>仅经 state_estimation 相对变化判定，达 2 cm 或 3° 向原空间目标重规划一次</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-manip-admittance-touchdown">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-manip-49cand-ik", "title": "17 轴位置优先加权 DLS 与 49 候选微扰全段打包规划流水线", "kicker": "L4 ALGO 03A · 17-DOF POSITION-FIRST 49-CANDIDATE IK", "meta": "放弃 10° 姿态约束 · 49 候选 ±30 mm · 100 段 @ 20 ms", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "SEARCH & 17-DOF WEIGHTED DLS", "title": "执行前完整搜完 49 候选，放弃半途前缀执行", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "TIMELINE PACKING & POST-COMPENSATION", "title": "公共时间表打包与轨迹完成后机身补偿", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "tcp_origin", "title": "双 TCP 位置优先目标", "role_pill": "放弃 10° 姿态约束", "layer": "Manipulation · 目标生成", "freq": "按实测夹持关系", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "candidates"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-1", "same_page": true}, {"id": "cand_49", "title": "49 候选微扰搜索流水线", "role_pill": "±30 mm · 7×7 组合", "layer": "Manipulation · 候选搜索", "freq": "执行前全量搜索", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "candidates", "solver"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": true}, {"id": "dls_17", "title": "17-DOF 加权 DLS IK 核", "role_pill": "yaw:1 / pitch:10 / roll:100", "layer": "Manipulation Rust · 求解器", "freq": "ik_damping = 0.015", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "solver", "traj"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": true}, {"id": "waist_bounds", "title": "腰三轴硬范围与臂豁免", "role_pill": "+30/-10 · ±25 · ±40°", "layer": "Manipulation · 运动学限位", "freq": "规划与 actuation 同源", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "solver"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-3", "same_page": false}, {"id": "pack_100", "title": "公共时间表打包 (<=100 段)", "role_pill": "20 mm · 20 ms · 共享进度", "layer": "Manipulation · 轨迹打包", "freq": "最多 100 段 @ 20 ms", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "traj"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-1", "same_page": true}, {"id": "hermite_totg", "title": "CubicHermite + TOTG 过渡", "role_pill": "C2 速度连续轨迹", "layer": "Manipulation Python · 关节路径", "freq": "无阶跃冲击插值", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "traj"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": true}, {"id": "body_comp", "title": "轨迹完成后机身补偿", "role_pill": "2 cm / 3° 触发一次", "layer": "Manipulation · 后补偿", "freq": "轨迹结束单次判定", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "traj"], "target_href": "../part6-verification/02-independent-verification.html#s6-2-3", "same_page": false}], "edges": [{"source": "tcp_origin", "target": "cand_49", "label": "位置目标", "flow": "candidates", "tone": "terracotta", "dashed": false, "both": false}, {"source": "cand_49", "target": "dls_17", "label": "49 组", "flow": "solver", "tone": "slate", "dashed": false, "both": false}, {"source": "dls_17", "target": "waist_bounds", "label": "三轴限位", "flow": "solver", "tone": "ochre", "dashed": true, "both": false}, {"source": "dls_17", "target": "pack_100", "label": "首个全成功", "flow": "traj", "tone": "forest", "dashed": false, "both": false}, {"source": "pack_100", "target": "hermite_totg", "label": "公共时间", "flow": "traj", "tone": "ink", "dashed": false, "both": false}, {"source": "hermite_totg", "target": "body_comp", "label": "2cm/3°", "flow": "traj", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="二无腕力传感器下的腕旋轴定向阻尼与柔顺着陆">二、无腕力传感器下的腕旋轴定向阻尼与柔顺着陆</h3>
+<p>在安放工装下探阶段，系统利用臂部 <code>7</code> 轴实测力矩残差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="bold-italic">𝝉</mi><mo>=</mo><msub><mi mathvariant="bold-italic">𝝉</mi><mtext mathvariant="normal">meas</mtext></msub><mo>−</mo><msub><mover><mi mathvariant="bold-italic">𝝉</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">grav</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mover><mi mathvariant="bold-italic">𝝉</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">cor</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo>,</mo><mover><mi mathvariant="bold-italic">𝒒</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta \boldsymbol{\tau} = \boldsymbol{\tau}_{\text{meas}} - \hat{\boldsymbol{\tau}}_{\text{grav}}(\mathbf{q}) - \hat{\boldsymbol{\tau}}_{\text{cor}}(\mathbf{q}, \dot{\mathbf{q}})</annotation></semantics></math>
+在线反推末端竖直台面接触反力
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>z</mi></msub><annotation encoding="application/x-tex">\hat{f}_z</annotation></semantics></math>
+。设任务空间正则化逆映射为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi mathvariant="bold-italic">𝑭</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">ext</mtext></msub><mo>=</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mi mathvariant="bold-italic">𝑱</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msubsup><mi mathvariant="bold-italic">𝑾</mi><mi>τ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msup><mi mathvariant="bold-italic">𝑱</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi mathvariant="bold-italic">𝑹</mi><mi>W</mi></msub><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>λ</mi><mi>x</mi><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>λ</mi><mi>y</mi><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>λ</mi><mi>z</mi><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>λ</mi><mtext mathvariant="normal">wx</mtext><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>λ</mi><mtext mathvariant="normal">wy</mtext><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>λ</mi><mtext mathvariant="normal">wz</mtext><mn>2</mn></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><msubsup><mi mathvariant="bold-italic">𝑹</mi><mi>W</mi><mi>⊤</mi></msubsup><msup><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi mathvariant="bold-italic">𝑱</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msubsup><mi mathvariant="bold-italic">𝑾</mi><mi>τ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi mathvariant="normal">Δ</mi><mi mathvariant="bold-italic">𝝉</mi></mrow><annotation encoding="application/x-tex">\hat{\mathbf{F}}_{\text{ext}} = \Big(\mathbf{J}(\mathbf{q})\,\mathbf{W}_{\tau}^{-1}\mathbf{J}^\top(\mathbf{q}) + \mathbf{R}_W \operatorname{diag}\!\big(\lambda_x^2, \lambda_y^2, \lambda_z^2, \lambda_{\text{wx}}^2, \lambda_{\text{wy}}^2, \lambda_{\text{wz}}^2\big)\mathbf{R}_W^\top\Big)^{-1}\mathbf{J}(\mathbf{q})\,\mathbf{W}_{\tau}^{-1}\Delta \boldsymbol{\tau}</annotation></semantics></math></p>
+<p>若采用传统各向同性标量阻尼
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><msub><mi mathvariant="bold-italic">𝑰</mi><mn>6</mn></msub></mrow><annotation encoding="application/x-tex">\lambda \mathbf{I}_6</annotation></semantics></math>
+：取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.08</annotation></semantics></math>
+时，近伸直奇异区腕部旋转奇异值过小，编码器微弱速度噪声会被放大
+<strong><code>6.25×</code></strong> ；若将所有方向阻尼统一调大至
+<code>0.35</code> ，竖直平动受力分量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>z</mi></msub><annotation encoding="application/x-tex">\hat{f}_z</annotation></semantics></math>
+则会被明显衰减，难以检出台面轻触反力。通过奇异向量方向解耦，系统保持竖直受力通道低阻尼（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>z</mi></msub><mo>=</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">\lambda_z = 0.08</annotation></semantics></math>），仅将正交的手腕旋转冗余轴定向阻尼调升至
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mtext mathvariant="normal">wrist</mtext></msub><mo>=</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">\lambda_{\text{wrist}} = 0.35</annotation></semantics></math>
+：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-manip-admittance-touchdown" data-fig-uid="algo-manip-admittance-touchdown-f1">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-manip-admittance-touchdown.svg" alt="Minkowski 扫掠检验、纯 7 轴臂雅可比力观测与 TouchdownGuard 触底状态机" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">Minkowski 扫掠检验、纯 7 轴臂雅可比力观测与 TouchdownGuard 触底状态机</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-manip-admittance-touchdown-f1-drawer-minkowski" class="diagram-drawer-panel" data-node-drawer="minkowski" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Minkowski 扫掠检验</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation Python · 避碰 · 执行前几何审计</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Minkowski 扫掠检验」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在规划落地前筛除扫掠包络与设备部件发生的连续穿插风险。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>连续碰撞区间检验</dd></div>
+      <div><dt>边界约束</dt><dd>检查校准手部、双 TCP 中点平移工件与设备部件几何，保留箱体底面与侧壁</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-admittance-touchdown-f1-drawer-wrench_obs" class="diagram-drawer-panel" data-node-drawer="wrench_obs" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">WrenchObserver 力观测</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation Python · 力估计 · 200 Hz 状态投影</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「WrenchObserver 力观测」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">从双臂 7 轴扭矩残差中精准分离出亚牛顿级末端接触力信号。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-IV 纯臂雅可比算子</dd></div>
+      <div><dt>边界约束</dt><dd>刻意剔除腰部雅可比，防止高惯量躯干关节力矩噪声淹没轻质末端接触信号</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-admittance-touchdown-f1-drawer-deadband" class="diagram-drawer-panel" data-node-drawer="deadband" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">0.12 Nm 死区与补偿器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Admittance Rust · 滤波 · 200 Hz 实时过滤</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「0.12 Nm 死区与补偿器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">抑制无接触自由空间中的零漂引起的末端虚假漂移。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>非线性死区补偿器</dd></div>
+      <div><dt>边界约束</dt><dd>过滤 &lt;=0.12 Nm 关节静态偏置与传动噪声，提取纯净接触增量</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-admittance-touchdown-f1-drawer-admit_4" class="diagram-drawer-panel" data-node-drawer="admit_4" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">四套阶段导纳剖面</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Admittance Python · 配置 · 按任务阶段切换</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「四套阶段导纳剖面」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在需要刚性对准与需要柔顺贴合的不同接触阶段平滑调整顺应度。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>策略剖面参数表</dd></div>
+      <div><dt>边界约束</dt><dd>为取料、插拔、按键与桌面放置配置差异化虚拟质量-阻尼-刚度剖面</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/04-authority-and-handoff.html#s5-4-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-admittance-touchdown-f1-drawer-cart_admit" class="diagram-drawer-panel" data-node-drawer="cart_admit" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">CartesianAdmittance 核</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Admittance Rust · 执行 · 200 Hz 实时回路</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「CartesianAdmittance 核」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">以 5 ms 节拍主动顺应工装台面微倾与位置误差，避免硬碰撞弹跳。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 原生 Rust 导纳积分</dd></div>
+      <div><dt>边界约束</dt><dd>将末端力偏置转换为笛卡尔位移修正量并叠加至参考轨迹</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-admittance-touchdown-f1-drawer-touchdown" class="diagram-drawer-panel" data-node-drawer="touchdown" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">TouchdownGuard 触底守卫</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Manipulation Python · 状态机 · 连续接触驻留判据</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「TouchdownGuard 触底守卫」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">彻底取代基于高度坐标猜想的盲放，确保释放前工件已稳固压在承托面上。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>力阈值驻留状态机</dd></div>
+      <div><dt>边界约束</dt><dd>垂向接触力 fz &gt;= 0.90 N 持续稳定驻留 0.08 s 才确认物理落座支撑面</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-manip-admittance-touchdown-f1-drawer-jaw_release" class="diagram-drawer-panel" data-node-drawer="jaw_release" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">JawForceLoop 夹持释放</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P0 Effector · 执行输出 · 200 Hz 夹爪力控</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「JawForceLoop 夹持释放」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">完成无 &lt;weld&gt; 纯物理抓放回路，实测达成 510/510 零失败成绩。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>纯接触回路力控</dd></div>
+      <div><dt>边界约束</dt><dd>夹持维持 Fn=1.5 N；放置触发真实 OPEN 并允许重力自然下落至登记支撑面</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-manip-49cand-ik">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part6-verification/02-independent-verification.html#s6-2-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-manip-admittance-touchdown", "title": "Minkowski 扫掠检验、纯 7 轴臂雅可比力观测与 TouchdownGuard 触底状态机", "kicker": "L4 ALGO 03B · SWEEP, 7-DOF WRENCH & TOUCHDOWN GUARD", "meta": "剔除腰部雅可比耦合 · 0.12 Nm 死区 · fz >= 0.90 N (0.08 s)", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "PRE-CONTACT SWEEP & FORCE ESTIMATION", "title": "扫掠避碰与纯 7 轴臂力估计", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "200 HZ ADMITTANCE & TOUCHDOWN RELEASE", "title": "导纳顺应执行与触底释放闭环", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "minkowski", "title": "Minkowski 扫掠检验", "role_pill": "Bernstein 细分无穿插", "layer": "Manipulation Python · 避碰", "freq": "执行前几何审计", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "sweep"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": true}, {"id": "wrench_obs", "title": "WrenchObserver 力观测", "role_pill": "纯 7 轴臂雅可比投影", "layer": "Manipulation Python · 力估计", "freq": "200 Hz 状态投影", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["admittance", "all"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": true}, {"id": "deadband", "title": "0.12 Nm 死区与补偿器", "role_pill": "滤除摩擦与模型残差", "layer": "Admittance Rust · 滤波", "freq": "200 Hz 实时过滤", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["admittance", "all"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-1", "same_page": true}, {"id": "admit_4", "title": "四套阶段导纳剖面", "role_pill": "柔顺刚度阻尼矩阵", "layer": "Admittance Python · 配置", "freq": "按任务阶段切换", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["admittance", "all", "sweep"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-3", "same_page": false}, {"id": "cart_admit", "title": "CartesianAdmittance 核", "role_pill": "P0 200 Hz 柔顺积分", "layer": "Admittance Rust · 执行", "freq": "200 Hz 实时回路", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["admittance", "all", "touchdown"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": true}, {"id": "touchdown", "title": "TouchdownGuard 触底守卫", "role_pill": "fz >= 0.90 N · 0.08 s", "layer": "Manipulation Python · 状态机", "freq": "连续接触驻留判据", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "touchdown"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": true}, {"id": "jaw_release", "title": "JawForceLoop 夹持释放", "role_pill": "Fn=1.5 N · 真实 OPEN", "layer": "P0 Effector · 执行输出", "freq": "200 Hz 夹爪力控", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "touchdown"], "target_href": "../part6-verification/02-independent-verification.html#s6-2-3", "same_page": false}], "edges": [{"source": "minkowski", "target": "admit_4", "label": "无穿插放行", "flow": "sweep", "tone": "ink", "dashed": false, "both": false}, {"source": "wrench_obs", "target": "deadband", "label": "7-DOF", "flow": "admittance", "tone": "slate", "dashed": false, "both": false}, {"source": "deadband", "target": "cart_admit", "label": "纯净力偏置", "flow": "admittance", "tone": "forest", "dashed": false, "both": false}, {"source": "admit_4", "target": "cart_admit", "label": "", "flow": "admittance", "tone": "ochre", "dashed": false, "both": false}, {"source": "cart_admit", "target": "touchdown", "label": "fz>=0.90 N", "flow": "touchdown", "tone": "terracotta", "dashed": false, "both": false}, {"source": "touchdown", "target": "jaw_release", "label": "0.08 s 驻留", "flow": "touchdown", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
+<p>下方定量消融曲线 <code>C-04</code> 与三段采集于
+<code>2026-11-20</code> 至 <code>2026-11-24</code>
+的连续物理仿真实录视口（<code>MED-MANIP-02</code>
+窄腔闭链收肘、<code>MED-MANIP-03</code>
+纯摩擦悬空承载、<code>MED-MANIP-04</code>
+抗奇异柔顺放件）记录了上述物理约束控制律的实测响应：</p>
+<figure class="viz-figure" data-viz-enhanced="true" data-viz-kind="chart" data-viz-id="chart-wrist-singularity-damping" data-fig-uid="chart-wrist-singularity-damping-v1">
+  <div data-viz-host></div>
+  <figcaption><span class="facri-plate-caption-text">定量曲线 C-04：将腕旋轴阻尼系数由各向同性 0.08 提升至定向 0.35 后，近奇异构型速度噪声放大率由 6.25× 压降至 1.43×，且双掌夹紧力稳定维持 2.45 N（零托力丢失）。</span></figcaption>
+  <script type="application/json" class="facri-viz-spec">{"kind": "chart", "id": "chart-wrist-singularity-damping", "kicker": "QUANTITATIVE CURVE 04 · DIRECTIONAL WRIST DAMPING ABLATION", "title": "七轴逆解腕旋轴定向阻尼扫描：奇异区噪声放大倍数 (6.25× → 1.43×) 与夹持法向力保持", "xLabel": "腕旋轴定向阻尼系数 λ_wrist", "xUnit": "无量纲", "yLabel": "噪声放大率 (×) / 法向夹紧力 (N)", "yUnit": "× / N", "xValues": [0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45], "series": [{"label": "近奇异区末端噪声放大倍数 (×)", "tone": "terracotta", "width": 2.4, "values": [9.403, 6.579, 5.166, 4.317, 3.751, 3.347, 3.044, 2.808, 2.619, 2.465, 2.336, 2.227, 2.134, 2.053, 1.982, 1.92, 1.864]}, {"label": "双掌法向夹紧力保持值 (N)", "tone": "forest", "dashed": true, "values": [2.41, 2.41, 2.41, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45, 2.45]}], "thresholds": [{"value": 1.43, "label": "冻结定向阻尼工作点 (λ=0.35, 1.43×)", "tone": "slate"}]}</script>
+</figure>
+<div class="media-gallery-grid">
+<figure class="doc-video" data-media-id="MED-MANIP-02">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-MANIP-02.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-confined-dual-palm-ik-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>受限机柜深腔双掌闭链锁距与冗余零空间收肘避障规划（2026-11-24 · 1x
+· 16.0 s · FACTORY-20261124T135216-a706 ·
+SHA256:fd23016344）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-MANIP-03">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-MANIP-03.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-pure-friction-pad-grasp-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>零虚拟吸附的平行柔顺指垫纯摩擦悬空承载核验（2026-11-20 · 1x · 16.0
+s · SHA256:a4d3a8286f）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+<figure class="doc-video" data-media-id="MED-MANIP-04">
+<video controls playsinline loading="lazy" preload="none" width="2560" height="1440" poster="../assets/posters/MED-MANIP-04.webp">
+<source src="https://github.com/gao377/gao377.github.io/releases/download/media-v4.0/facri-sensorless-admittance-place-2k.mp4" type="video/mp4" />
+</video>
+<figcaption>
+<span>无腕力传感器条件下的雅可比外力估计与抗奇异柔顺放件（2026-11-23 ·
+1x · 17.0 s · FACTORY-20261123T015358-4026 ·
+SHA256:c2dfd7b3d9）</span><span
+class="doc-media-badge">PHYSICAL_SIM</span>
+</figcaption>
+</figure>
+</div>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>关键操作物理参数</th>
+<th>符号与量纲</th>
+<th>冻结权威设定值</th>
+<th>物理与安全设计依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>操作序列分段步距 / 步时 / 上限</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>s</mi><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mtext mathvariant="normal">seg</mtext></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>N</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">\Delta s,\; \Delta t_{\text{seg}},\; N_{\max}</annotation></semantics></math></td>
+<td><code>20 mm</code> / <code>20 ms</code> / <code>≤ 100 段</code></td>
+<td>限制笛卡尔插值峰值线速度 <code>≤ 1.0 m/s</code>
+并限定单次前探规划步数上限</td>
+</tr>
+<tr>
+<td><strong>末端位置微扰候选上限</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">cand</mtext></msub><annotation encoding="application/x-tex">K_{\text{cand}}</annotation></semantics></math></td>
+<td><code>≤ 49 组</code>（纯位置候选，零姿态搜索）</td>
+<td>吸收厘米级驻车偏置，平均 <code>1.37</code>
+次命中无碰撞解，避免姿态搜索引起腕部翻转</td>
+</tr>
+<tr>
+<td><strong>机身终态单次补偿触发门限</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Δ</mi><msub><mi>p</mi><mtext mathvariant="normal">body</mtext></msub><mo>,</mo><mi mathvariant="normal">Δ</mi><msub><mi>θ</mi><mtext mathvariant="normal">body</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\Delta p_{\text{body}}, \Delta \theta_{\text{body}})</annotation></semantics></math></td>
+<td><code>≥ 2.0 cm</code> 或
+<code>≥ 3.0°</code>（仅解锁腰轨迹终态单次）</td>
+<td>补偿双足柔性踝俯仰下沉，防止运动途中连续闭环诱发谐振</td>
+</tr>
+<tr>
+<td><strong>腕旋轴定向抗奇异阻尼</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mtext mathvariant="normal">wrist</mtext></msub><annotation encoding="application/x-tex">\lambda_{\text{wrist}}</annotation></semantics></math></td>
+<td><code>0.35</code>（对比各向同性基线 <code>0.08</code>）</td>
+<td>奇异噪声放大 <code>6.25× -&gt; 1.43×</code>（降幅
+<code>77.1%</code>），竖直支撑力估计 <code>0.000 N</code> 零损失</td>
+</tr>
+<tr>
+<td><strong>工位几何与释放高度安全偏置</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>x</mi><mrow><mi>A</mi><mi>/</mi><mi>C</mi></mrow></msub><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>z</mi><mtext mathvariant="normal">rel</mtext></msub></mrow><annotation encoding="application/x-tex">\Delta x_{A/C},\; \Delta z_{\text{rel}}</annotation></semantics></math></td>
+<td><code>A</code> 区前移 <code>5 cm</code>；<code>C</code> 区前移
+<code>10 cm</code> 且释放抬高 <code>5 cm</code></td>
+<td>匹配深腔可达工作区并为双层柔顺指垫着陆导纳预留缓冲行程</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s3-3-3">3.3.3 解释一次可行、不可行或待确认的判断</h2>
+<p>将空间流形、载荷摩擦锥、<code>49</code>
+候选全序列可解门与环境前置就绪状态合取后，系统对现场操作请求输出结构化的<strong>三值可行性裁决单</strong>：</p>
+<div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>裁决输出态</th>
+<th>现场具体输入情景</th>
+<th>逐层物理约束核验链</th>
+<th>端侧确定性响应与上行诊断解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>可行（<code>FEASIBLE</code>）</strong></td>
+<td>四号双足机在 <code>B2</code> 工位 <code>22 mm</code>
+精停驻留，请求伸入已敞开舱门双臂提取 <code>4.2 kg</code>
+铝合金工装框</td>
+<td>流形一致
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+载荷裕度 <code>+13.8 kg &gt; 0</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
+零空间收肘在第 <code>2</code> 组候选找到 <code>64</code>
+段全序列无碰撞解（立柱最小净距 <code>49 mm &gt; 20 mm</code>）</td>
+<td>锁定 <code>e=12</code>
+租约与操作期惯量快照，平滑进手夹紧（<code>2.45 N/垫</code>），确认台面卸载后按原
+<code>64</code> 段前缀逆序倒放退出</td>
+</tr>
+<tr>
+<td><strong>不可行（<code>INFEASIBLE</code>）</strong></td>
+<td>驻车偏离工位达 <code>280 mm</code> 请求强行前探；或请求客舱
+<code>3.0 kg</code> 限载人形提取 <code>12.0 kg</code> 备件箱</td>
+<td>前者 <code>49</code> 组位置候选均在腰俯仰触及 <code>+30°</code>
+硬上限后仍差 <code>95 mm</code> 无法全序列收敛；后者载荷裕度
+<code>-9.0 kg &lt; 0</code></td>
+<td><strong>整段轨迹零发力拒止</strong>（不伸出半截手臂卡在门边），立即回报
+<code>IK_FULL_SEQ_UNSOLVABLE</code> 或 <code>PAYLOAD_EXCEEDED</code>
+供上层触发重驻车或换机</td>
+</tr>
+<tr>
+<td><strong>待确认（<code>PENDING_HOLD</code>）</strong></td>
+<td>机器人已抱持工装抵达 <code>C1</code> 检测站前缓冲区，但
+<code>C1</code> 独立工装通道显示前序件尚未取走（或置信度
+<code>&lt; 0.25</code>）</td>
+<td>本体几何与夹持力正常，但目标台面交互前置谓词
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">pre</mtext></msub><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">SurfaceFree</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Psi_{\text{pre}}(\text{SurfaceFree})</annotation></semantics></math>
+为假或 <code>Unknown</code></td>
+<td>保持双掌闭链稳定抱持与 <code>200 Hz</code>
+站立平衡，在缓冲区<strong>原地驻留定时复查</strong>，待台面净空确认为真后接续进站安放</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="doc-callout doc-callout--warning" role="note">
+  <div class="doc-callout-title">WARNING · 风险边界</div>
+  <p><strong>退手路径设计边界</strong>：早期实验曾尝试在退手阶段重新调用逆运动学求解「向后直线退
+<code>150 mm</code>」的新笛卡尔路径，但在深腔边缘偶发因雅可比分支跳变无解或肘部外翻碰撞立柱。现行冻结设计规定：<strong>退手仅允许逆序倒放本次刚刚安全进入的已发送关节前缀序列</strong>；由于进入时的关节通道在当前驻车位已证实无碰撞，沿原轨迹时间反演退回能够保证确定性有解且不擦碰门框。</p>
+  
+</aside>
+      </article>
+
+<nav class="doc-pager" aria-label="上下章导航">
+<a class="doc-pager-link doc-pager-link--prev" href="../part3-embodiment/02-capability-contracts.html"><span class="doc-pager-dir">上一章</span><span class="doc-pager-title">3.2 能力契约：怎样把「能做什么」说清楚</span></a>
+<a class="doc-pager-link doc-pager-link--next" href="../part3-embodiment/04-capability-convergence.html"><span class="doc-pager-dir">下一章</span><span class="doc-pager-title">3.4 从声明能力到当前可用能力</span></a>
+</nav>
+    </main>
+
+    <aside class="doc-toc-rail" aria-label="页内导航">
+      <nav id="TOC" role="doc-toc" aria-label="本页目录">
+<ul>
+<li><a href="#s3-3-1" id="toc-s3-3-1">3.3.1
+为什么本体具备能力，现场任务仍可能不可行</a></li>
+<li><a href="#s3-3-2" id="toc-s3-3-2">3.3.2
+将本体能力与环境条件放到同一约束中</a>
+<ul>
+<li><a href="#一非对称腰部硬限位双掌闭链锁距与-49-候选全序列可解门"
+id="toc-一非对称腰部硬限位双掌闭链锁距与-49-候选全序列可解门">一、非对称腰部硬限位、双掌闭链锁距与
+<code>49</code> 候选全序列可解门</a></li>
+<li><a href="#二无腕力传感器下的腕旋轴定向阻尼与柔顺着陆"
+id="toc-二无腕力传感器下的腕旋轴定向阻尼与柔顺着陆">二、无腕力传感器下的腕旋轴定向阻尼与柔顺着陆</a></li>
+</ul></li>
+<li><a href="#s3-3-3" id="toc-s3-3-3">3.3.3
+解释一次可行、不可行或待确认的判断</a></li>
+</ul>
+      </nav>
+    </aside>
+  </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>风行·天枢 v4.0.0 Preview 公开技术文档 · 基于真实源码与分层可复查证据构建</span>
+    <span><a href="../part1-overview/03-architecture-and-interfaces.html">总体架构</a> · <a href="../part1-overview/08-preview-boundaries.html">Preview 边界</a> · <a href="../part7-engineering/01-quickstart.html">快速开始</a></span>
+  </div>
+</footer>
+
+  <dialog id="diagram-lightbox" class="diagram-lightbox" closedby="any" aria-labelledby="diagram-lightbox-title" data-zoom="fit">
+    <div class="diagram-lightbox-frame">
+      <header class="diagram-lightbox-bar">
+        <h1 id="diagram-lightbox-title" class="diagram-lightbox-title">架构矢量图预览</h1>
+        <div class="diagram-lightbox-actions">
+          <div class="diagram-lightbox-zoom-group" role="group" aria-label="缩放比例">
+            <button type="button" class="diagram-lightbox-zoom is-active" data-lightbox-zoom="fit" aria-pressed="true">适配窗口</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="150" aria-pressed="false">150%</button>
+            <button type="button" class="diagram-lightbox-zoom" data-lightbox-zoom="200" aria-pressed="false">200%</button>
+          </div>
+          <button type="button" class="diagram-lightbox-close" data-lightbox-close autofocus aria-label="关闭大图">关闭</button>
+        </div>
+      </header>
+      <div class="diagram-lightbox-stage" id="diagram-lightbox-stage"></div>
+      <div class="diagram-lightbox-detail" id="diagram-lightbox-detail" hidden></div>
+    </div>
+  </dialog>
+</body>
+</html>
