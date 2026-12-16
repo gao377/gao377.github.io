@@ -154,7 +154,7 @@ Containment Theorem）</h3>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒱</mi><mtext mathvariant="normal">affected</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⊆</mo><mrow><mo stretchy="true" form="prefix">{</mo><mspace width="0.167em"></mspace><mi>v</mi><mo>∈</mo><mi>V</mi><mspace width="0.278em"></mspace><mo stretchy="true" form="infix">|</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Assignee</mtext><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>r</mi><mi>k</mi></msub><mspace width="0.278em"></mspace><mo>∨</mo><mspace width="0.278em"></mspace><mo>∃</mo><mi>u</mi><mo>∈</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><mi>u</mi><msubsup><mo>≺</mo><mi mathvariant="script">𝒢</mi><mo>*</mo></msubsup><mi>v</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">}</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>∀</mo><msub><mi>r</mi><mi>j</mi></msub><mo>≠</mo><msub><mi>r</mi><mi>k</mi></msub><mtext mathvariant="normal">（无因果与走廊交集）</mtext><mo>,</mo><mspace width="0.278em"></mspace><mi mathvariant="normal">Δ</mi><mtext mathvariant="normal">State</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathcal{V}_{\text{affected}}(r_k) \subseteq \left\{\, v \in V \;\middle|\; \text{Assignee}(v) = r_k \;\lor\; \exists u \in V(r_k),\; u \prec_{\mathcal{G}}^* v \,\right\}, \qquad \forall r_j \neq r_k \text{（无因果与走廊交集）},\; \Delta \text{State}(r_j) \equiv 0</annotation></semantics></math></p>
 <p>单机异常爆炸半径封闭与分级退化恢复流向如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-blast-radius-containment" data-fig-uid="flow-blast-radius-containment-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 5.6-1：借鉴航空舱段水密隔舱思想，将故障逐级封锁在关节反射环、机内非实时子进程、故障单机原地保持域内，健康友机与全局监控会话持续无感推进。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-blast-radius-containment-v0-drawer-bh_joint" class="diagram-drawer-panel" data-node-drawer="bh_joint" hidden="until-found">
@@ -261,8 +261,8 @@ id="二四级故障空间边界自动退化动作与恢复前提总表">二、�
 <p>全系统故障主权与安全否决层次的架构划分如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="arch-fault-and-sovereignty" data-fig-uid="arch-fault-and-sovereignty-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/arch-fault-and-sovereignty.svg" alt="单机 LOCAL_HOLD 故障隔离域、冻结基线与操作员停机主权" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">单机 LOCAL_HOLD 故障隔离域、冻结基线与操作员停机主权</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="../assets/diagrams/arch-fault-and-sovereignty.svg" alt="单机 LOCAL_HOLD 故障隔离与操作员停机主权" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">单机 LOCAL_HOLD 故障隔离与操作员停机主权</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="arch-fault-and-sovereignty-f0-drawer-fleet_r124" class="diagram-drawer-panel" data-node-drawer="fleet_r124" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -419,7 +419,7 @@ id="二四级故障空间边界自动退化动作与恢复前提总表">二、�
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-fault-and-sovereignty", "title": "单机 LOCAL_HOLD 故障隔离域、冻结基线与操作员停机主权", "kicker": "ARCH 03 · FAULT ISOLATION & STOP SOVEREIGNTY", "meta": "fleet_wide_estop == false · 废除 RTF 0.5 自动停机", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "FAULT ISOLATION DOMAIN", "title": "编队级与单机级局部故障隔离（R3 不牵连邻机）", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "FROZEN BASELINE & STOP SOVEREIGNTY", "title": "冻结运行基线与操作员唯一停机主权", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "fleet_r124", "title": "在途正常编队 (R1/R2/R4)", "role_pill": "RUNNING · 互不牵连", "layer": "Fault Domain · 正常编队", "freq": "独立 多进程 容器", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "isolation"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "fault_r3", "title": "单机异常触发 (如 R3)", "role_pill": "1000 ms 超时 / 位掩码", "layer": "Fault Domain · 单机事件", "freq": "50 Hz 保护检测", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "isolation"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "local_hold", "title": "LOCAL_HOLD 局部保持", "role_pill": "fleet_wide_estop=false", "layer": "Fault Domain · 安全态", "freq": "本机零速制动", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "isolation"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "p0_nocrash", "title": "P0 不静默重启规则", "role_pill": "restart_on_crash=false", "layer": "Fault Domain · 进程治权", "freq": "立即物理制动", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "isolation"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "baseline_chk", "title": "冻结基线只读核验", "role_pill": "GIL 0.0002 s · 禁改 JSON", "layer": "Governance · 基线审计", "freq": "调试前后必跑", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "sovereignty"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "no_rtf_stop", "title": "废除 RTF 0.5 自动停机", "role_pill": "no_rtf_auto_stop: true", "layer": "Governance · 治权裁定", "freq": "无 600 s 步数上限", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "sovereignty"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "op_sovereign", "title": "操作员唯一停机主权", "role_pill": "facrictl stop | close", "layer": "Governance · 停止入口", "freq": "人工显式触发", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "sovereignty"], "target_href": "../part7-engineering/01-quickstart.html#s7-1-2", "same_page": false}], "edges": [{"source": "fault_r3", "target": "local_hold", "label": "仅本机置位", "flow": "isolation", "tone": "terracotta", "dashed": false, "both": false}, {"source": "fault_r3", "target": "p0_nocrash", "label": "崩溃制动", "flow": "isolation", "tone": "ink", "dashed": false, "both": false}, {"source": "fleet_r124", "target": "local_hold", "label": "互不传染", "flow": "isolation", "tone": "forest", "dashed": true, "both": false}, {"source": "baseline_chk", "target": "no_rtf_stop", "label": "授权核查", "flow": "sovereignty", "tone": "ochre", "dashed": false, "both": false}, {"source": "no_rtf_stop", "target": "op_sovereign", "label": "唯一停机权", "flow": "sovereignty", "tone": "forest", "dashed": false, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-fault-and-sovereignty", "title": "单机 LOCAL_HOLD 故障隔离与操作员停机主权", "kicker": "ARCH 03 · FAULT ISOLATION & STOP SOVEREIGNTY", "meta": "单机故障不牵连邻机 · 废除自动停机门限", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "编队级与单机级局部故障隔离", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "冻结运行基线与操作员停机主权", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "fleet_r124", "title": "在途正常编队 (R1/R2/R4)", "role_pill": "RUNNING · 互不牵连", "layer": "Fault Domain · 正常编队", "freq": "独立 多进程 容器", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "isolation"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "fault_r3", "title": "单机异常触发 (如 R3)", "role_pill": "1000 ms 超时 / 位掩码", "layer": "Fault Domain · 单机事件", "freq": "50 Hz 保护检测", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "isolation"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "local_hold", "title": "LOCAL_HOLD 局部保持", "role_pill": "fleet_wide_estop=false", "layer": "Fault Domain · 安全态", "freq": "本机零速制动", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "isolation"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "p0_nocrash", "title": "P0 不静默重启规则", "role_pill": "restart_on_crash=false", "layer": "Fault Domain · 进程治权", "freq": "立即物理制动", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "isolation"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "baseline_chk", "title": "冻结基线只读核验", "role_pill": "GIL 0.0002 s · 禁改 JSON", "layer": "Governance · 基线审计", "freq": "调试前后必跑", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "sovereignty"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "no_rtf_stop", "title": "废除 RTF 0.5 自动停机", "role_pill": "no_rtf_auto_stop: true", "layer": "Governance · 治权裁定", "freq": "无 600 s 步数上限", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "sovereignty"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "op_sovereign", "title": "操作员唯一停机主权", "role_pill": "facrictl stop | close", "layer": "Governance · 停止入口", "freq": "人工显式触发", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "sovereignty"], "target_href": "../part7-engineering/01-quickstart.html#s7-1-2", "same_page": false}], "edges": [{"source": "fault_r3", "target": "local_hold", "label": "仅本机置位", "flow": "isolation", "tone": "terracotta", "dashed": false, "both": false}, {"source": "fault_r3", "target": "p0_nocrash", "label": "崩溃制动", "flow": "isolation", "tone": "ink", "dashed": false, "both": false}, {"source": "fleet_r124", "target": "local_hold", "label": "互不传染", "flow": "isolation", "tone": "forest", "dashed": true, "both": false}, {"source": "baseline_chk", "target": "no_rtf_stop", "label": "授权核查", "flow": "sovereignty", "tone": "ochre", "dashed": false, "both": false}, {"source": "no_rtf_stop", "target": "op_sovereign", "label": "唯一停机权", "flow": "sovereignty", "tone": "forest", "dashed": false, "both": false}]}</script>
 </figure>
 <div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
 <table>
@@ -523,6 +523,22 @@ Responsibility Inheritance）</strong>：
 受控释放核验」路径，做到不掉件、不丢账、不重做、不拖停友机。</li>
 </ul></li>
 </ol>
+<h3 id="非破坏性定向取消与-g1-跌倒自主起立检查点续跑">非破坏性定向取消与
+<code>G1</code> 跌倒自主起立检查点续跑</h3>
+<p>除跨网断连外，运行恢复面还完整闭合了两类关键现场恢复机制：</p>
+<ol type="1">
+<li><strong>非破坏性定向取消与剩余责任保留</strong>：当单机收到定向取消请求时，状态机严格区分
+<strong><code>STOP_PENDING</code>（停止请求仍在途）</strong> 与
+<strong><code>EXECUTION_TERMINAL</code>（能力终态回执已抵达）</strong>
+两种状态，保留在途抓取或工装设备回执并归并核算
+<code>remaining_responsibility</code>
+；只要未获得独立的释放支撑核验，系统绝不将未确认释放的载体视为空手无责任，避免下一轮调度错误清零持物账本。</li>
+<li><strong><code>G1</code>
+跌倒检测、自主起立恢复与任务检查点续跑</strong>：当 <code>G1</code>
+双足本体在强扰动下发生倾倒时，端侧分层跌倒恢复状态机（<code>crates/facri-body-rt/src/recovery_fsm.rs</code>）立即隔离本机控制租约并阻止友机连带停机，按
+<code>Nominal -&gt; FallDebounce -&gt; FallenSettling -&gt; RecoveringSupine / RecoveringProne -&gt; UprightEnvelopeGate -&gt; AmoShadowWarmup -&gt; HandoverBlend -&gt; HandoverVerify -&gt; Nominal</code>
+序列完成自主翻身起立、站姿重稳与余弦增益平滑交接；站稳核验通过后，系统从持久化检查点续接后续未完任务，保证单机跌倒自愈闭环而不引发全局会话级停机。</li>
+</ol>
       </article>
 
 <nav class="doc-pager" aria-label="上下章导航">
@@ -546,7 +562,12 @@ Containment Theorem）</a></li>
 id="toc-二四级故障空间边界自动退化动作与恢复前提总表">二、四级故障空间边界、自动退化动作与恢复前提总表</a></li>
 </ul></li>
 <li><a href="#s5-6-3" id="toc-s5-6-3">5.6.3
-从异常现场恢复，同时保留已完成的事实</a></li>
+从异常现场恢复，同时保留已完成的事实</a>
+<ul>
+<li><a href="#非破坏性定向取消与-g1-跌倒自主起立检查点续跑"
+id="toc-非破坏性定向取消与-g1-跌倒自主起立检查点续跑">非破坏性定向取消与
+<code>G1</code> 跌倒自主起立检查点续跑</a></li>
+</ul></li>
 </ul>
       </nav>
     </aside>

@@ -75,7 +75,7 @@
 Onboarding Qualification
 Ladder）</strong>，每一阶均对应明确的最高运行权限与阻断门禁：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-onboarding-4stage-ladder" data-fig-uid="flow-onboarding-4stage-ladder-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 3.7-1：任何新本体或新控制栈接入系统核心时，无需修改上层任务规划器，但必须逐级通过四道独立准入关卡，每阶仅解锁对应运行权限。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-onboarding-4stage-ladder-v0-drawer-s1_spec" class="diagram-drawer-panel" data-node-drawer="s1_spec" hidden="until-found">
@@ -244,8 +244,8 @@ Ladder）</strong>，每一阶均对应明确的最高运行权限与阻断门�
 接入自己的本体、能力与数据</a>）：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="guide-real-peer-lockstep" data-fig-uid="guide-real-peer-lockstep-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/guide-real-peer-lockstep.svg" alt="robot_r1 auto_task 四阶段对称锁步（Zenoh 审计 / 历史 Domain 126 对照）" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">robot_r1 auto_task 四阶段对称锁步（Zenoh 审计 / 历史 Domain 126 对照）</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="../assets/diagrams/guide-real-peer-lockstep.svg" alt="robot_r1 四阶段对称锁步与 Zenoh 审计通道" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">robot_r1 四阶段对称锁步与 Zenoh 审计通道</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="guide-real-peer-lockstep-f0-drawer-rel_mock" class="diagram-drawer-panel" data-node-drawer="rel_mock" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -424,7 +424,7 @@ Ladder）</strong>，每一阶均对应明确的最高运行权限与阻断门�
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "guide-real-peer-lockstep", "title": "robot_r1 auto_task 四阶段对称锁步（Zenoh 审计 / 历史 Domain 126 对照）", "kicker": "GUIDE 03 · REAL-PEER SYNC & FOUR-STAGE LOCKSTEP", "meta": "Zenoh auto_task_sync · AutoTaskAuditRecord (SIT-01 12 次) · 旧 Domain 126 归档", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "COMPANION RELEASE & FLEET", "title": "伴生发布清单隔离与四机并发范围（仅 R1 接真机）", "tone": "ochre", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "PEER SYNC CHANNEL", "title": "Zenoh auto_task 对称状态同步（旧 Domain 126 归档）", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "FOUR-STAGE LOCKSTEP", "title": "工件转运四阶段对称锁步（双端归 0 才推进）", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "rel_mock", "title": "Mock 伴生发布清单", "role_pill": "peer_origin: MOCK", "layer": "发布门禁 · 默认模拟", "freq": "不可变清单校验", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "rel_real", "title": "Real-Peer 伴生清单", "role_pill": "peer_origin: REAL", "layer": "发布门禁 · 真机白名单", "freq": "仅 --setup factory 生效", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "r1_peer", "title": "robot_r1 外部真机", "role_pill": "dust_dds 对等同步", "layer": "并发范围 · 1 号机", "freq": "真实物理回路", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "bridge", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "r24_fleet", "title": "robot_r2–r4 容器并发", "role_pill": "独立容器 · 故障不传染", "layer": "并发范围 · 2–4 号机", "freq": "容器内并发", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "dds_bridge", "title": "dust_dds peer-link 网桥", "role_pill": "Zenoh auto_task", "layer": "跨域网桥 · dust_dds", "freq": "状态镜像同步", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "bridge", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "stage_01", "title": "Stage 0 -> Stage 1", "role_pill": "0 动作 -> attached", "layer": "四阶段锁步 · 前半程", "freq": "双端同步确认", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "stage_23", "title": "Stage 2 -> Stage 3", "role_pill": "放置 -> 双端归 0", "layer": "四阶段锁步 · 后半程", "freq": "双端归零推进", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "zero_rule", "title": "归零推进与禁重发铁律", "role_pill": "回执 0 != 空闲", "layer": "协议不变量 · 契约", "freq": "严格状态推进", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}], "edges": [{"source": "rel_mock", "target": "rel_real", "label": "隔离", "flow": "release", "tone": "ochre", "dashed": true, "both": false}, {"source": "rel_real", "target": "r1_peer", "label": "白名单", "flow": "release", "tone": "terracotta", "dashed": false, "both": false}, {"source": "r1_peer", "target": "dds_bridge", "label": "auto_task", "flow": "bridge", "tone": "slate", "dashed": false, "both": false}, {"source": "dds_bridge", "target": "stage_01", "label": "0 指令", "flow": "lockstep", "tone": "terracotta", "dashed": false, "both": false}, {"source": "stage_01", "target": "stage_23", "label": "attached", "flow": "lockstep", "tone": "forest", "dashed": false, "both": false}, {"source": "stage_23", "target": "zero_rule", "label": "双端归 0", "flow": "lockstep", "tone": "ink", "dashed": false, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "guide-real-peer-lockstep", "title": "robot_r1 四阶段对称锁步与 Zenoh 审计通道", "kicker": "GUIDE 03 · REAL-PEER SYNC & FOUR-STAGE LOCKSTEP", "meta": "Zenoh auto_task_sync · 历史 Domain 126 已归档", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "伴生发布清单隔离与四机并发范围", "tone": "ochre", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "Zenoh auto_task 对称状态同步", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "", "title": "工件转运四阶段对称锁步", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "rel_mock", "title": "Mock 伴生发布清单", "role_pill": "peer_origin: MOCK", "layer": "发布门禁 · 默认模拟", "freq": "不可变清单校验", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "rel_real", "title": "Real-Peer 伴生清单", "role_pill": "peer_origin: REAL", "layer": "发布门禁 · 真机白名单", "freq": "仅 --setup factory 生效", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "r1_peer", "title": "robot_r1 外部真机", "role_pill": "dust_dds 对等同步", "layer": "并发范围 · 1 号机", "freq": "真实物理回路", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "bridge", "release"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "r24_fleet", "title": "robot_r2–r4 容器并发", "role_pill": "独立容器 · 故障不传染", "layer": "并发范围 · 2–4 号机", "freq": "容器内并发", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all"], "target_href": "../part1-overview/05-mechanisms-and-timescales.html#s1-5-2", "same_page": false}, {"id": "dds_bridge", "title": "dust_dds peer-link 网桥", "role_pill": "Zenoh auto_task", "layer": "跨域网桥 · dust_dds", "freq": "状态镜像同步", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "bridge", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "stage_01", "title": "Stage 0 -> Stage 1", "role_pill": "0 动作 -> attached", "layer": "四阶段锁步 · 前半程", "freq": "双端同步确认", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "stage_23", "title": "Stage 2 -> Stage 3", "role_pill": "放置 -> 双端归 0", "layer": "四阶段锁步 · 后半程", "freq": "双端归零推进", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "zero_rule", "title": "归零推进与禁重发铁律", "role_pill": "回执 0 != 空闲", "layer": "协议不变量 · 契约", "freq": "严格状态推进", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_03", "flows": ["all", "lockstep"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}], "edges": [{"source": "rel_mock", "target": "rel_real", "label": "隔离", "flow": "release", "tone": "ochre", "dashed": true, "both": false}, {"source": "rel_real", "target": "r1_peer", "label": "白名单", "flow": "release", "tone": "terracotta", "dashed": false, "both": false}, {"source": "r1_peer", "target": "dds_bridge", "label": "auto_task", "flow": "bridge", "tone": "slate", "dashed": false, "both": false}, {"source": "dds_bridge", "target": "stage_01", "label": "0 指令", "flow": "lockstep", "tone": "terracotta", "dashed": false, "both": false}, {"source": "stage_01", "target": "stage_23", "label": "attached", "flow": "lockstep", "tone": "forest", "dashed": false, "both": false}, {"source": "stage_23", "target": "zero_rule", "label": "双端归 0", "flow": "lockstep", "tone": "ink", "dashed": false, "both": false}]}</script>
 </figure>
 <ol type="1">
 <li><strong>工序一：编写四层声明式本体清单与保守胶囊分解</strong>。测定连杆惯量、非对称安全关节限位、外包真实连杆外廓的胶囊碰撞包络
@@ -570,6 +570,29 @@ SDK 耦合与轴序防错已通过 <code>T2/T3</code>
 </tbody>
 </table>
 </div>
+<h3
+id="十二月新增本体接入与全身技能准入边界">十二月新增本体接入与全身技能准入边界</h3>
+<p>在 <code>2026-12</code> 迭代中，三项新增本体与技能管线严格按上述
+<code>S1 -&gt; S4</code> 阶梯定界，不越级套用历史资格：</p>
+<ol type="1">
+<li><strong>单段人类演示视频五点 <code>SE(3)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>ATLAS</code> <code>31</code> 轴全身技能管线</strong>：由
+<code>crates/facri-system-core/src/rsi_video_learning.rs</code>、<code>crates/facri-motion-plan/src/motion_editing/mod.rs</code>
+与 <code>tools/video_skill_pipeline</code>
+构成，产出的走廊弯腰取杯与搬箱全身技能须先通过 <code>7</code>
+项结构与运动学门禁（<code>evaluate_7point_gate</code>），并在纯接触数字孪生走廊场景（无
+<code>PhysicsFixedJoint</code>）验证后方准入 <code>S4-Sim</code>
+技能目录。</li>
+<li><strong>Unitree G1
+实机双构型导览接入</strong>：完成定位/行走底盘与上肢导览讲解状态协同、安全倾角门禁及腰部斜率限幅的集成接通，支持
+<code>4</code> 区块 <code>9</code>
+站位导览编排与静态展品互斥守卫；真机全流程常态化放行仍受
+<code>S4-Real</code> 现场签批约束。</li>
+<li><strong>M20（<code>RK3588</code>）四足基础运动接入</strong>：在统一
+<code>HAL</code>
+防腐边界下对齐速度控制租约、看门狗时限与只读观测桥接（<code>crates/facri-bag/src/bin/facri-m20-observer.rs</code>）；在缺少指定策略权重期间保持运动禁用（<code>active: false</code>）与只读状态观测，不越权签发未核验运动租约。</li>
+</ol>
 <aside class="doc-callout doc-callout--warning" role="note">
   <div class="doc-callout-title">WARNING · 风险边界</div>
   <p><strong>第三部分边界小结</strong>：本体构型决定了智能作用于物理世界的几何与力学可行域。结合第二部分带血缘的世界五元组与第三部分单调收敛的本体能力半格，第四部分将阐述认知智能体如何在不越过物理安全边界的前提下，将开放任务意图编译为多机协同任务图。</p>
@@ -591,7 +614,11 @@ SDK 耦合与轴序防错已通过 <code>T2/T3</code>
 <li><a href="#s3-7-2" id="toc-s3-7-2">3.7.2
 从本体描述到能力验证的接入路径</a></li>
 <li><a href="#s3-7-3" id="toc-s3-7-3">3.7.3
-给出可查证、可更新的能力资格说明</a></li>
+给出可查证、可更新的能力资格说明</a>
+<ul>
+<li><a href="#十二月新增本体接入与全身技能准入边界"
+id="toc-十二月新增本体接入与全身技能准入边界">十二月新增本体接入与全身技能准入边界</a></li>
+</ul></li>
 </ul>
       </nav>
     </aside>

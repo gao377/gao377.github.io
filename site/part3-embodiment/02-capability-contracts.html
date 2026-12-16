@@ -92,7 +92,169 @@ s · FACTORY-20261123T015358-4026 · SHA256:27ff847cc3）</span><span
 class="doc-media-badge">PHYSICAL_SIM</span>
 </figcaption>
 </figure>
-<p>因此，具身能力建模需要放弃无约束的裸函数名，用可计算、可证伪的连续时间物理契约明确界定前置物理条件、独占自由度与空间租约、过程安全不变式以及异源完成判据。</p>
+<p>因此，具身能力建模需要放弃无约束的裸函数名，用可计算、可证伪的连续时间物理契约明确界定前置物理条件、独占自由度与空间租约、过程安全不变式以及异源完成判据。跨构型三层单调能力综合与纯接触物理基线的协同结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="portal-embodiment-contact" data-fig-uid="portal-embodiment-contact-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/portal-embodiment-contact.svg" alt="三层单调构型综合与零吸附纯接触物理基线" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">三层单调构型综合与零吸附纯接触物理基线</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="portal-embodiment-contact-f0-drawer-l1_yaml" class="diagram-drawer-panel" data-node-drawer="l1_yaml" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L1 · 静态本体构型</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">构型源头 · Config · 启动期 SHA-256 验签</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L1 · 静态本体构型」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">以 YAML 声明 4D 形态分类、9 组关节切片、Affordance 位掩码与资源权重。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>声明式规约 + 权威配置单真源</dd></div>
+      <div><dt>边界约束</dt><dd>覆盖 FACRI(31)、RP1(40)、G2(32)、M20(16) 及 4 型 UGV(5)；严禁继承 G1 资格</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/01-embodiment-representation.html#s3-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-embodiment-contact-f0-drawer-hal_probe" class="diagram-drawer-panel" data-node-drawer="hal_probe" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">HAL · 硬件能力探测</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">构型实测 · HAL · 启动握手探测</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「HAL · 硬件能力探测」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在加载 .so 插件后读取物理真实到位自由度与传感标志，自动清零缺失硬件位。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III C ABI 插件探针</dd></div>
+      <div><dt>边界约束</dt><dd>实测 active_dofs 与 HalCapBit (IMU/LiDAR3D/RGB/WristFt/Dexhand)</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-embodiment-contact-f0-drawer-l2_scene" class="diagram-drawer-panel" data-node-drawer="l2_scene" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">L2 · 场景策略收窄</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">场景策略 · Manifest · 场景加载绑定</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「L2 · 场景策略收窄」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">按任务场景裁剪可用能力，绝不允许场景配置越权开启本体或硬件未具备的能力。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单调约束过滤</dd></div>
+      <div><dt>边界约束</dt><dd>通过 disabled_cap_bits 与 SurfaceConstraintSpec 收窄作业面与窄廊边界</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/04-capability-convergence.html#s3-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-embodiment-contact-f0-drawer-cap_synth" class="diagram-drawer-panel" data-node-drawer="cap_synth" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">CapabilitySynthesizer</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">单调综合 · Core · 初始化写入 SHM</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「CapabilitySynthesizer」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">计算三层能力严格交集并导出标准化 AgentRegistration，实现 9 型异构载体零核心代码分叉。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单调交集格 + POD 二进制契约</dd></div>
+      <div><dt>边界约束</dt><dd>EmbodimentSpec (0x454D4553) 注入 embodiment_spec.shm 供 P0–P3 共享</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/01-embodiment-representation.html#s3-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-embodiment-contact-f0-drawer-dual_pads" class="diagram-drawer-panel" data-node-drawer="dual_pads" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">双层柔顺指垫接触</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">物理接触 · MuJoCo 4.0.1 · 0.625 ms 内步 (8 substeps)</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「双层柔顺指垫接触」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">通过真实弹性挤压与六维摩擦扭矩实现抗滑移夹持，彻底消除刚性吸附作弊。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>六维摩擦锥 + 前垫/背衬双层建模</dd></div>
+      <div><dt>边界约束</dt><dd>study_pad_front (35x1.8x26 mm) + study_pad_stop；废除全部 &lt;weld&gt; 刚体吸附</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/04-digital-twin-modeling.html#s2-4-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-embodiment-contact-f0-drawer-arm_admit" class="diagram-drawer-panel" data-node-drawer="arm_admit" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">纯臂雅可比导纳</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">柔顺控制 · P2/P0 · 200 Hz 力位回路</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「纯臂雅可比导纳」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">由纯臂 7 轴雅可比估计末端接触力矩并驱动导纳着陆，确保工件平稳落座。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>纯臂雅可比投影 + 触底状态机</dd></div>
+      <div><dt>边界约束</dt><dd>剔除腰部耦合；TouchdownGuard fz &gt;= 0.90 N 驻留 0.08 s 后真实 OPEN 释放</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part3-embodiment/03-physical-constraints.html#s3-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="portal-embodiment-contact-f0-drawer-cad_bench" class="diagram-drawer-panel" data-node-drawer="cad_bench" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">510/510 纯接触基准</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">实证基准 · L3 SIM · 859,974 ticks 连续统计</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「510/510 纯接触基准」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">以连续物理执行与自由悬停防滑移测试证实纯接触操作稳定性，边界标为 SIM_SAL。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>纯接触回路复验</dd></div>
+      <div><dt>边界约束</dt><dd>589,400 次 COAL 扫描零穿插；70+440=510/510 PASS；指端速率 &lt;= 0.15716 m/s</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part6-verification/05-verification-tiers.html#s6-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "portal-embodiment-contact", "title": "三层单调构型综合与零吸附纯接触物理基线", "kicker": "PORTAL VIEW 03 · MONOTONIC EMBODIMENT & PURE CONTACT", "meta": "9 类构型零核心分叉 · 510/510 纯接触通过", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "L1 ∧ HAL ∧ L2 声明式构型单调交集综合", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "双层柔顺指垫与零虚拟焊点纯力控基准", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "l1_yaml", "title": "L1 · 静态本体构型", "role_pill": "9 型 description.yaml", "layer": "构型源头 · Config", "freq": "启动期 SHA-256 验签", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "spec"], "target_href": "../part3-embodiment/01-embodiment-representation.html#s3-1-1", "same_page": false}, {"id": "hal_probe", "title": "HAL · 硬件能力探测", "role_pill": "query_caps 实测", "layer": "构型实测 · HAL", "freq": "启动握手探测", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "spec"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": false}, {"id": "l2_scene", "title": "L2 · 场景策略收窄", "role_pill": "factory / c919 开关", "layer": "场景策略 · Manifest", "freq": "场景加载绑定", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "spec"], "target_href": "../part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": false}, {"id": "cap_synth", "title": "CapabilitySynthesizer", "role_pill": "L1 ∧ HAL ∧ L2", "layer": "单调综合 · Core", "freq": "初始化写入 SHM", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "contact", "spec"], "target_href": "../part3-embodiment/01-embodiment-representation.html#s3-1-1", "same_page": false}, {"id": "dual_pads", "title": "双层柔顺指垫接触", "role_pill": "condim=6 · 零 weld", "layer": "物理接触 · MuJoCo 4.0.1", "freq": "0.625 ms 内步 (8 substeps)", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "contact"], "target_href": "../part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "arm_admit", "title": "纯臂雅可比导纳", "role_pill": "7-DOF · 0.12 Nm 死区", "layer": "柔顺控制 · P2/P0", "freq": "200 Hz 力位回路", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "contact"], "target_href": "../part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": false}, {"id": "cad_bench", "title": "510/510 纯接触基准", "role_pill": "448 接触对 · 零穿插", "layer": "实证基准 · L3 SIM", "freq": "859,974 ticks 连续统计", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "contact"], "target_href": "../part6-verification/05-verification-tiers.html#s6-5-2", "same_page": false}], "edges": [{"source": "l1_yaml", "target": "cap_synth", "label": "SHA-256", "flow": "spec", "tone": "ink", "dashed": false, "both": false}, {"source": "hal_probe", "target": "cap_synth", "label": "实测能力", "flow": "spec", "tone": "forest", "dashed": false, "both": false}, {"source": "l2_scene", "target": "cap_synth", "label": "场景裁剪", "flow": "spec", "tone": "ochre", "dashed": false, "both": false}, {"source": "cap_synth", "target": "arm_admit", "label": "Affordance 契约", "flow": "contact", "tone": "slate", "dashed": true, "both": false}, {"source": "dual_pads", "target": "arm_admit", "label": "condim=6", "flow": "contact", "tone": "terracotta", "dashed": false, "both": false}, {"source": "arm_admit", "target": "cad_bench", "label": "fz>=0.90 N", "flow": "contact", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
 <h2 id="s3-2-2">3.2.2 用前置条件、作用对象和结果定义能力</h2>
 <p>借鉴程序形式化验证中的霍尔逻辑（Hoare
 Logic）与混合系统信号时序逻辑（Signal Temporal Logic,
@@ -119,7 +281,7 @@ STL），风行·天枢将每项标准原子能力
 <p>能力契约六元组从前置准入、全程 <code>200 Hz</code>
 不变式巡检到异源后置达成或安全退避的状态流转如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-hoare-contract-sextuple" data-fig-uid="flow-hoare-contract-sextuple-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 3.2-1：标准原子能力不是黑盒函数名，而是由前置准入条件 Pre、全程不变式 Inv、资源租约 Res、到期时限 T_max、后置达成谓词 Post 与确定性退避态 Fail 组成的闭环契约。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-hoare-contract-sextuple-v0-drawer-c_pre" class="diagram-drawer-panel" data-node-drawer="c_pre" hidden="until-found">

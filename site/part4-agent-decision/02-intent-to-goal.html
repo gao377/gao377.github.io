@@ -109,7 +109,7 @@ class="doc-media-badge">SYSTEM_INTERACTION_AND_GROUNDING</span>
 Speech-Act Triage
 FSM）</strong>处理输入话语。四条互斥处理通路的状态转移关系如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-speech-act-fsm" data-fig-uid="flow-speech-act-fsm-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 4.2-1：严禁将模糊自然语言直接映射为试探性机械动作；语言理解层首先按言语行为完备性与物理合法性四路分流，前三条分支严格保持世界物理状态零变更。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-speech-act-fsm-v0-drawer-utt_in" class="diagram-drawer-panel" data-node-drawer="utt_in" hidden="until-found">
@@ -246,6 +246,174 @@ FSM）</strong>处理输入话语。四条互斥处理通路的状态转移关�
 </div>
 </div>
   <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "flow-speech-act-fsm", "kicker": "L2 INTENT TRIAGE · ZERO-SIDE-EFFECT SPEECH-ACT STATE MACHINE", "title": "自然语言言语行为四分支分流状态机（未核准前严格零物理副作用）", "meta": "闲聊问答 / 歧义追问 / 安全拒止 / 结构化任务编译", "rankdir": "TB", "nodes": [{"id": "utt_in", "title": "抗噪语音/文本原始话语输入", "role_pill": "说话人分离 + 实时态势快照", "layer": "Input · Utterance", "freq": "事件触发", "tone": "card", "status": "I", "dashed": false, "flows": ["all"], "pattern": "绑定当前世界五元组只读摘要 W_ro", "contracts": "排队上限受控，不阻塞底层运行态", "summary": "接收现场操作员的自然语言输入。", "target": "part4-agent-decision/02-intent-to-goal.html#s4-2-1", "target_href": "../part4-agent-decision/02-intent-to-goal.html#s4-2-1", "same_page": true}, {"id": "act_cls", "title": "言语行为与槽位完备性判别核", "role_pill": "意图分类 ∧ 实体消歧", "layer": "Classifier · Speech Act", "freq": "配额沙箱", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "评估动作类型、目标工位/工件指代唯一性", "contracts": "指代存在 ≥2 个候选或置信不足一律禁止猜选", "summary": "区分查询对话、欠定指令、越界要求与完备作业意图。", "target": "part4-agent-decision/02-intent-to-goal.html#s4-2-1", "target_href": "../part4-agent-decision/02-intent-to-goal.html#s4-2-1", "same_page": true}, {"id": "b_query", "title": "分支一：纯态势问答与解释", "role_pill": "零物理写操作 · 只读检索", "layer": "Branch 1 · Informative", "freq": "ΔW_phys = 0", "tone": "slate", "status": "I", "dashed": false, "flows": ["all"], "pattern": "查询当前工位进度、故障原因或能力状态", "contracts": "严禁触发任何租约申请或任务队列变更", "summary": "直接合成语音/文本答复返回操作员。", "target": "part4-agent-decision/02-intent-to-goal.html#s4-2-2", "target_href": "../part4-agent-decision/02-intent-to-goal.html#s4-2-2", "same_page": true}, {"id": "b_clarify", "title": "分支二：欠定槽位最小追问", "role_pill": "挂起草稿 · 定向澄清", "layer": "Branch 2 · Clarification", "freq": "ΔW_phys = 0", "tone": "ochre", "status": "I", "dashed": false, "flows": ["all"], "pattern": "针对缺失工位号或重名目标生成单句精确反问", "contracts": "草稿保留会话上下文但绝不下发前缀试探动作", "summary": "等待操作员补充消歧信息后再重入判别。", "target": "part4-agent-decision/02-intent-to-goal.html#s4-2-2", "target_href": "../part4-agent-decision/02-intent-to-goal.html#s4-2-2", "same_page": true}, {"id": "b_reject", "title": "分支三：越界或违约指令拒止", "role_pill": "附带冲突公理说明", "layer": "Branch 3 · Safe Reject", "freq": "ΔW_phys = 0", "tone": "terracotta", "status": "I", "dashed": false, "flows": ["all"], "pattern": "拦截跨非连通流形、超载或违背互斥锁的请求", "contracts": "明确告知被违反的物理/安全约束条目", "summary": "从源头阻断不安全意图进入任务编译器。", "target": "part4-agent-decision/02-intent-to-goal.html#s4-2-3", "target_href": "../part4-agent-decision/02-intent-to-goal.html#s4-2-3", "same_page": true}, {"id": "b_compile", "title": "分支四：完备任务契约图编译", "role_pill": "进入确定性守恒核查", "layer": "Branch 4 · Executable", "freq": "提议晋升", "tone": "forest", "status": "I", "dashed": false, "flows": ["all"], "pattern": "槽位唯一且类型合法，移交任务图编译器", "contracts": "仍须通过持物守恒与空间锁静态校验方可派发", "summary": "唯一允许进入后续规划与执行管道的出口。", "target": "part4-agent-decision/02-intent-to-goal.html#s4-2-3", "target_href": "../part4-agent-decision/02-intent-to-goal.html#s4-2-3", "same_page": true}], "edges": [{"source": "utt_in", "target": "act_cls", "label": "注入在线态势摘要", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "act_cls", "target": "b_query", "label": "状态查询类言语", "tone": "slate", "flow": "all", "dashed": false, "both": false}, {"source": "act_cls", "target": "b_clarify", "label": "指代模糊 / 缺关键槽位", "tone": "ochre", "flow": "all", "dashed": false, "both": false}, {"source": "b_clarify", "target": "act_cls", "label": "补充澄清槽位", "tone": "ochre", "flow": "all", "dashed": true, "both": false}, {"source": "act_cls", "target": "b_reject", "label": "违反流形或负载红线", "tone": "terracotta", "flow": "all", "dashed": false, "both": false}, {"source": "act_cls", "target": "b_compile", "label": "指代唯一 ∧ 语义完备", "tone": "forest", "flow": "all", "dashed": false, "both": false}]}</script>
+</figure>
+<p>为防止高并发语音流、态势界面与大模型推理互相拖垮，<code>:18640</code>
+协作门户与 <code>:18641</code> 系统核心之间通过 <code>Queue(32)</code>
+有界队列、周期 <code>20 ms</code> 异步排空（Async
+Drain）、配额信号量（<code>ModelGateway :18080</code>）及只读
+<code>SSE</code>
+推流完成输入与推理隔离，其网关异步排空与背压结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-gateway-async-drain" data-fig-uid="sub-gateway-async-drain-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/sub-gateway-async-drain.svg" alt="交互网关异步排空与背压隔离通路" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">交互网关异步排空与背压隔离通路</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="sub-gateway-async-drain-f0-drawer-voice_ui" class="diagram-drawer-panel" data-node-drawer="voice_ui" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">车间语音交互终端</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gateway · 语音入口 · 实时音频分帧</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「车间语音交互终端」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把连续声学流转为规范文本意图，避免阻塞下游规划线程。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>流式音频状态适配器</dd></div>
+      <div><dt>边界约束</dt><dd>处理 /api/audio/{transcribe,speak} 与 /api/say，内置回声门禁与短时记忆</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-gateway-async-drain-f0-drawer-web_c01" class="diagram-drawer-panel" data-node-drawer="web_c01" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">态势台受控任务入口</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Gateway · Web 入口 · 人机交互事件</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「态势台受控任务入口」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为操作员提供统一文字指令入口，不直接构造底层控制包。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单一条件语义输入栏</dd></div>
+      <div><dt>边界约束</dt><dd>仅在 LIVE 且显式启用控制时激活；提交自然语言指令或任务取消请求</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-gateway-async-drain-f0-drawer-gw_origin" class="diagram-drawer-panel" data-node-drawer="gw_origin" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">同源与会话权限守门器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">InteractionGateway · 边界 · 每请求校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「同源与会话权限守门器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在 HTTP 入口处阻断跨站请求伪造与未授权写入。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>守门代理模式</dd></div>
+      <div><dt>边界约束</dt><dd>仅监听 127.0.0.1:8090；拦截跨源 Origin 与非法方法，保护本地编排接口</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-gateway-async-drain-f0-drawer-gw_queue" class="diagram-drawer-panel" data-node-drawer="gw_queue" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">有界队列 Queue(32)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">InteractionGateway · 缓冲 · O(1) 并发入队</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「有界队列 Queue(32)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">将突发语音识别或用户连击请求限制在固定容量缓冲区内。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>背压有界生产者-消费者</dd></div>
+      <div><dt>边界约束</dt><dd>队列满载时提供确定性背压响应，防止突发请求堆积撑爆系统内存</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-gateway-async-drain-f0-drawer-gw_drain" class="diagram-drawer-panel" data-node-drawer="gw_drain" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">20 ms Drain 排空器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">InteractionGateway · 排空 · 20 ms 周期排空</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「20 ms Drain 排空器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">平滑调度突发交互请求并限制单次排空开销，维持 GIL 响应度。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>批处理步进排空</dd></div>
+      <div><dt>边界约束</dt><dd>每 20 ms 最多排空 8 条入队请求；单条编排超时上限 8 s</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-gateway-async-drain-f0-drawer-sse_hub" class="diagram-drawer-panel" data-node-drawer="sse_hub" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">LiveHub SSE 只读流</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">InteractionGateway · 推送 · 非阻塞状态广播</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「LiveHub SSE 只读流」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保多客户端同步观测态势而不会反过来拖慢调度循环。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>发布-订阅只读推流</dd></div>
+      <div><dt>边界约束</dt><dd>向 :8088 与 :18640 单向广播系统任务与对话状态，不包含控制句柄</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/02-intent-to-goal.html#s4-2-2" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="sub-gateway-async-drain-f0-drawer-sys_bus" class="diagram-drawer-panel" data-node-drawer="sys_bus" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">TeamPlanner 调度消费</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">facri-system-core · 下游接收 · 按任务编排</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「TeamPlanner 调度消费」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把语音与文字意图转化为结构化多机协作计划。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>解耦下游消费者</dd></div>
+      <div><dt>边界约束</dt><dd>仅接收经队列整形后的合法语义请求，与 200 Hz 端侧控制环彻底隔离</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="sub-model-roi-firewall">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-gateway-async-drain", "title": "交互网关异步排空与背压隔离通路", "kicker": "L3 SUBSYSTEM 02A · INTERACTION GATEWAY ASYNC DRAIN", "meta": ":18640 门户 → :18641 系统核 → :18080 配额信号量", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "人机前端入口", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "只读分流、草稿确认与 Queue(32) 有界队列", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "", "title": "编排消费与 SSE 只读推流", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "voice_ui", "title": "车间语音交互终端", "role_pill": "说话人分离 · 流式播报", "layer": "Gateway · 语音入口", "freq": "实时音频分帧", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "ingress", "stream"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "web_c01", "title": "态势台受控任务入口", "role_pill": "仅限实时在线态授权", "layer": "Gateway · Web 入口", "freq": "人机交互事件", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "ingress"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-1", "same_page": false}, {"id": "gw_origin", "title": "同源与会话权限守门器", "role_pill": "跨源与回放写入拦截", "layer": "InteractionGateway · 边界", "freq": "每请求校验", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "drain", "ingress"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "gw_queue", "title": "有界队列 Queue(32)", "role_pill": "maxsize=32 · 背压保护", "layer": "InteractionGateway · 缓冲", "freq": "O(1) 并发入队", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "drain"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "gw_drain", "title": "20 ms Drain 排空器", "role_pill": "每次 <=8 条 · 8s 超时", "layer": "InteractionGateway · 排空", "freq": "20 ms 周期排空", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "drain"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-1", "same_page": false}, {"id": "sys_bus", "title": "TeamPlanner 调度消费", "role_pill": "5D 编译 / 取消", "layer": "facri-system-core · 下游接收", "freq": "按任务编排", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "drain", "stream"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "sse_hub", "title": "LiveHub SSE 只读流", "role_pill": "/api/live/stream", "layer": "InteractionGateway · 推送", "freq": "非阻塞状态广播", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_03", "flows": ["all", "stream"], "target_href": "../part4-agent-decision/02-intent-to-goal.html#s4-2-2", "same_page": true}], "edges": [{"source": "voice_ui", "target": "gw_origin", "label": "ASR 文本", "flow": "ingress", "tone": "slate", "dashed": false, "both": false}, {"source": "web_c01", "target": "gw_origin", "label": "C01 指令", "flow": "ingress", "tone": "slate", "dashed": false, "both": false}, {"source": "gw_origin", "target": "gw_queue", "label": "Origin OK", "flow": "drain", "tone": "terracotta", "dashed": false, "both": false}, {"source": "gw_queue", "target": "gw_drain", "label": "<=8/拍", "flow": "drain", "tone": "ink", "dashed": false, "both": false}, {"source": "gw_drain", "target": "sys_bus", "label": "8 s 超时", "flow": "drain", "tone": "forest", "dashed": false, "both": false}, {"source": "sys_bus", "target": "sse_hub", "label": "状态回执", "flow": "stream", "tone": "slate", "dashed": true, "both": false}, {"source": "sse_hub", "target": "voice_ui", "label": "只读 SSE", "flow": "stream", "tone": "slate", "dashed": true, "both": false}]}</script>
 </figure>
 <h3
 id="一四分支状态转移算子与前三支零物理副作用性质">一、四分支状态转移算子与前三支零物理副作用性质</h3>
