@@ -136,8 +136,8 @@ Offline Evolution Pipeline）</strong>。</p>
 健康看门狗自动回滚的治理架构如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-system-offline-rsi" data-fig-uid="sub-system-offline-rsi-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/sub-system-offline-rsi.svg" alt="SystemApp 离线 RSI 沙箱: 只读反思 -&amp;gt; 候选演化 -&amp;gt; 对照门禁 -&amp;gt; 人工采纳" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">SystemApp 离线 RSI 沙箱: 只读反思 -&gt; 候选演化 -&gt; 对照门禁 -&gt; 人工采纳</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="../assets/diagrams/sub-system-offline-rsi.svg" alt="离线受约束演化沙箱与双槽回滚回路" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">离线受约束演化沙箱与双槽回滚回路</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="sub-system-offline-rsi-f0-drawer-rsi_evid" class="diagram-drawer-panel" data-node-drawer="rsi_evid" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -272,7 +272,7 @@ Offline Evolution Pipeline）</strong>。</p>
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-system-offline-rsi", "title": "SystemApp 离线 RSI 沙箱: 只读反思 -> 候选演化 -> 对照门禁 -> 人工采纳", "kicker": "L3 SUBSYSTEM 01B · CONSTRAINED OFFLINE RSI SANDBOX", "meta": "严禁绕过离线门禁 · 严禁热改在线电机或保护参数", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "CONSTRAINED OFFLINE SANDBOX (NO ONLINE HOT-PATCHING)", "title": "受约束离线自我演化安全回路", "tone": "terracotta", "dashed": false, "note": ""}], "nodes": [{"id": "rsi_evid", "title": "1. EvidenceStore 样本", "role_pill": "真实失败包 (如 R4 V0)", "layer": "Offline RSI · 证据输入", "freq": "只读历史切片", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose"], "target_href": "../part6-verification/07-constrained-evolution.html#s6-7-2", "same_page": true}, {"id": "rsi_reflect", "title": "2. ReflectionEngine", "role_pill": "只读诊断反思引擎", "layer": "Offline RSI · 归因分析", "freq": "只读分析 · 不写运行态", "status": "P", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose", "sandbox"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "rsi_model", "title": "3. 离线反思推理通道", "role_pill": "独立单并发配额隔离", "layer": "Offline RSI · 推理资源", "freq": "独立信号量配额=1", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "rsi_evol", "title": "4. EvolutionManager", "role_pill": "候选补丁生命周期", "layer": "Offline RSI · 候选演化", "freq": "候选 / 评估 / 回滚", "status": "P", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "gate", "sandbox"], "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-2", "same_page": false}, {"id": "rsi_sandbox", "title": "5. T0–T3 离线对照门禁", "role_pill": "R4 V0 FAIL -> V1 PASS", "layer": "Offline RSI · 回归复验", "freq": "基线 + 对照复验", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "gate"], "target_href": "../part6-verification/07-constrained-evolution.html#s6-7-2", "same_page": true}, {"id": "rsi_adopt", "title": "6. 人类审查采纳/回滚", "role_pill": "更新 SkillCatalog", "layer": "Offline RSI · 发布批准", "freq": "显式人工签发", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "gate"], "target_href": "../part6-verification/02-independent-verification.html#s6-2-2", "same_page": false}], "edges": [{"source": "rsi_evid", "target": "rsi_reflect", "label": "失败切片", "flow": "diagnose", "tone": "terracotta", "dashed": false, "both": false}, {"source": "rsi_reflect", "target": "rsi_model", "label": "RSI=1", "flow": "diagnose", "tone": "slate", "dashed": true, "both": false}, {"source": "rsi_reflect", "target": "rsi_evol", "label": "假设", "flow": "sandbox", "tone": "terracotta", "dashed": false, "both": false}, {"source": "rsi_evol", "target": "rsi_sandbox", "label": "成对复验", "flow": "gate", "tone": "forest", "dashed": false, "both": false}, {"source": "rsi_sandbox", "target": "rsi_adopt", "label": "PASS 提交", "flow": "gate", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-system-offline-rsi", "title": "离线受约束演化沙箱与双槽回滚回路", "kicker": "L3 SUBSYSTEM 01B · CONSTRAINED OFFLINE RSI SANDBOX", "meta": "严禁绕过离线门禁 · 严禁热改在线电机或保护参数", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "只读反思、离线对照门禁与人工采纳回路", "tone": "terracotta", "dashed": false, "note": ""}], "nodes": [{"id": "rsi_evid", "title": "1. EvidenceStore 样本", "role_pill": "真实失败包 (如 R4 V0)", "layer": "Offline RSI · 证据输入", "freq": "只读历史切片", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose"], "target_href": "../part6-verification/07-constrained-evolution.html#s6-7-2", "same_page": true}, {"id": "rsi_reflect", "title": "2. ReflectionEngine", "role_pill": "只读诊断反思引擎", "layer": "Offline RSI · 归因分析", "freq": "只读分析 · 不写运行态", "status": "P", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose", "sandbox"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "rsi_model", "title": "3. 离线反思推理通道", "role_pill": "独立单并发配额隔离", "layer": "Offline RSI · 推理资源", "freq": "独立信号量配额=1", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "diagnose"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "rsi_evol", "title": "4. EvolutionManager", "role_pill": "候选补丁生命周期", "layer": "Offline RSI · 候选演化", "freq": "候选 / 评估 / 回滚", "status": "P", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "gate", "sandbox"], "target_href": "../part4-agent-decision/04-task-modeling.html#s4-4-2", "same_page": false}, {"id": "rsi_sandbox", "title": "5. T0–T3 离线对照门禁", "role_pill": "R4 V0 FAIL -> V1 PASS", "layer": "Offline RSI · 回归复验", "freq": "基线 + 对照复验", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "gate"], "target_href": "../part6-verification/07-constrained-evolution.html#s6-7-2", "same_page": true}, {"id": "rsi_adopt", "title": "6. 人类审查采纳/回滚", "role_pill": "更新 SkillCatalog", "layer": "Offline RSI · 发布批准", "freq": "显式人工签发", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "gate"], "target_href": "../part6-verification/02-independent-verification.html#s6-2-2", "same_page": false}], "edges": [{"source": "rsi_evid", "target": "rsi_reflect", "label": "失败切片", "flow": "diagnose", "tone": "terracotta", "dashed": false, "both": false}, {"source": "rsi_reflect", "target": "rsi_model", "label": "RSI=1", "flow": "diagnose", "tone": "slate", "dashed": true, "both": false}, {"source": "rsi_reflect", "target": "rsi_evol", "label": "假设", "flow": "sandbox", "tone": "terracotta", "dashed": false, "both": false}, {"source": "rsi_evol", "target": "rsi_sandbox", "label": "成对复验", "flow": "gate", "tone": "forest", "dashed": false, "both": false}, {"source": "rsi_sandbox", "target": "rsi_adopt", "label": "PASS 提交", "flow": "gate", "tone": "terracotta", "dashed": false, "both": false}]}</script>
 </figure>
 <h3
 id="一四道制度门禁的权限边界与准入方程">一、四道制度门禁的权限边界与准入方程</h3>
@@ -325,6 +325,27 @@ Ledger）</strong>：
 周期抖动健康基线与跨网心跳握手；任一指标未达标或确认超时，底层引导看门狗自动回切至原稳定槽位
 <code>Slot A</code> 。</li>
 </ul></li>
+</ol>
+<h3
+id="二持久化演化账本7-项视频门禁与诚实资格边界">二、持久化演化账本、<code>7</code>
+项视频门禁与诚实资格边界</h3>
+<p>在存储实现与科学定界层面，演化引擎（<code>EvolutionManager</code>）与边缘视频技能学习服务遵循三项硬性约束：</p>
+<ol type="1">
+<li><strong>持久化演化账本与先写盘后发布原子性</strong>：<code>EvolutionManager</code>
+沿运行数据目录持久化追加 <code>candidates.jsonl</code> 与
+<code>planning-skills.jsonl</code> 账本（每条记录内嵌
+<code>content_sha256</code>
+内容摘要）；任何状态跃迁均须<strong>先同步写入磁盘再发布内存状态</strong>，若磁盘持久化失败则直接返回
+<code>503</code>
+错误并保持原内存状态不变，确保进程重启后完整恢复全部成功与失败演进历史。</li>
+<li><strong>边缘视频技能学习 <code>7</code>
+项门禁校验</strong>：<code>crates/facri-system-core/src/rsi_video_learning.rs</code>
+中的 <code>evaluate_7point_gate</code>
+对单目视频重定位生成的全身技能执行七项强制审计（<code>artifact_completeness</code>、<code>non_empty_trajectory</code>、<code>sample_rate_50hz</code>、<code>valid_working_side</code>、<code>kinematic_wrist_bounds</code>、<code>valid_phase_slices</code>
+与 <code>zero_forbidden_names</code>），任一项未过即拦截入库。</li>
+<li><strong>诚实科学资格边界</strong>：零样本（<code>0/0</code>）离线测试报告一律判为不通过；由调用方提交的离线测试报告不等于独立系统级物理验收；在绑定独立完整物理仿真验收生产者与实际采用/回滚消费者之前，候选记录中的
+<code>independent_qualification</code> 字段严格保持
+<strong><code>UNKNOWN</code></strong>，且未获正式采纳的候选版本严禁冒充活动生产版本执行回滚。</li>
 </ol>
 <h2 id="s6-7-3">6.7.3 比较改进前后的收益、代价与边界</h2>
 <p>任何获准晋升的演化结果在归档时，均须在同一张对称工程审计表中同时列出<strong>同初态净收益、锁定未变的安全标尺、付出的物理资源代价以及适用退出边界</strong>。</p>
@@ -444,6 +465,9 @@ id="一四号双足本体下游忙碌处置策略受约束演化v0---v1对称审
 <ul>
 <li><a href="#一四道制度门禁的权限边界与准入方程"
 id="toc-一四道制度门禁的权限边界与准入方程">一、四道制度门禁的权限边界与准入方程</a></li>
+<li><a href="#二持久化演化账本7-项视频门禁与诚实资格边界"
+id="toc-二持久化演化账本7-项视频门禁与诚实资格边界">二、持久化演化账本、<code>7</code>
+项视频门禁与诚实资格边界</a></li>
 </ul></li>
 <li><a href="#s6-7-3" id="toc-s6-7-3">6.7.3
 比较改进前后的收益、代价与边界</a>

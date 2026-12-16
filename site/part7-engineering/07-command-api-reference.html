@@ -130,10 +130,12 @@ CLI 速查表</h3>
 </tr>
 <tr>
 <td><code>./facrictl stop</code> / <code>close</code></td>
-<td><code>--case &lt;ID&gt;</code>、<code>--json</code></td>
-<td><strong>运行方手动停机主权入口</strong>：按逆序波次向本案例专属进程组发信号并清理
-<code>/dev/shm</code> 下本案例共享内存段（不影响其他并行服务）</td>
-<td><code>{"ok": true, "live_processes": []}</code></td>
+<td><code>--case &lt;ID&gt;</code>、<code>--force</code>、<code>--keep-models</code>、<code>--json</code></td>
+<td><strong>运行方手动停机主权入口</strong>：按逆序波次向本案例专属进程组发信号，清理
+<code>/dev/shm/iox2_*</code> 共享内存槽位并回收残存模型推理网关
+<code>GPU</code> 显存（<code>--force</code>
+兼扫孤立集群；<code>--keep-models</code> 保留推理常驻）</td>
+<td><code>{"ok": true, "live_processes": [], "orphan_shm_purged": ...}</code></td>
 </tr>
 <tr>
 <td><code>./facrictl ui</code></td>
@@ -218,8 +220,8 @@ id="二核心配置文件与只读冻结基线路径速查">二、核心配置�
 <p>跨平面请求、实时控制与异源核验的端到端运行序列如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="arch-runtime-sequences" data-fig-uid="arch-runtime-sequences-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/arch-runtime-sequences.svg" alt="跨域控制与感知执行时序: W2 Portal -&amp;gt; SystemCore -&amp;gt; Zenoh -&amp;gt; TaskAgent -&amp;gt; BodyRT" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">跨域控制与感知执行时序: W2 Portal -&gt; SystemCore -&gt; Zenoh -&gt; TaskAgent -&gt; BodyRT</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块查阅源码路径与接口契约</span></figcaption>
+  <noscript><img src="../assets/diagrams/arch-runtime-sequences.svg" alt="跨域控制与感知执行端到端时序" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">跨域控制与感知执行端到端时序</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块查阅源码路径与接口契约</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="arch-runtime-sequences-f0-drawer-seq_ui" class="diagram-drawer-panel" data-node-drawer="seq_ui" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -322,7 +324,7 @@ id="二核心配置文件与只读冻结基线路径速查">二、核心配置�
     <p class="diagram-drawer-summary">在独立进程内计算全局与局部轨迹，抖动不穿透 P0 伺服环。</p>
     <dl class="diagram-drawer-specs">
       <div><dt>理论机制</dt><dd>无锁状态槽生产</dd></div>
-      <div><dt>边界约束</dt><dd>VoxelICP 定位 -&gt; MPPI 或 49-Cand DLS IK -&gt; 写入带 epoch 的 motion_cmd/traj_slot</dd></div>
+      <div><dt>边界约束</dt><dd>空间定位 -&gt; 前瞻跟踪 或 49-Cand DLS IK -&gt; 写入带 epoch 的 motion_cmd/traj_slot</dd></div>
       <div><dt>源码实现</dt><dd><code>crates/facri-motion-plan/src/main.rs</code></dd></div>
     </dl>
     <div class="diagram-drawer-actions">
@@ -354,7 +356,7 @@ id="二核心配置文件与只读冻结基线路径速查">二、核心配置�
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-runtime-sequences", "title": "跨域控制与感知执行时序: W2 Portal -> SystemCore -> Zenoh -> TaskAgent -> BodyRT", "kicker": "ARCH 05 · END-TO-END RUNTIME SEQUENCE", "meta": "6 角色时序线 · 异步排空 · 200 Hz 物理闭环", "rankdir": "LR", "zones": [], "nodes": [{"id": "seq_ui", "title": "操作员与交互入口", "role_pill": "意图提交 / 态势只读", "layer": "时序角色 1 · 交互", "freq": "异步请求 / SSE 推流", "status": "I", "tone": "card", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "seq_sys", "title": "系统智能体与规划核", "role_pill": "任务图编译 / 独立核验", "layer": "时序角色 2 · 系统编排", "freq": "20 ms 排空消费", "status": "I", "tone": "terracotta", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "seq_bus", "title": "协同网格与设施通道", "role_pill": "代际派发 / 设施联锁", "layer": "时序角色 3 · 总线与设施", "freq": "互斥令牌 + WAL", "status": "I", "tone": "ochre", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "seq_p3", "title": "task_agent (P3)", "role_pill": "LocalTaskRuntime", "layer": "时序角色 4 · 端侧代理", "freq": "10 Hz 桥接", "status": "I", "tone": "card", "dashed": false, "zone": "", "flows": ["all", "command", "control", "verify"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "seq_p12", "title": "perc & plan (P1/P2)", "role_pill": "10 Hz / 20 Hz 协作", "layer": "时序角色 5 · 定位规划", "freq": "10 Hz ICP / 20 Hz IK", "status": "I", "tone": "slate", "dashed": false, "zone": "", "flows": ["all", "control"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": false}, {"id": "seq_p0", "title": "body_rt & HAL (P0)", "role_pill": "200 Hz iceoryx2", "layer": "时序角色 6 · 硬实时", "freq": "200 Hz FIFO 回路", "status": "I", "tone": "forest", "dashed": false, "zone": "", "flows": ["all", "control", "verify"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": false}], "edges": [{"source": "seq_ui", "target": "seq_sys", "label": "1. /api/say (Queue 32)", "flow": "command", "tone": "slate", "dashed": false, "both": false}, {"source": "seq_sys", "target": "seq_bus", "label": "2. 走廊令牌 + 工装 WAL", "flow": "command", "tone": "ochre", "dashed": false, "both": false}, {"source": "seq_bus", "target": "seq_sys", "label": "3. Token + ready_to_pick", "flow": "command", "tone": "ochre", "dashed": true, "both": false}, {"source": "seq_sys", "target": "seq_p3", "label": "4. Zenoh TaskAssignmentReq", "flow": "command", "tone": "ink", "dashed": false, "both": false}, {"source": "seq_p3", "target": "seq_p12", "label": "5. task_cmd_ring (64)", "flow": "control", "tone": "ink", "dashed": false, "both": false}, {"source": "seq_p12", "target": "seq_p0", "label": "6. motion_cmd & traj (epoch)", "flow": "control", "tone": "forest", "dashed": false, "both": false}, {"source": "seq_p0", "target": "seq_p3", "label": "7. evidence & receipt_ring", "flow": "verify", "tone": "forest", "dashed": true, "both": false}, {"source": "seq_p3", "target": "seq_sys", "label": "8. CapabilityResult (HalOrigin)", "flow": "verify", "tone": "ink", "dashed": true, "both": false}, {"source": "seq_sys", "target": "seq_bus", "label": "9. TeamVerifier 后释放令牌", "flow": "verify", "tone": "terracotta", "dashed": false, "both": false}, {"source": "seq_sys", "target": "seq_ui", "label": "10. SSE LiveHub 终态摘要", "flow": "verify", "tone": "slate", "dashed": true, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-runtime-sequences", "title": "跨域控制与感知执行端到端时序", "kicker": "ARCH 05 · END-TO-END RUNTIME SEQUENCE", "meta": "6 角色时序线 · 异步排空 · 200 Hz 物理闭环", "rankdir": "LR", "zones": [], "nodes": [{"id": "seq_ui", "title": "操作员与交互入口", "role_pill": "意图提交 / 态势只读", "layer": "时序角色 1 · 交互", "freq": "异步请求 / SSE 推流", "status": "I", "tone": "card", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "seq_sys", "title": "系统智能体与规划核", "role_pill": "任务图编译 / 独立核验", "layer": "时序角色 2 · 系统编排", "freq": "20 ms 排空消费", "status": "I", "tone": "terracotta", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "seq_bus", "title": "协同网格与设施通道", "role_pill": "代际派发 / 设施联锁", "layer": "时序角色 3 · 总线与设施", "freq": "互斥令牌 + WAL", "status": "I", "tone": "ochre", "dashed": false, "zone": "", "flows": ["all", "command", "verify"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "seq_p3", "title": "task_agent (P3)", "role_pill": "LocalTaskRuntime", "layer": "时序角色 4 · 端侧代理", "freq": "10 Hz 桥接", "status": "I", "tone": "card", "dashed": false, "zone": "", "flows": ["all", "command", "control", "verify"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "seq_p12", "title": "perc & plan (P1/P2)", "role_pill": "10 Hz / 20 Hz 协作", "layer": "时序角色 5 · 定位规划", "freq": "10 Hz ICP / 20 Hz IK", "status": "I", "tone": "slate", "dashed": false, "zone": "", "flows": ["all", "control"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": false}, {"id": "seq_p0", "title": "body_rt & HAL (P0)", "role_pill": "200 Hz iceoryx2", "layer": "时序角色 6 · 硬实时", "freq": "200 Hz FIFO 回路", "status": "I", "tone": "forest", "dashed": false, "zone": "", "flows": ["all", "control", "verify"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": false}], "edges": [{"source": "seq_ui", "target": "seq_sys", "label": "1. /api/say (Queue 32)", "flow": "command", "tone": "slate", "dashed": false, "both": false}, {"source": "seq_sys", "target": "seq_bus", "label": "2. 走廊令牌 + 工装 WAL", "flow": "command", "tone": "ochre", "dashed": false, "both": false}, {"source": "seq_bus", "target": "seq_sys", "label": "3. Token + ready_to_pick", "flow": "command", "tone": "ochre", "dashed": true, "both": false}, {"source": "seq_sys", "target": "seq_p3", "label": "4. Zenoh TaskAssignmentReq", "flow": "command", "tone": "ink", "dashed": false, "both": false}, {"source": "seq_p3", "target": "seq_p12", "label": "5. task_cmd_ring (64)", "flow": "control", "tone": "ink", "dashed": false, "both": false}, {"source": "seq_p12", "target": "seq_p0", "label": "6. motion_cmd & traj (epoch)", "flow": "control", "tone": "forest", "dashed": false, "both": false}, {"source": "seq_p0", "target": "seq_p3", "label": "7. evidence & receipt_ring", "flow": "verify", "tone": "forest", "dashed": true, "both": false}, {"source": "seq_p3", "target": "seq_sys", "label": "8. CapabilityResult (HalOrigin)", "flow": "verify", "tone": "ink", "dashed": true, "both": false}, {"source": "seq_sys", "target": "seq_bus", "label": "9. TeamVerifier 后释放令牌", "flow": "verify", "tone": "terracotta", "dashed": false, "both": false}, {"source": "seq_sys", "target": "seq_ui", "label": "10. SSE LiveHub 终态摘要", "flow": "verify", "tone": "slate", "dashed": true, "both": false}]}</script>
 </figure>
 <h3 id="一北向-http跨机-zenoh-与机内-iceoryx2-核心契约字典">一、北向
 HTTP、跨机 <code>Zenoh</code> 与机内 <code>iceoryx2</code>
@@ -362,7 +364,7 @@ HTTP、跨机 <code>Zenoh</code> 与机内 <code>iceoryx2</code>
 <p>北向 HTTP 端口、<code>Zenoh</code> 协同网格主题与本机
 <code>iceoryx2</code> 零拷贝共享内存槽位的总线映射关系如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-bus-port-shm-atlas" data-fig-uid="flow-bus-port-shm-atlas-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 7.7-1：第 7 部分工程速查总图——集中汇整宿主机 HTTP/WebSocket 服务端点、跨机 Zenoh 1.10.2 主题命名空间与单机内 iceoryx2 0.10.1 强类型共享内存服务。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-bus-port-shm-atlas-v0-drawer-ep_model" class="diagram-drawer-panel" data-node-drawer="ep_model" hidden="until-found">
@@ -602,13 +604,24 @@ HTTP、跨机 <code>Zenoh</code> 与机内 <code>iceoryx2</code>
 <code>\|v\| &lt; 1e-3</code></td>
 </tr>
 <tr>
-<td><code>EvolutionCandidate</code></td>
-<td><code>:18641</code> <code>EvolutionManager</code> 离线演化台账</td>
-<td><code>candidate_id</code>、<code>target_skill_id</code>、<code>state</code>、<code>offline_report</code>（绑定
-<code>540</code> 项基线哈希）</td>
-<td>单向流转
-<code>Proposed -&gt; VerifiedOffline -&gt; Adopted \| RolledBack</code>；缺少锁定基线的全集回归报告不得晋升
-<code>Adopted</code></td>
+<td><code>EvolutionCandidate</code> &amp;
+<code>rsi_video_learning</code></td>
+<td><code>:18641</code> <code>EvolutionManager</code>
+离线演化台账与视频技能服务（<code>crates/facri-system-core/src/{evolution,rsi_video_learning}.rs</code>）</td>
+<td><code>candidate_id</code>、<code>target_skill_id</code>、<code>content_sha256</code>、<code>independent_qualification</code>、<code>evaluate_7point_gate</code>
+七门禁结果</td>
+<td>追加写入 <code>candidates.jsonl</code> /
+<code>planning-skills.jsonl</code> 持久化账本（失败返回
+<code>503</code>），未绑定独立全物理验收时
+<code>independent_qualification</code> 恒为 <code>UNKNOWN</code></td>
+</tr>
+<tr>
+<td>全身跟踪、残差补偿与跌倒恢复核</td>
+<td><code>crates/facri-body-rt/src/{wbc_tracker,residual_learner,recovery_fsm}.rs</code>（<code>50 Hz / 200 Hz</code>
+闭环）</td>
+<td>五点全身跟踪参考、<code>5 mm/step</code> 径向限幅腕部残差修正与
+<code>RecoveryFsmState</code> 分层起立状态</td>
+<td>残差策略默认冻结运行不引入在线探索；跌倒恢复仅隔离本机租约并从检查点续跑</td>
 </tr>
 </tbody>
 </table>
@@ -724,8 +737,8 @@ href="../part5-execution/05-cross-entity-coordination.html">5.5</a></td>
 <code>architecture/*</code>（四平面、时钟隔离、故障主权）</strong></td>
 <td>移除散落的源码结构体罗列，提炼为系统架构公理与时序围栏推导</td>
 <td>重构入第 <code>1</code> 部分 <a
-href="../part1-overview/02-roles-and-boundaries.html">1.2–1.6</a> 以及第
-<code>5</code> 部分 <a
+href="../part1-overview/02-roles-and-boundaries.html#s1-2-2">1.2–1.6</a>
+以及第 <code>5</code> 部分 <a
 href="../part5-execution/01-execution-contracts.html">5.1–5.3</a>、<a
 href="../part5-execution/06-fault-isolation-recovery.html">5.6</a></td>
 </tr>
@@ -764,7 +777,8 @@ href="../part5-execution/02-multiscale-closed-loop.html">5.2</a></td>
 <code>136</code> 条旧 URL
 自动重定向桩（<code>docs/manifests/redirects.json</code>）</td>
 <td>V 模型总览与预览版边界入 <a
-href="../part1-overview/07-vmodel-verification.html">1.7–1.8</a>；四元证据图与
+href="../part1-overview/07-vmodel-verification.html#s1-7-2">1.7</a>–<a
+href="../part1-overview/08-preview-boundaries.html#s1-8-1">1.8</a>；四元证据图与
 <code>17</code> 段媒体总索引入 <a
 href="../part6-verification/03-evidence-chain.html">6.3</a>、<a
 href="../part6-verification/05-verification-tiers.html">6.5</a>；测试排障与命令接口总表收口于

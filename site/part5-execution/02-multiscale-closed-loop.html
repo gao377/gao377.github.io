@@ -178,8 +178,8 @@ id="一四项正交实时时序物理量的控制论辨析">一、四项正交�
 局部滚动导航进程、按需深腔操作规划进程及独立进程监护器），各层通过无锁最新值共享内存连接：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-robot-4plus1-topology" data-fig-uid="sub-robot-4plus1-topology-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/sub-robot-4plus1-topology.svg" alt="facri-supervisor POSIX 进程组监护与端侧多进程隔离墙" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">facri-supervisor POSIX 进程组监护与端侧多进程隔离墙</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="../assets/diagrams/sub-robot-4plus1-topology.svg" alt="facri-supervisor 进程组监护与端侧隔离拓扑" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">facri-supervisor 进程组监护与端侧隔离拓扑</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="sub-robot-4plus1-topology-f0-drawer-sup_probe" class="diagram-drawer-panel" data-node-drawer="sup_probe" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -301,7 +301,7 @@ id="一四项正交实时时序物理量的控制论辨析">一、四项正交�
       </div>
       <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「P2 · robot_motion_plan」详情">收起 ×</button>
     </div>
-    <p class="diagram-drawer-summary">隔离 MPPI 采样与 49 候选逆解搜索的百毫秒级耗时波动。</p>
+    <p class="diagram-drawer-summary">隔离 局部规划与 49 候选逆解搜索的百毫秒级耗时波动。</p>
     <dl class="diagram-drawer-specs">
       <div><dt>理论机制</dt><dd>规划求解进程隔离</dd></div>
       <div><dt>边界约束</dt><dd>运行 motion_coordinator (50 Hz)、navigation_runtime (20 Hz) 与 49-Cand IK</dd></div>
@@ -358,7 +358,7 @@ id="一四项正交实时时序物理量的控制论辨析">一、四项正交�
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-robot-4plus1-topology", "title": "facri-supervisor POSIX 进程组监护与端侧多进程隔离墙", "kicker": "L3 SUBSYSTEM 04A · RUST SUPERVISOR & PROCESS ISOLATION", "meta": "1 Supervisor + 4 Workers · IModuleThread 模板方法", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "PROCESS GROUP SUPERVISOR", "title": "拓扑探测、独立进程组监护与零孤儿确定性回收", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "ISOLATED EDGE PROCESSES", "title": "200 Hz 实时控制 / 10 Hz 空间感知 / 20 Hz 运动规划 / 端侧代理隔离运行", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "sup_probe", "title": "TopologyProbe", "role_pill": "CPU / SMT / IRQ 探测", "layer": "+1 Supervisor · 探测", "freq": "启动期一次性扫描", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sup_alloc", "title": "ProportionalAllocator", "role_pill": "0.35 / 0.25 / 0.30 / 0.10", "layer": "Supervisor · 进程组", "freq": "按构型比例分配", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sup_rt", "title": "SupervisorRuntime", "role_pill": "25ms 心跳 · 80ms 退避", "layer": "+1 Supervisor · 监护", "freq": "25 ms 巡检周期", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision", "workers"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "proc_p0", "title": "P0 · robot_body_rt", "role_pill": "200 Hz FIFO · mlockall", "layer": "Worker P0 · 硬实时核", "freq": "0.35 CPU / 0.20 MEM", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "supervision", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p1", "title": "P1 · robot_spatial_perc", "role_pill": "10 Hz · nice=-5 大核", "layer": "Worker P1 · 空间感知", "freq": "0.25 CPU / 0.35 MEM", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p2", "title": "P2 · robot_motion_plan", "role_pill": "50/20 Hz 规划协调", "layer": "Worker P2 · 规划求解", "freq": "0.30 CPU / 0.30 MEM", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p3", "title": "P3 · robot_task_agent", "role_pill": "10 Hz · Zenoh 边界", "layer": "Worker P3 · 任务与审计", "freq": "0.10 CPU / 0.15 MEM", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "mod_tmpl", "title": "IModuleThread 模板方法", "role_pill": "configure->start->step", "layer": "Core Pattern · 统一契约", "freq": "noexcept step_once", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}], "edges": [{"source": "sup_probe", "target": "sup_alloc", "label": "核拓扑", "flow": "supervision", "tone": "ink", "dashed": false, "both": false}, {"source": "sup_alloc", "target": "sup_rt", "label": "进程组", "flow": "supervision", "tone": "ink", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p0", "label": "禁静默重启", "flow": "supervision", "tone": "terracotta", "dashed": true, "both": false}, {"source": "sup_rt", "target": "proc_p1", "label": "80ms拉起", "flow": "workers", "tone": "slate", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p2", "label": "80ms拉起", "flow": "workers", "tone": "ochre", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p3", "label": "80ms拉起", "flow": "workers", "tone": "ink", "dashed": false, "both": false}, {"source": "proc_p0", "target": "mod_tmpl", "label": "", "flow": "workers", "tone": "forest", "dashed": true, "both": false}, {"source": "proc_p2", "target": "mod_tmpl", "label": "noexcept", "flow": "workers", "tone": "ochre", "dashed": true, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-robot-4plus1-topology", "title": "facri-supervisor 进程组监护与端侧隔离拓扑", "kicker": "L3 SUBSYSTEM 04A · RUST SUPERVISOR & PROCESS ISOLATION", "meta": "1 监护器 + 4 工作进程 · 零孤儿进程回收", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "拓扑探测、独立进程组监护与确定性回收", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "实时控制、空间感知、运动规划与任务代理隔离进程", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "sup_probe", "title": "TopologyProbe", "role_pill": "CPU / SMT / IRQ 探测", "layer": "+1 Supervisor · 探测", "freq": "启动期一次性扫描", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sup_alloc", "title": "ProportionalAllocator", "role_pill": "0.35 / 0.25 / 0.30 / 0.10", "layer": "Supervisor · 进程组", "freq": "按构型比例分配", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sup_rt", "title": "SupervisorRuntime", "role_pill": "25ms 心跳 · 80ms 退避", "layer": "+1 Supervisor · 监护", "freq": "25 ms 巡检周期", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "supervision", "workers"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "proc_p0", "title": "P0 · robot_body_rt", "role_pill": "200 Hz FIFO · mlockall", "layer": "Worker P0 · 硬实时核", "freq": "0.35 CPU / 0.20 MEM", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "supervision", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p1", "title": "P1 · robot_spatial_perc", "role_pill": "10 Hz · nice=-5 大核", "layer": "Worker P1 · 空间感知", "freq": "0.25 CPU / 0.35 MEM", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p2", "title": "P2 · robot_motion_plan", "role_pill": "50/20 Hz 规划协调", "layer": "Worker P2 · 规划求解", "freq": "0.30 CPU / 0.30 MEM", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "proc_p3", "title": "P3 · robot_task_agent", "role_pill": "10 Hz · Zenoh 边界", "layer": "Worker P3 · 任务与审计", "freq": "0.10 CPU / 0.15 MEM", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "mod_tmpl", "title": "IModuleThread 模板方法", "role_pill": "configure->start->step", "layer": "Core Pattern · 统一契约", "freq": "noexcept step_once", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_02", "flows": ["all", "workers"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}], "edges": [{"source": "sup_probe", "target": "sup_alloc", "label": "核拓扑", "flow": "supervision", "tone": "ink", "dashed": false, "both": false}, {"source": "sup_alloc", "target": "sup_rt", "label": "进程组", "flow": "supervision", "tone": "ink", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p0", "label": "禁静默重启", "flow": "supervision", "tone": "terracotta", "dashed": true, "both": false}, {"source": "sup_rt", "target": "proc_p1", "label": "80ms拉起", "flow": "workers", "tone": "slate", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p2", "label": "80ms拉起", "flow": "workers", "tone": "ochre", "dashed": false, "both": false}, {"source": "sup_rt", "target": "proc_p3", "label": "80ms拉起", "flow": "workers", "tone": "ink", "dashed": false, "both": false}, {"source": "proc_p0", "target": "mod_tmpl", "label": "", "flow": "workers", "tone": "forest", "dashed": true, "both": false}, {"source": "proc_p2", "target": "mod_tmpl", "label": "noexcept", "flow": "workers", "tone": "ochre", "dashed": true, "both": false}]}</script>
 </figure>
 <h3
 id="二融合上肢携物位形与前拍动作记忆的-50-hz-全身耦合平衡律">二、融合上肢携物位形与前拍动作记忆的
@@ -385,8 +385,8 @@ Shielding）</strong>：并入
 <p><code>50 Hz</code> 全身步态推理与斜率限幅保护的数据流结构如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-loco-inference-flow" data-fig-uid="algo-loco-inference-flow-f1">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/algo-loco-inference-flow.svg" alt="50 Hz 全身耦合步态推理、非对称斜率限幅与倾角抑制通路" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">50 Hz 全身耦合步态推理、非对称斜率限幅与倾角抑制通路</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="../assets/diagrams/algo-loco-inference-flow.svg" alt="50 Hz 全身耦合步态推理与斜率保护通路" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">50 Hz 全身耦合步态推理与斜率保护通路</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="algo-loco-inference-flow-f1-drawer-obs_enc" class="diagram-drawer-panel" data-node-drawer="obs_enc" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -543,10 +543,193 @@ Shielding）</strong>：并入
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-loco-inference-flow", "title": "50 Hz 全身耦合步态推理、非对称斜率限幅与倾角抑制通路", "kicker": "L4 ALGO 01A · LOCOMOTION INFERENCE & PROTECTION", "meta": "上肢姿态与前拍动作反馈并入观测 · 非对称速度斜率限幅 · 200 Hz 阻抗输出", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "OBSERVATION & POLICY INFER (50 Hz)", "title": "观测编码与 Rust ONNX 步态前向推理", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "SLEW & TILT ATTENUATION", "title": "双向斜率防抖与倾角衰减防呆", "tone": "terracotta", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "LOWER-BODY MUX & 200 HZ PD", "title": "下肢放行多路复用与 PD 物理输出", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "obs_enc", "title": "ObservationEncoder", "role_pill": "47 维本体观测向量", "layer": "P0 Policy · 观测构造", "freq": "50 Hz (20 ms)", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "obs"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "policy_sim", "title": "FacriMjlabPolicy", "role_pill": "SIM 47->12 步态核", "layer": "P0 Policy · SIM 策略", "freq": "50 Hz · SIM_ONLY", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "infer", "obs"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "onnx_mlp", "title": "OnnxProtobufMlp", "role_pill": "Rust 无 Python 推理", "layer": "P0 Policy · 推理引擎", "freq": "固定算子零分配", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "guard", "infer"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "asym_slew", "title": "非对称双向斜率限幅", "role_pill": "抑制加减速踝关节振荡", "layer": "P0 Policy · 防呆整形", "freq": "每步速率裁剪", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "guard"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "tilt_atten", "title": "倾角衰减器", "role_pill": "0.14–0.24 rad 平滑衰减", "layer": "P0 Policy · 跌倒抑制", "freq": "实时倾角门控", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["act", "all", "guard"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "lower_mux", "title": "下肢指令多路放行", "role_pill": "取消软件超限否决", "layer": "P0 Mux · FACRI SAL", "freq": "200 Hz 转发校验", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["act", "all"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-2", "same_page": false}, {"id": "raw_pd", "title": "200 Hz 下肢 PD 执行", "role_pill": "12 腿轴纯驱动", "layer": "P0 HAL · 执行输出", "freq": "200 Hz SalCommand", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["act", "all"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": true}], "edges": [{"source": "obs_enc", "target": "policy_sim", "label": "47 维", "flow": "obs", "tone": "slate", "dashed": false, "both": false}, {"source": "policy_sim", "target": "onnx_mlp", "label": "50 Hz", "flow": "infer", "tone": "ink", "dashed": false, "both": false}, {"source": "onnx_mlp", "target": "asym_slew", "label": "12 动作", "flow": "guard", "tone": "terracotta", "dashed": false, "both": false}, {"source": "asym_slew", "target": "tilt_atten", "label": "抗踝振", "flow": "guard", "tone": "terracotta", "dashed": false, "both": false}, {"source": "tilt_atten", "target": "lower_mux", "label": "0.14-0.24", "flow": "act", "tone": "forest", "dashed": false, "both": false}, {"source": "lower_mux", "target": "raw_pd", "label": "200 Hz", "flow": "act", "tone": "forest", "dashed": false, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-loco-inference-flow", "title": "50 Hz 全身耦合步态推理与斜率保护通路", "kicker": "L4 ALGO 01A · LOCOMOTION INFERENCE & PROTECTION", "meta": "并入上肢姿态与前拍记忆 · 非对称斜率限幅 · 200 Hz 输出", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "观测编码与 50 Hz 步态前向推理", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "双向斜率防抖与倾角衰减保护", "tone": "terracotta", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "", "title": "下肢放行复用与 200 Hz 阻抗输出", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "obs_enc", "title": "ObservationEncoder", "role_pill": "47 维本体观测向量", "layer": "P0 Policy · 观测构造", "freq": "50 Hz (20 ms)", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "obs"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "policy_sim", "title": "FacriMjlabPolicy", "role_pill": "SIM 47->12 步态核", "layer": "P0 Policy · SIM 策略", "freq": "50 Hz · SIM_ONLY", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "infer", "obs"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "onnx_mlp", "title": "OnnxProtobufMlp", "role_pill": "Rust 无 Python 推理", "layer": "P0 Policy · 推理引擎", "freq": "固定算子零分配", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "guard", "infer"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": true}, {"id": "asym_slew", "title": "非对称双向斜率限幅", "role_pill": "抑制加减速踝关节振荡", "layer": "P0 Policy · 防呆整形", "freq": "每步速率裁剪", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "guard"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "tilt_atten", "title": "倾角衰减器", "role_pill": "0.14–0.24 rad 平滑衰减", "layer": "P0 Policy · 跌倒抑制", "freq": "实时倾角门控", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["act", "all", "guard"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": true}, {"id": "lower_mux", "title": "下肢指令多路放行", "role_pill": "取消软件超限否决", "layer": "P0 Mux · FACRI SAL", "freq": "200 Hz 转发校验", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["act", "all"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-2", "same_page": false}, {"id": "raw_pd", "title": "200 Hz 下肢 PD 执行", "role_pill": "12 腿轴纯驱动", "layer": "P0 HAL · 执行输出", "freq": "200 Hz SalCommand", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["act", "all"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": true}], "edges": [{"source": "obs_enc", "target": "policy_sim", "label": "47 维", "flow": "obs", "tone": "slate", "dashed": false, "both": false}, {"source": "policy_sim", "target": "onnx_mlp", "label": "50 Hz", "flow": "infer", "tone": "ink", "dashed": false, "both": false}, {"source": "onnx_mlp", "target": "asym_slew", "label": "12 动作", "flow": "guard", "tone": "terracotta", "dashed": false, "both": false}, {"source": "asym_slew", "target": "tilt_atten", "label": "抗踝振", "flow": "guard", "tone": "terracotta", "dashed": false, "both": false}, {"source": "tilt_atten", "target": "lower_mux", "label": "0.14-0.24", "flow": "act", "tone": "forest", "dashed": false, "both": false}, {"source": "lower_mux", "target": "raw_pd", "label": "200 Hz", "flow": "act", "tone": "forest", "dashed": false, "both": false}]}</script>
 </figure>
+<p>在走廊弯腰取杯、地面搬箱等全身耦合操作场景下，实时控制层还在
+<code>crates/facri-body-rt/src/wbc_tracker.rs</code> 中集成了
+<code>50 Hz</code> 通用五点（骨盆、双腕、双踝）全身跟踪器（基于
+<code>tract-onnx</code> 输入连续历史窗口与位置/6D
+旋转跟踪误差反馈），并在
+<code>crates/facri-body-rt/src/residual_learner.rs</code>
+中引入双模在线残差动力学补偿器（<code>OnlineResidualController</code>）：通过
+<code>5</code> 成员随机先验肩相对动力学集成与 <code>2×64</code>
+<code>SiLU</code> 腕部残差修正策略补偿模型失配，严格受
+<code>5 mm/step</code> 径向限幅、<code>3D</code> 安全边界盒及
+<code>jaw_close_flag</code> 触发后 <code>10</code>
+步（<code>0.2 s</code>）平滑归零保护约束，默认冻结模式前向推理耗时
+<code>&lt; 20 us</code> 且不引入探索噪声。</p>
 <h3 id="三抵消-0.31-s-双足迈步响应滞后的滚动时域前馈转弯规划">三、抵消
 <code>0.31 s</code> 双足迈步响应滞后的滚动时域前馈转弯规划</h3>
+<p>混合导航三层接力管线（<code>HybridA*</code> 全局搜索
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+含 <code>0.31 s</code> 步态前馈的 <code>MPPI</code> 局部避障
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+近场脱困与停稳）的端侧数据流如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-nav-relay-pipeline" data-fig-uid="algo-nav-relay-pipeline-f2">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-nav-relay-pipeline.svg" alt="三层接力导航：全局搜索、滞后前馈与近场脱困" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">三层接力导航：全局搜索、滞后前馈与近场脱困</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-nav-relay-pipeline-f2-drawer-nav_goal" class="diagram-drawer-panel" data-node-drawer="nav_goal" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">NavigationGoalV2 接入</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 Nav · 目标绑定 · 任务步驱动</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「NavigationGoalV2 接入」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">区分全局赶路、工位前调整与操作后撤离三类导航上下文。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>目标语义解析</dd></div>
+      <div><dt>边界约束</dt><dd>有登记站位时绑定完整站位目标；自由后退保持动作开始实测朝向</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-relay-pipeline-f2-drawer-hybrid_astar" class="diagram-drawer-panel" data-node-drawer="hybrid_astar" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">HybridAStar 全局搜索</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 Rust · 全局搜索 · 路径初始化/重规划</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「HybridAStar 全局搜索」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">跨越长距离机坪或产线走廊生成运动学可行的粗路径。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-II 原生 Rust 规划核</dd></div>
+      <div><dt>边界约束</dt><dd>1.2 m 最小转弯半径、15000 节点预算，支持狭窄工位倒车出库</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-relay-pipeline-f2-drawer-mppi_local" class="diagram-drawer-panel" data-node-drawer="mppi_local" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">前瞻跟踪与终端伺服</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">局部轨迹与避障 · 按规划周期</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「前瞻跟踪与终端伺服」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">预览轨迹按当前速度投影，仅供观察。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>Rust 速度跟踪与雷达裁决</dd></div>
+      <div><dt>边界约束</dt><dd>根据路径与动态障碍计算速度，裁决后输出运动指令</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-relay-pipeline-f2-drawer-box_route" class="diagram-drawer-panel" data-node-drawer="box_route" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">box_route 三级拉出</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 Python · 脱困规划 · 近距工位脱离</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「box_route 三级拉出」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">解决操作完成后贴近工装桌面直接转向极易扫碰机身的问题。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-IV Python 领域接力规划</dd></div>
+      <div><dt>边界约束</dt><dd>先沿安全法向退离工位包络箱，再交接 MPPI 与全局路径转向离开</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-relay-pipeline-f2-drawer-resp_samp" class="diagram-drawer-panel" data-node-drawer="resp_samp" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ResponseSampling 平移</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 Python · 响应采样 · 20 Hz · 0.20 m 后退</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ResponseSampling 平移」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">基于底盘真实响应历史预测候选速度轨迹，实现稳健横移与后退。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>实测朝向绑定采样</dd></div>
+      <div><dt>边界约束</dt><dd>按动作开始实测朝向绑定位移，禁止交接时再读 SIM 全局真值复判 5°</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-relay-pipeline-f2-drawer-chassis_adapt" class="diagram-drawer-panel" data-node-drawer="chassis_adapt" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">三类底盘运动学统一</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 Python · 运动学适配 · 按 EmbodimentSpec 绑定</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「三类底盘运动学统一」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">使同一接力导航管道同时服务双足人形与 C919 特种无人车。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>运动学投影策略</dd></div>
+      <div><dt>边界约束</dt><dd>保证差速与阿克曼车辆严格满足 vy == 0 非完整约束</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-relay-pipeline-f2-drawer-planar_adj" class="diagram-drawer-panel" data-node-drawer="planar_adj" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">PlanarAdjustment 精停</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">P2 Python · 精停准备 · 进入终端伺服前</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「PlanarAdjustment 精停」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">完成大尺度导航向毫米级终端视觉伺服的无冲击过渡。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>低速平动收敛</dd></div>
+      <div><dt>边界约束</dt><dd>以 &lt;=0.10 m/s 消除中距残差后平滑移交 ConvergentTerminalServo</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-nav-terminal-servo">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-nav-relay-pipeline", "title": "三层接力导航：全局搜索、滞后前馈与近场脱困", "kicker": "L4 ALGO 02B · RELAY NAVIGATION PIPELINE", "meta": "0.31 s 步态滞后前馈 · 多机对等避障 · 多底盘统一流水线", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "HybridA* 全局搜索与 MPPI 滚动避障", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "近场脱困、滞后响应采样与底盘适配", "tone": "ochre", "dashed": false, "note": ""}], "nodes": [{"id": "nav_goal", "title": "NavigationGoalV2 接入", "role_pill": "登记站位 / 自由后退", "layer": "P2 Nav · 目标绑定", "freq": "任务步驱动", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "global"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "hybrid_astar", "title": "HybridAStar 全局搜索", "role_pill": "0.35 m 步 · 15000 节点", "layer": "P2 Rust · 全局搜索", "freq": "路径初始化/重规划", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "global"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "mppi_local", "title": "前瞻跟踪与终端伺服", "role_pill": "P2 · ESDF", "layer": "局部轨迹与避障", "freq": "按规划周期", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "global", "kinematics", "local"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "box_route", "title": "box_route 三级拉出", "role_pill": "工位贴边脱困序列", "layer": "P2 Python · 脱困规划", "freq": "近距工位脱离", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "local"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "resp_samp", "title": "ResponseSampling 平移", "role_pill": "translation_only 定向调节", "layer": "P2 Python · 响应采样", "freq": "20 Hz · 0.20 m 后退", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "local"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "chassis_adapt", "title": "三类底盘运动学统一", "role_pill": "全向 / 差速 / 阿克曼", "layer": "P2 Python · 运动学适配", "freq": "按 EmbodimentSpec 绑定", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "kinematics"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-2", "same_page": false}, {"id": "planar_adj", "title": "PlanarAdjustment 精停", "role_pill": "0.10 m/s · 交接终端", "layer": "P2 Python · 精停准备", "freq": "进入终端伺服前", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "kinematics", "local"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": true}], "edges": [{"source": "nav_goal", "target": "hybrid_astar", "label": "目标", "flow": "global", "tone": "ink", "dashed": false, "both": false}, {"source": "hybrid_astar", "target": "mppi_local", "label": "引导路标", "flow": "global", "tone": "slate", "dashed": false, "both": false}, {"source": "mppi_local", "target": "box_route", "label": "工位脱离", "flow": "local", "tone": "ochre", "dashed": false, "both": false}, {"source": "box_route", "target": "resp_samp", "label": "实测朝向", "flow": "local", "tone": "ochre", "dashed": false, "both": false}, {"source": "resp_samp", "target": "planar_adj", "label": "0.10 m/s", "flow": "local", "tone": "forest", "dashed": false, "both": false}, {"source": "chassis_adapt", "target": "mppi_local", "label": "vy==0", "flow": "kinematics", "tone": "ink", "dashed": true, "both": false}, {"source": "chassis_adapt", "target": "planar_adj", "label": "投影", "flow": "kinematics", "tone": "ink", "dashed": true, "both": false}]}</script>
+</figure>
+<p>在多机并发与全身协同导航方面，局部滚动规划器融合了多机
+<code>MPPI</code>
+对等位姿避障代价，使相邻运行机器人能够基于实时共享对等位姿动态避让而不陷入交叉通道互撞；同时，空间感知侧（<code>crates/facri-spatial-perc/src/lib.rs</code>）修复了机载三维激光雷达扫描对本机躯干与双臂连杆的自遮挡裁剪逻辑，防止自身肢体点云误触发近场急停减速。</p>
 <p>不同于全向轮式底盘能够快速改变地面切向速度矢量，双足人形机器人改变行进速度与转向角速度需经历「当前支撑脚滚动泄力
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
 摆动脚空中跨步调向

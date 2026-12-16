@@ -117,7 +117,7 @@ Tracing）便会发现：记录乙的持物清空与记录丙的场景树挂点�
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∧</mi><annotation encoding="application/x-tex">\land</annotation></semantics></math>
 异源独立物理证据双因子合取放行」的结构对比如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-orthogonal-dual-factor" data-fig-uid="flow-orthogonal-dual-factor-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 6.2-1：若仅凭关节期望角到位或夹爪闭合行程即自报「抓取成功」，一旦发生空抓或滑脱将引发灾难性连锁误判；必须引入失效模态正交的第二物理观测源交叉核实。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-orthogonal-dual-factor-v0-drawer-act_cmd" class="diagram-drawer-panel" data-node-drawer="act_cmd" hidden="until-found">
@@ -339,6 +339,25 @@ Veto Power）</strong>。</p>
 </tbody>
 </table>
 </div>
+<h3
+id="二teamverifier-三值核验报告与运行事实源语音播报约束">二、<code>TeamVerifier</code>
+三值核验报告与运行事实源语音播报约束</h3>
+<p>在系统集成层，<code>TeamVerifier</code>
+输出严格区分三值语义的核验报告，避免把证据不足混同于肯定失败或静默放行：</p>
+<ol type="1">
+<li><strong>三值核验态（<code>SATISFIED</code> /
+<code>UNSATISFIED</code> /
+<code>UNKNOWN</code>）</strong>：<code>SATISFIED</code>
+仅在执行终态回执与正交独立物理证据双双闭环时签发；<code>UNSATISFIED</code>
+用于明确可观测的物理未达成（例如目标位姿越差或负载丢失）；而当外部传感器暂缺、设施预写账本未决或采样窗口未凑齐时，核验器显式输出
+<strong><code>UNKNOWN</code></strong>（证据不足待重观测），<strong><code>UNKNOWN</code>
+绝不放行通过</strong>。</li>
+<li><strong>基于真实运行事实源的上下文播报（<code>TeamRuntime::broadcast_context</code>）</strong>：人机交互语音与态势状态播报由
+<code>TeamRuntime::broadcast_context</code>
+直接锚定当前权威运行时状态树驱动；对话请求中携带的外部描述仅作
+<code>context_hint</code>
+参考输入，严禁把系统实际处于空闲待命、单机执行失败或等待前置解锁的状态播报成「正在生产」。</li>
+</ol>
 <aside class="doc-callout doc-callout--warning" role="note">
   <div class="doc-callout-title">WARNING · 风险边界</div>
   <p><strong>核验器编码禁令</strong>：在结果核验逻辑中，禁止编写
@@ -364,8 +383,12 @@ Veto Power）</strong>。</p>
 <li><a href="#一四类核心具身工序的正交双因子合取核验矩阵"
 id="toc-一四类核心具身工序的正交双因子合取核验矩阵">一、四类核心具身工序的正交双因子合取核验矩阵</a></li>
 </ul></li>
-<li><a href="#s6-2-3" id="toc-s6-2-3">6.2.3
-用矛盾证据检验核验器</a></li>
+<li><a href="#s6-2-3" id="toc-s6-2-3">6.2.3 用矛盾证据检验核验器</a>
+<ul>
+<li><a href="#二teamverifier-三值核验报告与运行事实源语音播报约束"
+id="toc-二teamverifier-三值核验报告与运行事实源语音播报约束">二、<code>TeamVerifier</code>
+三值核验报告与运行事实源语音播报约束</a></li>
+</ul></li>
 </ul>
       </nav>
     </aside>
