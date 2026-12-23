@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>云南自驾路书</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f6f4ea;color:#173c2b;font-family:system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(100%,450px);line-height:1.75}small{color:#914824;font-weight:650;letter-spacing:.2em}h1{font-weight:600;margin:.3em 0}input,button{font:inherit;padding:10px;border:1px solid #bccabd;border-radius:6px;width:100%}button{background:#155237;color:white;margin-top:12px;cursor:pointer}
+</style></head><body>
+<main><small>滇西北　/　自驾</small><h1>云南自驾路书</h1>
+<p id="note" role="status">请使用包含访问密钥的完整链接打开。也可以在下方粘贴链接或密钥。</p>
+<form hidden><input aria-label="访问链接或密钥" placeholder="粘贴完整链接或 # 后的密钥" type="password" autocomplete="off" required><button>打开路书</button></form><noscript>请启用 JavaScript 后打开。</noscript>
+</main>
+<script>
+(async()=>{
+const f=document.querySelector('form'),n=document.getElementById('note')
+async function openGuide(code){
+ f.hidden=true
+ if(!/^[A-Za-z0-9_-]{43}$/.test(code)){f.hidden=false;return}
+ n.textContent='正在打开行程、行前预约和停车指南…'
+ try{
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt'])
+ async function read(path){
+  const r=await fetch(path)
+  if(!r.ok)throw Error('load')
+  const a=new Uint8Array(await r.arrayBuffer())
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12),additionalData:new TextEncoder().encode(path)},key,a.slice(12))
+ }
+ const html=new TextDecoder().decode(await read('guide.bin'))
+ window.loadRoadShot=async(img,path)=>{
+  img.alt='正在加载原图…'
+  try{let data=await read(path);if(!img.isConnected)return
+   const url=URL.createObjectURL(new Blob([data],{type:new Uint8Array(data)[0]===137?'image/png':'image/jpeg'}))
+   img.onload=()=>URL.revokeObjectURL(url)
+   img.src=url;img.alt='网页原始截图'
+  }catch{img.alt='图片暂时未载入，请关闭后重试。'}
+ }
+ if(location.hash.slice(1)!==code)history.replaceState(null,'','#'+code)
+ document.open();document.write(html);document.close()
+ }catch(e){n.textContent=e.name==='OperationError'?'密钥不匹配，请核对完整链接。':'暂时无法载入，请检查网络并使用新版浏览器重试。';f.hidden=false}
+}
+f.onsubmit=e=>{e.preventDefault();openGuide(f.querySelector('input').value.trim().split('#').pop())}
+await openGuide(location.hash.slice(1))
+})()
+</script></body></html>
