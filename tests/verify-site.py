@@ -116,14 +116,14 @@ def main() -> None:
     all_html = sorted(SITE_ROOT.rglob("*.html"))
     roadbook_entry = SITE_ROOT / "yunnan" / "index.html"
     assert roadbook_entry in all_html, "Missing roadbook"
-    roadbook = roadbook_entry.read_text(encoding="utf-8")
+    roadbook = (roadbook_entry.parent / "map.html").read_text(encoding="utf-8")
     assert "const evidence=" in roadbook and "guide.bin" not in roadbook, "Expected a directly accessible roadbook"
     screenshots = set(re.findall(r'"proof/([0-9]+\.(?:png|jpg))"', roadbook))
     assert screenshots, "Missing roadbook screenshots"
     for name in screenshots:
         assert (roadbook_entry.parent / "proof" / name).is_file(), f"Missing roadbook screenshot {name}"
-    assert len(all_html) == len(expected_pages) + redirects_count + 1, (
-        f"HTML count mismatch: on disk={len(all_html)}, expected={len(expected_pages)}+{redirects_count}+1 roadbook"
+    assert len(all_html) == len(expected_pages) + redirects_count + 2, (
+        f"HTML count mismatch: on disk={len(all_html)}, expected={len(expected_pages)}+{redirects_count}+2 roadbook"
     )
 
     site_resolved = SITE_ROOT.resolve()
