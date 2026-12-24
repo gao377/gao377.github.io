@@ -114,8 +114,10 @@ def main() -> None:
 
     # 3. Verify all generated HTML files & internal links
     all_html = sorted(SITE_ROOT.rglob("*.html"))
-    assert len(all_html) == len(expected_pages) + redirects_count, (
-        f"HTML count mismatch: on disk={len(all_html)}, expected={len(expected_pages)}+{redirects_count}"
+    roadbook_entry = SITE_ROOT / "yunnan" / "index.html"
+    assert roadbook_entry in all_html and (roadbook_entry.parent / "guide.bin").is_file(), "Missing roadbook"
+    assert len(all_html) == len(expected_pages) + redirects_count + 1, (
+        f"HTML count mismatch: on disk={len(all_html)}, expected={len(expected_pages)}+{redirects_count}+1 roadbook"
     )
 
     site_resolved = SITE_ROOT.resolve()
