@@ -614,7 +614,7 @@ days[9]={title:'束河 → 双廊 → 大理机场',km:195,dur:'约 7 小时含�
 ['13:30','AP','抵达','大理凤仪机场还车','留 45 分钟验车、取行李及接驳，14:15 进航站楼，办理托运及安检。若预计车程或接驳更长，从束河直接赶机场，沿途照常休息。'],
 ['17:00','AP','抵达','计划起飞','按实际机票与航司通知执行，尚未核实航班。']]};
 visits[16]=[9,'双廊 · 单点短停','10:45–11:30',30,45,'从停车场步行至最近的开放湖岸，向西看苍山洱海，原路返回。','单点拍照估时 30 分钟，按 150% 留 45 分钟。全镇需要 3 小时，本日不走完整线。','公共湖岸未见预约要求，不登岛。','ap9_0 sctr9 sg1'];
-food[9][0]={time:'11:30–12:00',name:'双廊 · 自备路餐',price:'按购买小票计',area:'前晚在束河备好',dishes:'鲜花饼、面包、水果和水。',why:'停车后吃，避免等餐。',alt:'返程不安排晚餐。',shots:[],refs:[]};
+const oldLunch=food[9][0];food[9][0]={time:'11:30–12:00',name:'双廊 · 自备路餐',price:'按购买小票计',area:'前晚在束河备好',dishes:'鲜花饼、面包、水果和水。',why:'停车后吃，避免等餐。',alt:'返程不安排晚餐。',shots:[],refs:[]};
 refs.air4=['双廊至机场距离参考','https://tw.trip.com/transport/poi-airport/shuanglang-ancient-town-to-dali-fengyi-airport.html'];
 const date=i=>i<6?'12/'+(26+i):'01/0'+(i-5),week=i=>'周'+'六日一二三四五'[i%7],total=days.reduce((n,d)=>n+(d?.km||0),0);
 const green='#145634',orange='#c7531d',tone=i=>i<6?green:orange;
@@ -645,11 +645,20 @@ low,['安26:2','小愉:0','安28:2',null,null,null,'晏坐:2','小漾:2','小漾
 ['桔子26:2','聚缘:3','桔子28:2',null,null,null,'泊锐:3','欢朋:2','欢朋:2','美居:3'],
 ['桔子26:0','小愉:1','桔子28:0',null,null,null,'泊锐:0','欢朋:1','欢朋:1','美居:0']]
 const menu=[['安26','桔子26'],['飞来商务','聚缘','小愉','相约'],['安28','桔子28'],[],[],[],['泊锐','榻观','晏坐'],['小漾','欢朋','时锦','欢2','欢3'],[],['美居','方寸','全季','亚朵']]
-const daykeys=[0,1,2,undefined,undefined,undefined,6,7,7,undefined]
+const daykeys=[0,1,2,undefined,undefined,undefined,6,7,8,undefined]
 const warnings=['两次入住分开下单。桔子公用车位，若优先专属停车就换安知若素。','看梅里优先问窗外有无施工遮挡，能否 07:10 到屋顶。若无法确认，不为观景加价。','返城可能晚到，优先保留当日可退的房间。','','','','元旦先确认停车入口。早上要看日出，双早约好打包再计入价值。','1 月 3 日 06:20 早出，确认能否直接取车。两晚尽量住同一房型。','','住美居进古城要打车，方寸需预约车位，1 月 4 日房价未复核。全季和亚朵可作备选。']
 function rate(code){let [k,j]=code.split(':'),r=rates[k],v=r.rows[+j];return {k,r,h:properties[r.id],v,amount:+v[4].replaceAll(',','')}}
 const badge=['¥300 内','¥400 内','¥500 内','¥600–700 档','我的建议']
 let tier=4
+days[8].title='玉龙雪山 → 双廊';days[8].via.push('shuhe-shuanglang');days[8].km=193;days[8].dur='约 15 小时含游览';
+days[8].warn='前晚确认双廊停车入口、晚到接待和取消期限。清晨退房带行李。16:45 取车再评估体力，17:30 还没出景区或有头痛疲劳、路面结冰，就留束河。白沙换乘要另算取车时间。';
+days[8].events.splice(5,1,['16:45','Y','出发','取车 · 检查返程条件','按车位回甘海子或白沙。导航去双廊南入口住宿车场，不必进束河古镇。以下休息点按里程调整。'],['17:30','SH','用餐','丽江外围','就近正规停车，吃热米线或备餐，18:15 前出发。不进古镇排队。'],['19:10','H','休息','鹤庆方向','从上站起不超过 60 公里找开放服务区，休息至 19:40。'],['20:25','XY','休息','西邑方向','确认行驶方向和开放情况，停车休息至 20:55。不停车拍夜景。'],['21:30','SL','住宿','双廊南入口 · 预计到店','21:30–22:00 预计入住。若晚到先联系店家，车停外围。前台确认退房后可停至次日中午。']);
+days[9].title='双廊晨游 → 大理机场';days[9].km=56;days[9].via=['eastReturn'];days[9].dur='约 1.5 小时含加油';days[9].warn='国内航班按 17:00 计划。12:00 前车辆驶离，14:15 进航站楼。若昨晚留束河，07:00 出发，经鹤庆、西邑各休息 30 分钟，取消游湖，直达还车点，每 60 公里内继续安排休息。地图仅示东岸方向。';
+days[9].events.splice(0,4,['07:30','SL','用餐','早餐、退房','先结账，留好行李，核对停车费和还车地址。'],['08:15','SL','观景','双廊古镇 · 洱海','南入口出发，沿公共湖岸走到大建旁码头，看苍山、洱海和南诏风情岛。10:00 前后折返，11:15 回南入口附近，不登岛。'],['11:15','SL','用餐','白族午餐','提前点菜，11:45 前结束，留 15 分钟取车。若需久等，改打包。']);
+Object.assign(oldLunch,{time:'11:15–11:45',why:'临近码头，先问开餐时间并提前点菜。11:45 前离席。',alt:'若停车较远或出餐慢，提前打包，12:00 前发车。'});food[9][0]=oldLunch;food[8][1]={time:'17:30–18:15',name:'丽江外围 · 快餐或路餐',area:'出城顺路停车区',dishes:'鸡丝米线或饵丝，备鲜花饼、水果和水。',price:'按现场菜单',why:'不绕进古镇，吃饭兼休息。',alt:'若留束河，可回古镇就餐。',refs:[],shots:[]};
+visits[16]=[9,'双廊古镇 · 洱海', '08:15–11:15',120,180,'南入口至大建旁码头，公共湖岸向西看苍山，原路折返。','公共湖岸常规 2 小时，按 150% 安排 3 小时。','不登岛，公共街道未见预约要求。','sctr9 sg1 sg5 ap9_0'];visits[11][2]='01/02 17:55–19:25';visits[11][3]=60;visits[11][4]=90;visits[11][5]='只走青龙桥和四方街。';visits[11][6]='单段估 60 分钟，放宽到 90 分钟。';
+const slNote='双廊候选 · 大理心愿民宿（双廊古镇店）。携程列 2025 年开业，南入口东南约 100 米，距大建旁村约 1 公里。住客提到干净及店家发送停车定位。先确认 22:00 晚到、车位费用和留位、退房后停车、取消期限，再看海景大床。未核当晚价格与余房。';
+zones[8]='双廊';daykeys[8]=8;menu[7]=['欢2'];warnings[7]='只住 1/2 一晚，次晨退房。';plans.forEach((a,i)=>{a[7]='欢2:'+[0,0,0,2,1][i];a[8]='双廊:'+i});rates['双廊']={id:'sl',rows:[300,400,500,700,600].map(n=>['预算预留，未报价','','','',String(n)])};properties.sl={name:'双廊 · 预留',opened:'候选 2025 开业',clean:'待查',parking:'需确认',dist:'南入口约 100 米'};
 const amt=(t,i)=>rate(plans[t][i]).amount
 const sumH=t=>plans[t].reduce((s,c,i)=>s+(c&&i<9?amt(t,i):0),0)
 const ownStay=i=>i===9||(i>=3&&i<=5)
@@ -658,19 +667,19 @@ const shortcuts=(i=-1)=>accessStrip(i)+'<div class="quick">'+command(i<0?'观景
 const origins=arr=>'<div class="origins">'+arr.filter(x=>x&&/^https?:/.test(x[1])).map(([t,u])=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(t||'来源页')+' ↗</a>').join('')+'</div>'
 function picture(file,title,label){return file&&evidence[file]?'<button class="proof" data-img="'+esc(file)+'" data-cap="'+esc(title)+'">'+esc(label||title)+'</button>':''}
 const byref=(keys,name)=>{let a=keys.split(' ');return '<div class="proofs">'+a.filter(k=>shots[k]).map((k,i)=>picture(shots[k],name+' · '+refs[k][0],'原图 '+(i+1)+' · '+refs[k][0].slice(0,12))).join('')+'</div>'+origins(a.map(k=>refs[k]))}
-const sameViews=i=>visits.flatMap((v,j)=>i<0||v[0]===i?[v]:i===2&&[0,3].includes(j)||i===8&&j===11?[[i,v[1],j===3?'10:30–11:00':v[2],...v.slice(3)]]:[])
+const sameViews=i=>visits.flatMap((v,j)=>i<0||v[0]===i?[v]:i===2&&[0,3].includes(j)?[[i,v[1],j===3?'10:30–11:00':v[2],...v.slice(3)]]:[])
 function sight(v,full=true){let [i,name,time,normal,extra,where,why,ticket,keys]=v
 return '<section class="chunk"><div class="sub">'+(i<6?'2026':'2027')+'/'+date(i)+'　'+esc(time)+'</div><h3>'+name+'</h3><div class="timepair">常规 '+normal+' 分钟　→　<b>'+extra+' 分钟</b></div><p>'+where+'</p><p class="booking">'+ticket+'</p>'+parkingHint(name)+(full?'<p class="muted">'+why+'</p>'+byref(keys,name):'')+'</section>'}
 function dish(m,j,i,full=true){return '<section class="chunk"><div class="sub">'+date(i)+'　'+(j?'晚餐':'午餐')+'　'+m.time+'</div><h3>'+m.name+'</h3><div class="timepair">'+m.price+'</div><p>'+m.area+'</p><p><b>'+m.dishes+'</b></p>'+(m.deal?'<p class="booking">'+m.deal+'</p>':'')+'<p>'+m.why+'</p><p class="muted">'+m.alt+'</p>'+(full?'<div class="proofs">'+m.shots.map((f,n)=>picture(f,m.name+' · 网页凭据 '+(n+1),f.startsWith('rates/')?'大众点评 · 套餐与菜名':'网页原图 '+(n+1))).join('')+'</div>'+origins(m.refs):'')+'</section>'}
-const zoneTag=i=>date(i)+(i===7?'–01/03':'')+'　'+zones[i]
+const zoneTag=i=>date(i)+('')+'　'+zones[i]
 function crossCheck(x){let d=x.recheck;return d?'<p class="booking">'+d[0]+'</p><div class="proofs">'+d[1].map(([f,b])=>picture(f,x.dates.join(' 至 ')+' · '+b,b)).join('')+'</div>'+(d[2]?origins([['同程 · 同日列表',d[2]]]):''):''}
 const proofHotel=(x,h)=>'<div class="proofs">'+h.shots.map((f,i)=>picture(f,h.name+' · '+['停车与距离','卫生及点评','开业与装修'][i],['停车与距离','卫生及点评','开业与装修'][i])).join('')+'</div>'
 function property(k,chosen){let x=rates[k],h=properties[x.id];return '<section class="chunk"><div class="sub">'+x.dates.join(' 至 ')+'　'+(k===chosen.k?'本档选择':x.backup?'新增备选 · 不计入总价':'同地比选')+'</div><h3>'+h.name+'</h3><div class="timepair">'+h.opened+'　卫生 '+h.clean+' / 5</div><p>'+h.count+' 条总评'+(h.bad===null?'':'，其中差评 '+h.bad+' 条')+' · '+h.parking+' · '+esc(h.dist)+'</p><p>'+esc(h.pros)+'</p><p class="muted">'+esc(h.cons)+' '+esc(h.breakfast)+'</p>'+showForeign(k)+(x.rows.length?'<p class="rateLabel">携程 · 人民币 / 晚'+(x.shot?' · 见房价原图':' · 早前查询记录')+'</p>':'')+x.rows.map((v,j)=>'<div class="room '+(k===chosen.k&&chosen.v===v?'picked':'')+'"><div>'+esc(v[0])+'<small>'+esc([v[1],v[2],v[3]].filter(Boolean).join(' · '))+'</small></div><strong>¥'+v[4]+'</strong></div>').join('')+proofHotel(x,h)+crossCheck(x)+origins([['携程 · 按入住日复查',x.url],...h.refs])+'</section>'}
 function compare(){return '<div class="matrix"><table><thead><tr><th>入住</th>'+badge.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+[0,1,2,6,7,8].map(i=>'<tr><td>'+date(i)+'<br>'+zones[i]+'</td>'+plans.map((p,t)=>{let a=rate(p[i]);return '<td><button data-tier="'+t+'" data-to="'+i+'"><b>¥'+a.amount+(a.r.miss?' 待查':'')+'</b>'+a.h.name.split(/[·（｜]/)[0].slice(0,9)+'</button></td>'}).join('')+'</tr>').join('')+'<tr><th>6 晚</th>'+[0,1,2,3,4].map(t=>'<th>'+money(sumH(t))+'</th>').join('')+'</tr></tbody></table></div>'}
-const advice=['每晚不超过 300 元。普通大床优先，飞来商务退订窗口很短，德钦天气不明时谨慎选。','用 400 元上限换飞来寺屋顶和较宽敞的束河庭院房。小愉为双床，晏坐的房型名不等于正湖景。','优先新店与较大的点评样本。飞来寺相约仅查到三人间，束河选双床以控制连住均价。想住大床，见我的建议。','每晚上限按 700 元。仅 12/27 的 ¥627 落在 600–700 元区间，其他晚均低于 600 元。只在更好的机位和房间确实有价值时升级。聚缘观景亲子间有遮挡风险，不能确认视野就不加价。','我会把预算放在独克宗的供暖、飞来寺的观景大床和束河的停车。泸沽湖从码头看晨光，选泊锐普通大床，比同店湖景省 270 元。']
-const announce=()=>'<div class="intro"><b>两人一间 · '+badge[tier]+' · 6 晚 '+money(sumH(tier))+'</b><p>'+advice[tier]+'</p><p>仅统计 12/26–28 及 1/1–3 共 6 晚。不含押金、未含早餐及停车费。</p></div>'
-function stayGroup(i){let x=rate(plans[tier][i]);return '<div id="z'+i+'" class="zone"><h3>'+zoneTag(i)+(i===7?' · 连住两晚':'')+'</h3><b>'+x.h.name+'　'+money(x.amount)+'/晚</b><p>'+x.v[0]+'。'+warnings[i]+(x.r.miss?' 本档房价只按原记录估算。':'')+'</p></div>'+menu[i].map(k=>property(k,x)).join('')}
-function board(i=-1){if(ownStay(i))return '<p>当天住宿自行安排。</p>';let z=daykeys[i];return '<div class="levels">'+badge.map((b,j)=>'<button data-tier="'+j+'" class="'+(tier===j?'on':'')+'">'+b+'</button>').join('')+'</div>'+announce()+(i<0&&tier===4?planProof():'')+quoteIndex(i)+(i<0?compare():'')+'<p class="muted">2026/12/24 查询，2 人 1 间。上表和四档预算沿用携程人民币记录。永安房价图按港币含税均价列示，不能直接验证人民币报价。按预算上限选，低于档位保留实价。连住显示每晚均价，不能保证每晚都在上限内。欢朋高级大床单查 1/2 为 518 元、1/3 为 492 元，连住均价 505 元。卫生是单项分，差评为全店各类差评。距离按携程地标口径，非实测步行距离。本次 16 组均有永安同日房型原图。携程另有两张德钦双床起价图。美团酒店页返回 403。同程只核到欢朋起价。</p><p>点击档位切换。'+(i<0?'表内点价格直达酒店。':'')+'订前确认停车点、能否留位、退订期限和结算总额。会员及首单优惠可能无法复用。价格原图和设施截图分别列示。</p>'+(z===undefined?(i<0?[0,1,2,6,7].map(stayGroup).join(''):'<p>今天返程，不新增住宿。</p>'):stayGroup(z))}
+const advice=badge.map(()=> '1/2 束河按欢朋单晚查询记录，最低双床 ¥474，低两档超预算。1/3 双廊各档按上限预留，建议档预留 ¥600，尚无实际房价图。')
+const announce=()=>'<div class="intro"><b>两人一间 · '+badge[tier]+' · 6 晚预算 '+money(sumH(tier))+'</b><p>'+advice[tier]+'</p><p>仅统计 12/26–28 及 1/1–3 共 6 晚。不含押金、未含早餐及停车费。</p></div>'
+function stayGroup(i){if(i===8)return '<div id="z8" class="zone"><h3>1/3 双廊 · 预留 '+money(amt(tier,8))+'</h3><p>'+slNote+'</p>'+origins([['携程 · 按日期复核','https://hotels.ctrip.com/hotels/125464030.html?checkin=2027-01-03&checkout=2027-01-04']])+'</div>';let x=rate(plans[tier][i]);return '<div id="z'+i+'" class="zone"><h3>'+zoneTag(i)+('')+'</h3><b>'+x.h.name+'　'+money(x.amount)+'/晚</b><p>'+x.v[0]+'。'+warnings[i]+(x.r.miss?' 本档房价只按原记录估算。':'')+'</p></div>'+menu[i].map(k=>property(k,x)).join('')}
+function board(i=-1){if(ownStay(i))return '<p>当天住宿自行安排。</p>';let z=daykeys[i];return '<div class="levels">'+badge.map((b,j)=>'<button data-tier="'+j+'" class="'+(tier===j?'on':'')+'">'+b+'</button>').join('')+'</div>'+announce()+('')+quoteIndex(i)+(i<0?compare():'')+'<p class="muted">2026/12/24 查询，2 人 1 间。上表和四档预算沿用携程人民币记录。永安房价图按港币含税均价列示，不能直接验证人民币报价。按预算上限选，低于档位保留实价。卫生是单项分，差评为全店各类差评。距离按携程地标口径，非实测步行距离。双廊仅列候选。携程另有两张德钦双床起价图。美团酒店页返回 403。同程只核到欢朋起价。</p><p>点击档位切换。'+(i<0?'表内点价格直达酒店。':'')+'订前确认停车点、能否留位、退订期限和结算总额。会员及首单优惠可能无法复用。价格原图和设施截图分别列示。</p>'+(z===undefined?(i<0?[0,1,2,6,7,8].map(stayGroup).join(''):'<p>今天返程，不新增住宿。</p>'):stayGroup(z))}
 function extras(i){let z=daykeys[i],a=z===undefined?null:rate(plans[tier][i]);return (alternatives[i]?'<div class="switch"><b>备选路线</b><p>'+alternatives[i]+'</p></div>':'')+(i===9?'<h3>返程午餐</h3>':'<h3>午餐与晚餐</h3>')+food[i].map((m,j)=>'<button class="mealmini" data-pane="meals" data-ix="'+i+'"><span>'+m.time+'　'+(j?'晚餐':'午餐')+'</span><b>'+m.name+'</b><small>'+m.dishes+'</small>'+m.price+' ↗</button>').join('')+(a?'<button class="stay staybtn" data-pane="sleep" data-ix="'+i+'"><b>'+zones[i]+'　'+(badge[tier])+' ↗</b><p>'+a.h.name+'　'+money(a.amount)+'/晚'+(a.r.miss?' · 房价待查':'')+'</p><p>'+a.h.opened+' · 卫生 '+a.h.clean+' · '+a.h.parking+' · '+a.h.dist+'</p></button>':'')+'<div class="quick">'+command('观景与门票','views',i)+command('餐厅截图','meals',i)+(ownStay(i)?'':command('住宿比价','sleep',i))+'</div>'}
 
 
@@ -759,7 +768,7 @@ const parkingData=[
 [20,[10],'外围步行','龙龛码头 · 晨光','龙龛古渡停车场 · 下登村','06:55 前停外围，留 20 分钟走到凤翔牌坊附近。机动车不得进入生态廊道。提前核实清晨开场时间。','满位服从村口分流，时间不足缩短拍摄。08:45 开始折返，09:05 回车场。','adk_0 aah_2 aeco1_0'],
 [21,[10],'有停车场','崇圣寺三塔 · 替代龙龛','游客中心南停车场','08:10 前停车，购票后按园内游览车线走。携程列大门口停车参考 ¥5/小时，以入口公示为准。','11:30 前回出口，11:40 发车。提前问首班游览车，赶不上还车则放弃入园。','st3 ap13_0']
 ]
-parkingData.splice(17);parkingData[16][5]='优先选距公共湖岸步行 10 分钟以内的开放车场，满位不等。';parkingData[16][6]='11:30 返回取车，最迟 12:00 发车。';parkingData.push([23,[9],'有条件停','大理凤仪机场','租车合同指定的还车点','提前确认场外接驳、验车及加油位置。','13:30 交车，14:15 进航站楼。','air4']);function parkingHint(name){
+parkingData.splice(17);parkingData[16][5]='优先选距公共湖岸步行 10 分钟以内的开放车场，满位不等。';parkingData[16][6]='11:30 返回取车，最迟 12:00 发车。';parkingData.push([23,[9],'有条件停','大理凤仪机场','租车合同指定的还车点','提前确认场外接驳、验车及加油位置。','13:30 交车，14:15 进航站楼。','air4']);parkingData[12][1]=[7];parkingData[12][6]='1/3 早退房取车，备好行李。';parkingData[16][1]=[8,9];parkingData[16][4]='住处指定车场，备选双廊外围开放车场';parkingData[16][6]='提前问夜间进场和次日中午离场，11:45 返回取车。';function parkingHint(name){
  let id=visits.findIndex(v=>v[1]===name)
  return parkingData.filter(r=>r[0]===id).map(r=>'<div class="phint"><b>'+r[2]+'　'+r[4]+'</b><br>'+r[5]+'</div>').join('')
 }
@@ -816,7 +825,7 @@ const tasks='<div class="intro"><b>出发前先确认车、房、票</b><p>12/26
 '<h3>12/26 晚与 12/27 早 · 德钦方向</h3><p>核对 G214 K2003+957 至 K2004+227 是否在导航路径。修订公告的常规和特殊放行间隔分别为 30 和 120 分钟。遇冰雪、临时封闭或预计天黑才到店，留在香格里拉。12/28 如遇大范围管制，优先保障次日办事。</p>'+byref('road26 bms0','德钦施工与冰雪')+
 '<h3>12/27 · 查 1/3 玉龙雪山票</h3><p>白天起查「玉龙雪山服务」进山票，另核甘海子车位开放时间和预约入口。19:50 备好证件，在「丽江旅游集团」先查 20:00 冰川公园，再查 21:00 云杉坪。依据既往提前七天规则，元旦放票时间以小程序为准。不要把旧西南门当作普通游客现场售票点。车位不足走白沙换乘。</p>'+byref('yl1 rush6 yk0','雪山分项购票')+
 '<h3>12/31 · 查湖区电子票与路餐</h3><p>「泸沽湖景区」公众号或正规平台预购，现场有人工窗口。留存核销凭据。宁蒗路餐提前备好，1/2 中午也要准备一份。1/2 晚复核索道、车位、风力、末班车与打包早餐。</p>'+
-'<h3>1/3 晚 · 确认次日还车</h3><p>核对机场店实际地址、接驳频率、油量要求、验车、异地费以及航班最晚值机时间。保留车身和油表交接记录。机场抵达要求不是航班起飞时刻。</p>'+
+'<h3>1/2 晚 · 确认双廊晚到及 1/4 还车</h3><p>核对机场店实际地址、接驳频率、油量要求、验车、异地费以及航班最晚值机时间。保留车身和油表交接记录。机场抵达要求不是航班起飞时刻。</p>'+
 '<h3>景区预算 · 成人一位</h3><p>大索道主线约 360 元，含进山 100、环保车 20、冰川索道 120、泸沽湖 70、古维费 50。换云杉坪约 280 元。古维费已缴且有效可扣 50。松赞林寺另计 65–90，三塔另计 75 加游览车。金沙江与飞来寺公共平台收费有分歧，各备 60，不计入已知费用。</p>'+
 '<p>两人按建议房型，6 晚房费、餐费预留和主线门票合计约 <b>'+money(sumH(4)+3720)+'</b>。不含办事三晚、车辆、油费、路桥、停车、机票、另购早餐和自选项目。未下单。</p>'+tips.slice(tips.indexOf('<h3>出发前准备'),tips.indexOf('<h3>冬季路况'))+tips.slice(tips.indexOf('<h3>海拔'))+origins([refs.health0,refs.met0])+source
 let pane='tasks',idx=-1
@@ -853,7 +862,7 @@ $('photo').addEventListener('click',ev=>{if(ev.target===$('photo'))$('photo').cl
 $('close').onclick=()=>$('dlg').close();
 $('dlg').onclick=e=>{if(e.target===$('dlg')){let r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
 function paper(){
-$('onpaper').innerHTML='<article><h2>滇西北自驾路书</h2><p>2026.12.26 — 2027.01.04　两人一间　'+badge[tier]+'</p>'+announce()+compare()+'<p>住宿为查询时价格，连住为均价。查截图请开电子版。办事三晚沿用原安排，未计入 6 晚。</p></article><article><h2>行前预约</h2>'+bookingView(true)+'</article><article><h2>停车与换乘</h2>'+parkingView(-1,true)+'</article><article>'+tasks+'</article>'+days.map((d,i)=>'<article><h2>'+date(i)+' '+week(i)+'　'+(d?d.title:'丽江古城 · 办事')+'</h2>'+(d?timeline(d,true):'<p>不安排游览和驾驶，餐厅仅为附近备选。</p>')+(alternatives[i]?'<p>'+alternatives[i]+'</p>':'')+food[i].map((m,j)=>dish(m,j,i,false)).join('')+(i<9&&!ownStay(i)?'<h3>'+rate(plans[tier][i]).h.name+'　¥'+amt(tier,i)+'</h3><p>'+rate(plans[tier][i]).v.join(' · ')+'</p>':'')+'</article>').join('')+'<article><h2>观景与预约</h2>'+introView+visits.map(v=>sight(v,false)).join('')+'</article>'
+$('onpaper').innerHTML='<article><h2>滇西北自驾路书</h2><p>2026.12.26 — 2027.01.04　两人一间　'+badge[tier]+'</p>'+announce()+compare()+'<p>住宿为查询时价格，双廊仅为预算。查截图请开电子版。办事三晚沿用原安排，未计入 6 晚。</p></article><article><h2>行前预约</h2>'+bookingView(true)+'</article><article><h2>停车与换乘</h2>'+parkingView(-1,true)+'</article><article>'+tasks+'</article>'+days.map((d,i)=>'<article><h2>'+date(i)+' '+week(i)+'　'+(d?d.title:'丽江古城 · 办事')+'</h2>'+(d?timeline(d,true):'<p>不安排游览和驾驶，餐厅仅为附近备选。</p>')+(alternatives[i]?'<p>'+alternatives[i]+'</p>':'')+food[i].map((m,j)=>dish(m,j,i,false)).join('')+(i<9&&!ownStay(i)?'<h3>'+rate(plans[tier][i]).h.name+'　¥'+amt(tier,i)+'</h3><p>'+rate(plans[tier][i]).v.join(' · ')+'</p>':'')+'</article>').join('')+'<article><h2>观景与预约</h2>'+introView+visits.map(v=>sight(v,false)).join('')+'</article>'
 }
 
 window.onbeforeprint=paper;$('print').onclick=()=>{paper();window.print()};
