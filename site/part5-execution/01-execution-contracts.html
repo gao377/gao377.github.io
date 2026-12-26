@@ -231,6 +231,200 @@ Token）</strong>用于隔离新旧决策周期：每当某台具身本体经历
 。凡满足
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mtext mathvariant="normal">epoch</mtext></msub><mo>&lt;</mo><msub><mi>e</mi><mtext mathvariant="normal">active</mtext></msub></mrow><annotation encoding="application/x-tex">e_{\text{epoch}} &lt; e_{\text{active}}</annotation></semantics></math>
 的迟到报文，无论其轨迹参数在几何上是否合法，均在零力矩改动状态下直接丢弃并返回代际过期拒绝码。</p>
+<p>北向强类型语义契约总线（<code>Zenoh</code> 协同消息与四大
+<code>HTTP / WS</code> 服务网关）的分层隔离结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="arch-northbound-contracts" data-fig-uid="arch-northbound-contracts-f0">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/arch-northbound-contracts.svg" alt="北向强类型语义契约与服务网关隔离" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">北向强类型语义契约与服务网关隔离</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="arch-northbound-contracts-f0-drawer-idl_action" class="diagram-drawer-panel" data-node-drawer="idl_action" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Zenoh .action (6 份)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Northbound IDL · 动作 · 异步可取消</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Zenoh .action (6 份)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">定义系统派发到单机代理的异步执行目标、连续进度反馈与最终结果。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>强类型异步长任务契约</dd></div>
+      <div><dt>边界约束</dt><dd>ExecuteAssignment{,V5} (2) + ExecuteCapability{,V3,V4,V5} (4)，支持任务级取消</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-northbound-contracts-f0-drawer-idl_srv" class="diagram-drawer-panel" data-node-drawer="idl_srv" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Zenoh .srv (22 份)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Northbound IDL · 服务 · 同步请求响应</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Zenoh .srv (22 份)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">提供无副作用的能力预评估、上下文查询、记忆检索与任务控制端点。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>显式状态查询契约</dd></div>
+      <div><dt>边界约束</dt><dd>AssessCapability(4)、GetExecution(4)、Plan/Mission(6)、Context/Memory(7) 与 GetCapabilities</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-northbound-contracts-f0-drawer-idl_msg" class="diagram-drawer-panel" data-node-drawer="idl_msg" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">Zenoh .msg (56 份)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Northbound IDL · 消息 · 周期遥测与目标包</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「Zenoh .msg (56 份)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承载多机同步、全身测量、RGB-D 元数据、轨迹点与证据包结构。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>版本化不可变 DTO</dd></div>
+      <div><dt>边界约束</dt><dd>涵盖 TaskStep{,V5}、AutoTaskGoalV5、ManipulationGoalV4、EvidencePacket 与标定身份</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-northbound-contracts-f0-drawer-gw_interact" class="diagram-drawer-panel" data-node-drawer="gw_interact" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">交互请求有界排空网关</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">HTTP Gateway · 系统主网关 · 20 ms drain / 8 s 超时</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「交互请求有界排空网关」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保护系统编排核免受前端高频轮询或突发指令队列冲击。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 有界网关 + 跨域拦截</dd></div>
+      <div><dt>边界约束</dt><dd>127.0.0.1:8090 拒绝跨源 Origin；暴露 /missions /plans /rsi /display/* 等路由</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-northbound-contracts-f0-drawer-gw_voice" class="diagram-drawer-panel" data-node-drawer="gw_voice" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">流式语音识别合成通道</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">HTTP Gateway · 语音交互 · 流式推送</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「流式语音识别合成通道」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承接麦克风语音转写、语音播报与观众侧只读状态推流。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>交互状态机 + 只读 SSE</dd></div>
+      <div><dt>边界约束</dt><dd>/api/audio/{transcribe,speak}、/api/say 与 /api/live/stream</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-northbound-contracts-f0-drawer-gw_fleet" class="diagram-drawer-panel" data-node-drawer="gw_fleet" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">机群任务与空间互斥服务</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">HTTP Gateway · 车队总线 · 低频协调与令牌锁</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「机群任务与空间互斥服务」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">协调多机共享空间冲突并限制图像流向表现层的传输上限。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>共享资源仲裁 + 流量守卫</dd></div>
+      <div><dt>边界约束</dt><dd>/api/fleet/v1/* 管理 agents、corridor 互斥令牌及 ROI 2 流 640p 上限</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/03-runtime-communication.html#s5-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-northbound-contracts-f0-drawer-gw_facility" class="diagram-drawer-panel" data-node-drawer="gw_facility" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">设施事务与鉴权服务</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">HTTP Gateway · 工装设施 · 异步请求 + WAL</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「设施事务与鉴权服务」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">统一抽象仿真工装、Modbus PLC 与展陈设施动作调用。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 鉴权网关 + 预写日志</dd></div>
+      <div><dt>边界约束</dt><dd>&gt;=32 字符 Bearer Token；POST /commands 经 AckJournal 持久化写入防丢</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/05-cross-entity-coordination.html#s5-5-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="arch-northbound-contracts-f0-drawer-gw_model" class="diagram-drawer-panel" data-node-drawer="gw_model" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">模型并发配额与图像沙箱</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">HTTP/WS Gateway · 推理 · 并发信号量 (2/1/1)</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「模型并发配额与图像沙箱」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">集中调度文本、语音与开放词汇视觉模型推理资源。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>配额隔离 + 安全路径代理</dd></div>
+      <div><dt>边界约束</dt><dd>/v1/chat/completions、WS /gateway/v1/speech；media:// 强制 SHA-256 检验</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="arch-southbound-binary-bus">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part4-agent-decision/01-agent-authority.html#s4-1-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "arch-northbound-contracts", "title": "北向强类型语义契约与服务网关隔离", "kicker": "ARCH 06 · NORTHBOUND SEMANTIC CONTRACTS", "meta": "强类型任务契约 · 会话隔离 · 有界并发配额", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "任务派发、幂等回执与独立核验契约", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "隔离服务网关、有界队列与并发配额", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "idl_action", "title": "Zenoh .action (6 份)", "role_pill": "ExecuteAssignment/Cap", "layer": "Northbound IDL · 动作", "freq": "异步可取消", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "bridge"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "idl_srv", "title": "Zenoh .srv (22 份)", "role_pill": "Assess / Plan / Memory", "layer": "Northbound IDL · 服务", "freq": "同步请求响应", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "ros_idl"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "idl_msg", "title": "Zenoh .msg (56 份)", "role_pill": "Task / Body / Goal", "layer": "Northbound IDL · 消息", "freq": "周期遥测与目标包", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "ros_idl"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "gw_interact", "title": "交互请求有界排空网关", "role_pill": "突发吸收 · 会话守门", "layer": "HTTP Gateway · 系统主网关", "freq": "20 ms drain / 8 s 超时", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "http_gw", "ros_idl"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "gw_voice", "title": "流式语音识别合成通道", "role_pill": "抗噪前端 · 首句抢先", "layer": "HTTP Gateway · 语音交互", "freq": "流式推送", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "http_gw"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "gw_fleet", "title": "机群任务与空间互斥服务", "role_pill": "代际令牌 · 走廊租约", "layer": "HTTP Gateway · 车队总线", "freq": "低频协调与令牌锁", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "bridge", "http_gw", "ros_idl"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "gw_facility", "title": "设施事务与鉴权服务", "role_pill": "双阶使能 · 预写账本", "layer": "HTTP Gateway · 工装设施", "freq": "异步请求 + WAL", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "http_gw"], "target_href": "../part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}, {"id": "gw_model", "title": "模型并发配额与图像沙箱", "role_pill": "信号量限流 · 哈希校验", "layer": "HTTP/WS Gateway · 推理", "freq": "并发信号量 (2/1/1)", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "http_gw"], "target_href": "../part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}], "edges": [{"source": "gw_interact", "target": "idl_srv", "label": "编译/查询", "flow": "ros_idl", "tone": "slate", "dashed": false, "both": false}, {"source": "gw_fleet", "target": "idl_action", "label": "派发", "flow": "bridge", "tone": "ink", "dashed": false, "both": false}, {"source": "gw_fleet", "target": "idl_msg", "label": "状态", "flow": "ros_idl", "tone": "ink", "dashed": true, "both": false}, {"source": "gw_voice", "target": "gw_interact", "label": "入队", "flow": "http_gw", "tone": "slate", "dashed": false, "both": false}, {"source": "gw_interact", "target": "gw_fleet", "label": "调度", "flow": "http_gw", "tone": "ink", "dashed": false, "both": false}, {"source": "gw_fleet", "target": "gw_facility", "label": "外设", "flow": "http_gw", "tone": "ochre", "dashed": false, "both": false}, {"source": "gw_interact", "target": "gw_model", "label": "Bearer", "flow": "http_gw", "tone": "terracotta", "dashed": true, "both": false}]}</script>
+</figure>
+<p>在跨轮次多任务并发与快速重编译场景下，上述契约在运行时进一步落地为<strong>十元组执行身份绑定（10-Tuple
+Execution Identity
+Binding）</strong>：每次动作派发与回执核验均显式携带并联合校验
+<code>(execution_id, run_id, plan_revision, task_id, step_id, robot_id, capability, station_id, lease_id, epoch)</code>
+十个字段。端侧接单表与编排端回执归并器按十元组做全等匹配与防串轮核验，任一字段（如上一轮遗留的
+<code>run_id</code> 、旧修订号 <code>plan_revision</code> 、跨工位
+<code>station_id</code> 或旧
+<code>lease_id / epoch</code>）失配即被直接拒收，避免上一任务轮次的迟到回执误销本轮任务进度。</p>
 <h3
 id="二五态确定性执行回执状态机与现场副作用承诺">二、五态确定性执行回执状态机与现场副作用承诺</h3>
 <p>端侧接纳或驳回执行契约后，不返回笼统的布尔值

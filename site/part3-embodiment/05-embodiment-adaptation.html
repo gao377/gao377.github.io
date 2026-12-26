@@ -96,8 +96,8 @@ Anti-Corruption Layer, ACL）</strong>。</p>
 <p>仿真后端（SAL）、真机总线后端（HAL）与独立设施预写账本网关的物理划界如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-hal-sal-bridge" data-fig-uid="sub-hal-sal-bridge-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/sub-hal-sal-bridge.svg" alt="facri-hal-sal / facri-hal-g1 (dust_dds) 南向桥与四级防腐校验" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">facri-hal-sal / facri-hal-g1 (dust_dds) 南向桥与四级防腐校验</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="../assets/diagrams/sub-hal-sal-bridge.svg" alt="南向 HAL / SAL (dust_dds) 防腐桥与四级校验" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">南向 HAL / SAL (dust_dds) 防腐桥与四级校验</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="sub-hal-sal-bridge-f0-drawer-bgw" class="diagram-drawer-panel" data-node-drawer="bgw" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -276,7 +276,7 @@ Anti-Corruption Layer, ACL）</strong>。</p>
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-hal-sal-bridge", "title": "facri-hal-sal / facri-hal-g1 (dust_dds) 南向桥与四级防腐校验", "kicker": "L3 SUBSYSTEM 06 · HAL / SAL & DUST_DDS SOUTHBOUND BRIDGE", "meta": "PluginLoader (C ABI) · SensorAdapters ACL · 32 B OOB SafetyFrame", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "P0 GATEWAY & PLUGIN LOADER", "title": "动态插件加载与标定校验", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "SALWIRE V2 & ANTI-CORRUPTION", "title": "零拷贝线协议、四级过滤与带外急停", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "bgw", "title": "body_gateway (P0)", "role_pill": "唯一身体命令出口", "layer": "端侧 Rust 运行时 P0 · 出口", "freq": "200 Hz 控制循环", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "filter", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "plug_load", "title": "PluginLoader (C ABI)", "role_pill": "URDF SHA-256 验签", "layer": "HAL Loader · 插件工厂", "freq": "启动期动态 dlopen", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-1", "same_page": true}, {"id": "so_sim", "title": "连续物理仿真对称后端", "role_pill": "多体刚柔接触与支撑反馈", "layer": "Backend · 仿真插件", "freq": "mmap 零拷贝读写", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "so_real", "title": "物理硬件实时总线后端", "role_pill": "轴序零位防错与阻抗映射", "layer": "Backend · 真机插件", "freq": "CAN / EtherCAT 总线", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "phys_carrier", "title": "物理仿真 / 实机本体", "role_pill": "MuJoCo 4.0.1 / 关节电机", "layer": "Plane 04 · 物理执行", "freq": "500 / 200 Hz 物理", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-3", "same_page": true}, {"id": "sal_v2", "title": "iceoryx2 #[repr(C)] 样本", "role_pill": "state_cmd + lidar.shm", "layer": "Shared Core · 线协议", "freq": "200 Hz / 10 Hz", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "filter", "sim_path"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sa_filter", "title": "SensorAdapters 防腐层", "role_pill": "4 级脏帧拦截网", "layer": "端侧 Rust 运行时 P0 · 防腐过滤", "freq": "200 Hz 入口校验", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "filter"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "oob_udp", "title": "带外 32 B 安全急停直通", "role_pill": "独立旁路最高停机优先级", "layer": "端侧 Rust 运行时 P0 · 带外保护", "freq": "旁路通用总线", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "filter"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}], "edges": [{"source": "bgw", "target": "plug_load", "label": "", "flow": "sim_path,real_path", "tone": "ink", "dashed": false, "both": false}, {"source": "plug_load", "target": "so_sim", "label": "SIM_SAL", "flow": "sim_path", "tone": "slate", "dashed": false, "both": false}, {"source": "plug_load", "target": "so_real", "label": "REAL_HAL", "flow": "real_path", "tone": "terracotta", "dashed": false, "both": false}, {"source": "so_sim", "target": "sal_v2", "label": "mmap", "flow": "sim_path", "tone": "slate", "dashed": false, "both": false}, {"source": "so_sim", "target": "phys_carrier", "label": "", "flow": "sim_path", "tone": "forest", "dashed": true, "both": false}, {"source": "so_real", "target": "phys_carrier", "label": "CAN/ECAT", "flow": "real_path", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sal_v2", "target": "sa_filter", "label": "4 级校验", "flow": "filter", "tone": "terracotta", "dashed": false, "both": false}, {"source": "oob_udp", "target": "bgw", "label": "ESTOP 覆盖", "flow": "filter", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-hal-sal-bridge", "title": "南向 HAL / SAL (dust_dds) 防腐桥与四级校验", "kicker": "L3 SUBSYSTEM 06 · HAL / SAL & DUST_DDS SOUTHBOUND BRIDGE", "meta": "对称帧契约 · 轴序哈希校验 · 32 B 带外急停", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "端侧网关与标定校验入口", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "零拷贝线协议、四级过滤与带外安全帧", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "bgw", "title": "body_gateway (P0)", "role_pill": "唯一身体命令出口", "layer": "端侧 Rust 运行时 P0 · 出口", "freq": "200 Hz 控制循环", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "filter", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "plug_load", "title": "PluginLoader (C ABI)", "role_pill": "URDF SHA-256 验签", "layer": "HAL Loader · 插件工厂", "freq": "启动期动态 dlopen", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-1", "same_page": true}, {"id": "so_sim", "title": "连续物理仿真对称后端", "role_pill": "多体刚柔接触与支撑反馈", "layer": "Backend · 仿真插件", "freq": "mmap 零拷贝读写", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "so_real", "title": "物理硬件实时总线后端", "role_pill": "轴序零位防错与阻抗映射", "layer": "Backend · 真机插件", "freq": "CAN / EtherCAT 总线", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "phys_carrier", "title": "物理仿真 / 实机本体", "role_pill": "MuJoCo 4.0.1 / 关节电机", "layer": "Plane 04 · 物理执行", "freq": "500 / 200 Hz 物理", "status": "I", "tone": "paper", "dashed": false, "zone": "zone_01", "flows": ["all", "real_path", "sim_path"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-3", "same_page": true}, {"id": "sal_v2", "title": "iceoryx2 #[repr(C)] 样本", "role_pill": "state_cmd + lidar.shm", "layer": "Shared Core · 线协议", "freq": "200 Hz / 10 Hz", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "filter", "sim_path"], "target_href": "../part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "sa_filter", "title": "SensorAdapters 防腐层", "role_pill": "4 级脏帧拦截网", "layer": "端侧 Rust 运行时 P0 · 防腐过滤", "freq": "200 Hz 入口校验", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "filter"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}, {"id": "oob_udp", "title": "带外 32 B 安全急停直通", "role_pill": "独立旁路最高停机优先级", "layer": "端侧 Rust 运行时 P0 · 带外保护", "freq": "旁路通用总线", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "filter"], "target_href": "../part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": true}], "edges": [{"source": "bgw", "target": "plug_load", "label": "", "flow": "sim_path,real_path", "tone": "ink", "dashed": false, "both": false}, {"source": "plug_load", "target": "so_sim", "label": "SIM_SAL", "flow": "sim_path", "tone": "slate", "dashed": false, "both": false}, {"source": "plug_load", "target": "so_real", "label": "REAL_HAL", "flow": "real_path", "tone": "terracotta", "dashed": false, "both": false}, {"source": "so_sim", "target": "sal_v2", "label": "mmap", "flow": "sim_path", "tone": "slate", "dashed": false, "both": false}, {"source": "so_sim", "target": "phys_carrier", "label": "", "flow": "sim_path", "tone": "forest", "dashed": true, "both": false}, {"source": "so_real", "target": "phys_carrier", "label": "CAN/ECAT", "flow": "real_path", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sal_v2", "target": "sa_filter", "label": "4 级校验", "flow": "filter", "tone": "terracotta", "dashed": false, "both": false}, {"source": "oob_udp", "target": "bgw", "label": "ESTOP 覆盖", "flow": "filter", "tone": "terracotta", "dashed": false, "both": false}]}</script>
 </figure>
 <p>该防腐适配边界由四项编译期与运行期约束共同保障：</p>
 <div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
@@ -338,6 +338,172 @@ Anti-Corruption Layer, ACL）</strong>。</p>
 ，不得残留主动刚度力矩。</p>
   
 </aside>
+<h3
+id="全身惯性快照五点全身技能重定向与新本体-hal-边界适配">全身惯性快照、五点全身技能重定向与新本体
+<code>HAL</code> 边界适配</h3>
+<p>在从固定上肢导航切换为深腔/走廊全身弯腰操作时，本体适配层还需处理上肢惯性张量与滑窗判稳切换。全身惯性与稳态控制结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-loco-inertia-stability" data-fig-uid="algo-loco-inertia-stability-f1">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-loco-inertia-stability.svg" alt="操作期上肢惯性快照切换与滑窗判稳监视" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">操作期上肢惯性快照切换与滑窗判稳监视</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-loco-inertia-stability-f1-drawer-nav_dyn" class="diagram-drawer-panel" data-node-drawer="nav_dyn" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">导航期原生动力学</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Locomotion · 导航阶段 · 200 Hz 全身动力学</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「导航期原生动力学」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">依据 2026-11-14 最新裁定废除全程上肢冻结，确保行走阶段质心动力学真实。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>原生质量与腰部驱动</dd></div>
+      <div><dt>边界约束</dt><dd>upper_inertia_mode=operation_snapshot；初始行走保留完整上肢质量与惯性</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inertia-stability-f1-drawer-op_snap" class="diagram-drawer-panel" data-node-drawer="op_snap" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">operation_snapshot 捕获</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Handoff Edge · 操作期 · 仅交接边沿切换</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「operation_snapshot 捕获」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">随本体移动但操作期不随腰臂偏转变化，保持操作时双腿抗倾覆稳定性。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>独立 scratch mj_setConst</dd></div>
+      <div><dt>边界约束</dt><dd>工位解锁首释腰/臂时捕获相对底座偏心质心与惯性张量；不重置 qpos/qvel/time</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inertia-stability-f1-drawer-relock_rst" class="diagram-drawer-panel" data-node-drawer="relock_rst" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">重锁恢复原动力学</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Handoff Edge · 恢复 · 下一物理步前完成</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「重锁恢复原动力学」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">按钮局部锁不重捕获，失败不触发切换；防止遗留理想腰驱动破坏导航步态。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>缓存失效 + 驱动恢复</dd></div>
+      <div><dt>边界约束</dt><dd>完整腰臂重锁确认后恢复原 body_mass/ipos/iquat/inertia、armature 与原腰部执行驱动</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inertia-stability-f1-drawer-stab_mon" class="diagram-drawer-panel" data-node-drawer="stab_mon" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">BodyStabilityMonitor</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">StateEst · 判稳状态机 · 200 Hz 滑窗评估</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「BodyStabilityMonitor」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为操作前停稳确认及动作后机身漂移检测提供统一相对变换参考。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>确定性滑窗状态机</dd></div>
+      <div><dt>边界约束</dt><dd>结合角速度、倾角 &lt;= 10° 与相对基准偏移判断本体是否已停稳可交接操作</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inertia-stability-f1-drawer-excur_guard" class="diagram-drawer-panel" data-node-drawer="excur_guard" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">SimPositionExcursionGuard</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">StateEst · 异常留痕 · 连续监测</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「SimPositionExcursionGuard」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">精准捕捉因惯性突变或接触冲击引起的隐性滑移退化。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>只读物理异常记录</dd></div>
+      <div><dt>边界约束</dt><dd>监测操作期间足底打滑或异常位移超限，仅记录诊断证据不伪造通过</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-loco-inertia-stability-f1-drawer-sim_only" class="diagram-drawer-panel" data-node-drawer="sim_only" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">SIM_ONLY 能力边界声明</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Governance · 证据范围 · 静态范围标注</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「SIM_ONLY 能力边界声明」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">诚实披露仿真简化适用范围，避免把仿真回路误当成真机验收凭证。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>SCOPED 合规标记</dd></div>
+      <div><dt>边界约束</dt><dd>惯性切换与下肢放行均为 SIM 专用简化，绝不直接用于真实物理双足行走</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-loco-inference-flow">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-loco-inertia-stability", "title": "操作期上肢惯性快照切换与滑窗判稳监视", "kicker": "L4 ALGO 01B · INERTIA SNAPSHOT & STABILITY MONITOR", "meta": "operation_snapshot 模式 · 静稳门控与越界记录", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "导航动力学与操作期固定上肢惯性快照切换", "tone": "ochre", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "滑窗判稳、位移越界记录与物理边界", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "nav_dyn", "title": "导航期原生动力学", "role_pill": "初始上肢不冻结", "layer": "Locomotion · 导航阶段", "freq": "200 Hz 全身动力学", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "inertia"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": false}, {"id": "op_snap", "title": "operation_snapshot 捕获", "role_pill": "解锁捕获上肢惯性张量", "layer": "Handoff Edge · 操作期", "freq": "仅交接边沿切换", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "inertia", "stability"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-2", "same_page": false}, {"id": "relock_rst", "title": "重锁恢复原动力学", "role_pill": "apply_device_command", "layer": "Handoff Edge · 恢复", "freq": "下一物理步前完成", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "inertia"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-2", "same_page": false}, {"id": "stab_mon", "title": "BodyStabilityMonitor", "role_pill": "滑窗倾角判稳 (10°)", "layer": "StateEst · 判稳状态机", "freq": "200 Hz 滑窗评估", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "stability"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-1", "same_page": false}, {"id": "excur_guard", "title": "SimPositionExcursionGuard", "role_pill": "100 ms 位移越界守卫", "layer": "StateEst · 异常留痕", "freq": "连续监测", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "stability"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": false}, {"id": "sim_only", "title": "SIM_ONLY 能力边界声明", "role_pill": "不签 REAL 步行资质", "layer": "Governance · 证据范围", "freq": "静态范围标注", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "stability"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": false}], "edges": [{"source": "nav_dyn", "target": "op_snap", "label": "解锁捕获", "flow": "inertia", "tone": "ochre", "dashed": false, "both": false}, {"source": "op_snap", "target": "relock_rst", "label": "重锁恢复", "flow": "inertia", "tone": "slate", "dashed": false, "both": false}, {"source": "relock_rst", "target": "nav_dyn", "label": "原驱动", "flow": "inertia", "tone": "forest", "dashed": true, "both": false}, {"source": "op_snap", "target": "stab_mon", "label": "相对基准", "flow": "stability", "tone": "forest", "dashed": true, "both": false}, {"source": "stab_mon", "target": "excur_guard", "label": "40ms 窗", "flow": "stability", "tone": "ink", "dashed": false, "both": false}, {"source": "excur_guard", "target": "sim_only", "label": "SIM_ONLY", "flow": "stability", "tone": "terracotta", "dashed": false, "both": false}]}</script>
+</figure>
+<p>围绕多构型与人类演示技能向目标本体迁移，系统在 <code>L2/L3</code>
+防腐适配边界内新近扩展了三项适配能力：</p>
+<ol type="1">
+<li><strong>单段人类演示视频五点 <code>SE(3)</code> 提取转
+<code>ATLAS</code> <code>31</code>
+轴全身行为技能</strong>：<code>crates/facri-system-core/src/rsi_video_learning.rs</code>
+联合 <code>tools/video_skill_pipeline</code> 与
+<code>crates/facri-motion-plan/src/motion_editing/mod.rs</code>，从单目人类视频中提取骨盆、双腕与双踝五点关键部位
+<code>SE(3)</code>
+轨迹，经五点尺度标定、多模态三票阶段标注（<code>vlm_annotate</code>）以及
+<code>7</code> 项物理与碰撞门禁（含样本频率
+<code>50 Hz</code>、工作侧合法性、腕部运动学边界、阶段切片合法性与禁用词检查）核验后，封装为走廊弯腰取杯、地面搬箱等
+<code>31</code> 轴全身技能包。</li>
+<li><strong>Unitree G1
+实机双构型导览接入</strong>：面向实验室实机导览与行走讲解场景，<code>crates/facri-hal-g1/src/hal.rs</code>
+与系统规划层协同管理定位/行走与上肢导览讲解状态转换，执行安全倾角衰减与三轴腰部斜率硬门禁，确保讲解展臂动作不破坏双足站立稳定域。</li>
+<li><strong>M20（<code>RK3588</code>）四足基础运动接入</strong>：针对异构足式本体
+M20（<code>RK3588</code> 机载执行端），统一在 <code>HAL</code>
+防腐边界下对齐速度租约、只读观测端口（<code>crates/facri-bag/src/bin/facri-m20-observer.rs</code>）与
+<code>250 ms</code>
+看门狗归零保护，上层任务规划无需针对四足底层协议编写专用分叉逻辑。</li>
+</ol>
 <h2 id="s3-5-3">3.5.3 用同一请求检验适配是否保持语义</h2>
 <p>为客观验证「仿真适配器」与「实机总线适配器」（以及「仿真工装驱动」与「工业现场寄存器驱动」）保持行为语义等价，系统采用<strong>差分语义保持性测试（Differential
 Semantic Preservation
@@ -430,7 +596,12 @@ Testing）</strong>：将相同的正例控制流、畸形越界负例与断流�
 <li><a href="#s3-5-1" id="toc-s3-5-1">3.5.1
 同一个目标为什么需要不同的执行方式</a></li>
 <li><a href="#s3-5-2" id="toc-s3-5-2">3.5.2
-通用能力接口与本体适配边界</a></li>
+通用能力接口与本体适配边界</a>
+<ul>
+<li><a href="#全身惯性快照五点全身技能重定向与新本体-hal-边界适配"
+id="toc-全身惯性快照五点全身技能重定向与新本体-hal-边界适配">全身惯性快照、五点全身技能重定向与新本体
+<code>HAL</code> 边界适配</a></li>
+</ul></li>
 <li><a href="#s3-5-3" id="toc-s3-5-3">3.5.3
 用同一请求检验适配是否保持语义</a></li>
 </ul>

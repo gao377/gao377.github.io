@@ -74,8 +74,10 @@
 Silent
 Non-Actuation）</strong>：操作员在交互终端上看到话语已被接收，车间内的四台双足机器人却保持原地站立，界面上也未弹出硬件故障告警。</p>
 <p>如果缺乏结构化的可观测性与排障流程，现场容易陷入盲目试错：怀疑模型推理卡顿、重启车间交换机、怀疑逆运动学无解，甚至直接重启整套服务；而盲目重启不仅耗费时间，还会清空内存中记录当前等待谓词的第一现场状态。</p>
-<p>依据 <code>1.3</code>
-章的四平面单向授权因果拓扑，一条任务意图从自然语言转化为物理关节力矩，依次经过<strong>五个确定性的跨层因果交接断面（Five
+<p>依据 <a
+href="../part1-overview/03-architecture-and-interfaces.html#s1-3-2">1.3.2
+四个架构平面及其接口契约</a>
+的四平面单向授权因果拓扑，一条任务意图从自然语言转化为物理关节力矩，依次经过<strong>五个确定性的跨层因果交接断面（Five
 Causal
 Cross-Sections）</strong>。排障的第一步不是在数十兆文本日志中逐行线性检索（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math>），而是在<strong>全局契约与共享内存状态摘要断面</strong>上执行对数复杂度
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\log_2 5)</annotation></semantics></math>

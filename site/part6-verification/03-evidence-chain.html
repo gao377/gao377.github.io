@@ -139,7 +139,7 @@ Coaxial Causal Evidence Graph）</strong>。对任意一次运行会话
 <code>node_id</code> / <code>req_id</code> / <code>epoch</code> /
 <code>t_mono</code>）的跨层互指结构如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-four-artifact-evidence" data-fig-uid="flow-four-artifact-evidence-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 6.3-1：任何公开实验结论均由四类互补产物通过统一的案例编号与源时间戳双向锚定，既能从视频异常帧反查毫秒级关节力矩，也能从校验哈希审计原始未剪辑记录。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-four-artifact-evidence-v0-drawer-ev_case" class="diagram-drawer-panel" data-node-drawer="ev_case" hidden="until-found">
@@ -276,11 +276,13 @@ id="一四类法定证据载体的职责写入机制与校验契约">一、四�
 <tr>
 <td><strong>3. 独立核验结论审计账本
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒮</mi><mtext mathvariant="normal">verdict</mtext></msub><annotation encoding="application/x-tex">\mathcal{S}_{\text{verdict}}</annotation></semantics></math></strong></td>
-<td>每个任务节点求值时的因子一回执主键、因子二正交证据源标识、驻留起止时间窗
+<td>每个任务节点求值时的因子一回执主键、因子二正交证据源标识、三值核验状态（<code>SATISFIED / UNSATISFIED / UNKNOWN</code>）、驻留起止时间窗
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mi>a</mi></msub><mo>,</mo><msub><mi>t</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_a, t_b]</annotation></semantics></math>
-、判定真值及否决错误码</td>
+与否决错误码</td>
 <td>仅在工序边界状态翻转时由独立核验引擎异步追加单行结构化记录</td>
-<td>每条核验记录附带输入摘要与循环冗余校验码，完整保留全部历史失败与真实尝试次数</td>
+<td>每条核验记录附带输入摘要与循环冗余校验码，完整保留全部历史失败与真实尝试次数；<code>TeamRuntime::broadcast_context</code>
+同步依据真实运行事实源而非外部 <code>context_hint</code>
+驱动状态播报</td>
 </tr>
 <tr>
 <td><strong>4. 哈希血缘锚定实录媒体库

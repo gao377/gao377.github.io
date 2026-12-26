@@ -95,8 +95,8 @@ Decay）</strong>：在多机并发车间内，最后一次观测到的「通道
 精定位与几何先验提纯管线如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-perc-6d-pipeline" data-fig-uid="algo-perc-6d-pipeline-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/algo-perc-6d-pipeline.svg" alt="ZED 2i / RealSense -&amp;gt; YOLOv8-seg + FoundationPose 单实例 6D 配准与分支标记" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">ZED 2i / RealSense -&gt; YOLOv8-seg + FoundationPose 单实例 6D 配准与分支标记</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="../assets/diagrams/algo-perc-6d-pipeline.svg" alt="双目 RGB-D 分割与单实例 6D 位姿配准流水线" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">双目 RGB-D 分割与单实例 6D 位姿配准流水线</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="algo-perc-6d-pipeline-f0-drawer-zed_rgbd" class="diagram-drawer-panel" data-node-drawer="zed_rgbd" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -253,7 +253,7 @@ Decay）</strong>：在多机并发车间内，最后一次观测到的「通道
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-perc-6d-pipeline", "title": "ZED 2i / RealSense -> YOLOv8-seg + FoundationPose 单实例 6D 配准与分支标记", "kicker": "L4 ALGO 04B · SINGLE-INSTANCE 6D POSE PIPELINE", "meta": "P1 AprilTag + 6D 配准 · 透明标注 pft_workpiece_sr (BRANCH)", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "MAINLINE 6D REGISTRATION PIPELINE (P1)", "title": "主线双目 RGB-D、基准跟踪与单实例 6D 配准", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "BRANCH ISOLATION & TARGET", "title": "特性分支隔离与最终抓点绑定", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "zed_rgbd", "title": "ZED 2i / RealSense RGB-D", "role_pill": "双目深度 · 源时间戳", "layer": "P0/P1 · 图像传感接入", "freq": "源时间硬件核对", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "apriltag", "title": "AprilTagTracker (P1)", "role_pill": "Rust 10 Hz 基准跟踪", "layer": "P1 Rust · 基准标靶", "freq": "10 Hz · Rust", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "yolo_seg", "title": "YOLOv8-seg 实例分割", "role_pill": "目标掩膜提取", "layer": "P1 Python · 检测分割", "freq": "按任务请求触发", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "fpose_6d", "title": "FoundationPose 6D 配准", "role_pill": "5+2 候选姿态精配准", "layer": "P1 Python · 6D 配准", "freq": "CAD 模型先验配准", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-3", "same_page": true}, {"id": "inst_guard", "title": "单实例防误抓门禁", "role_pill": "剔除多目标混淆", "layer": "P1 Domain · 实例门禁", "freq": "输出前强制校验", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "sr_branch", "title": "pft_workpiece_sr (BRANCH)", "role_pill": "五阶段超分待并入主线", "layer": "Feature Branch · 演进边界", "freq": "特性分支隔离", "status": "P", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "branch"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "manip_bind", "title": "ManipulationTarget 输出", "role_pill": "绑定真实双抓点", "layer": "P1 -> P2 · 感知交付", "freq": "写入 perception_obs.shm", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "branch", "mainline"], "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-3", "same_page": false}], "edges": [{"source": "zed_rgbd", "target": "apriltag", "label": "源帧", "flow": "mainline", "tone": "forest", "dashed": false, "both": false}, {"source": "zed_rgbd", "target": "yolo_seg", "label": "RGB-D", "flow": "mainline", "tone": "slate", "dashed": false, "both": false}, {"source": "yolo_seg", "target": "fpose_6d", "label": "掩膜", "flow": "mainline", "tone": "slate", "dashed": false, "both": false}, {"source": "fpose_6d", "target": "inst_guard", "label": "5+2 配准", "flow": "mainline", "tone": "terracotta", "dashed": false, "both": false}, {"source": "inst_guard", "target": "manip_bind", "label": "唯一实例", "flow": "mainline", "tone": "forest", "dashed": false, "both": false}, {"source": "sr_branch", "target": "manip_bind", "label": "BRANCH 未并入", "flow": "branch", "tone": "ochre", "dashed": true, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-perc-6d-pipeline", "title": "双目 RGB-D 分割与单实例 6D 位姿配准流水线", "kicker": "L4 ALGO 04B · SINGLE-INSTANCE 6D POSE PIPELINE", "meta": "AprilTag 基准跟踪 + 单实例 6D 配准", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "主线双目 RGB-D、基准跟踪与 6D 配准", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "分支特征隔离与最终抓点绑定", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "zed_rgbd", "title": "ZED 2i / RealSense RGB-D", "role_pill": "双目深度 · 源时间戳", "layer": "P0/P1 · 图像传感接入", "freq": "源时间硬件核对", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "apriltag", "title": "AprilTagTracker (P1)", "role_pill": "Rust 10 Hz 基准跟踪", "layer": "P1 Rust · 基准标靶", "freq": "10 Hz · Rust", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "yolo_seg", "title": "YOLOv8-seg 实例分割", "role_pill": "目标掩膜提取", "layer": "P1 Python · 检测分割", "freq": "按任务请求触发", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "fpose_6d", "title": "FoundationPose 6D 配准", "role_pill": "5+2 候选姿态精配准", "layer": "P1 Python · 6D 配准", "freq": "CAD 模型先验配准", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-3", "same_page": true}, {"id": "inst_guard", "title": "单实例防误抓门禁", "role_pill": "剔除多目标混淆", "layer": "P1 Domain · 实例门禁", "freq": "输出前强制校验", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "mainline"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "sr_branch", "title": "pft_workpiece_sr (BRANCH)", "role_pill": "五阶段超分待并入主线", "layer": "Feature Branch · 演进边界", "freq": "特性分支隔离", "status": "P", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "branch"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "manip_bind", "title": "ManipulationTarget 输出", "role_pill": "绑定真实双抓点", "layer": "P1 -> P2 · 感知交付", "freq": "写入 perception_obs.shm", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "branch", "mainline"], "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-3", "same_page": false}], "edges": [{"source": "zed_rgbd", "target": "apriltag", "label": "源帧", "flow": "mainline", "tone": "forest", "dashed": false, "both": false}, {"source": "zed_rgbd", "target": "yolo_seg", "label": "RGB-D", "flow": "mainline", "tone": "slate", "dashed": false, "both": false}, {"source": "yolo_seg", "target": "fpose_6d", "label": "掩膜", "flow": "mainline", "tone": "slate", "dashed": false, "both": false}, {"source": "fpose_6d", "target": "inst_guard", "label": "5+2 配准", "flow": "mainline", "tone": "terracotta", "dashed": false, "both": false}, {"source": "inst_guard", "target": "manip_bind", "label": "唯一实例", "flow": "mainline", "tone": "forest", "dashed": false, "both": false}, {"source": "sr_branch", "target": "manip_bind", "label": "BRANCH 未并入", "flow": "branch", "tone": "ochre", "dashed": true, "both": false}]}</script>
 </figure>
 <h2 id="s2-3-2">2.3.2 状态估计、有效期与不确定性</h2>
 <p>为将带瞬态振荡、带阴影遮挡且随时间老化的原始观测转化为决策级可用状态，系统采用<strong>动力学静稳门控</strong>、<strong>超分去阴影与几何流形先验融合</strong>以及<strong>三值指数置信衰减代数</strong>三项机制：</p>
@@ -329,7 +329,161 @@ class="doc-media-badge">PHYSICAL_SIM</span>
 </figure>
 </div>
 <h3
-id="三多速率置信度指数衰减与三值决策门限">三、多速率置信度指数衰减与三值决策门限</h3>
+id="三开放词汇视觉接地沙箱与置信度时域衰减边界">三、开放词汇视觉接地沙箱与置信度时域衰减边界</h3>
+<p>针对产线及实验室走廊中的开放词汇目标抓取与搬运需求，系统在
+<code>apps/model_gateway/model_gateway_vision/sam3_grounding.py</code>
+中构建了受配额与路径安全边界保护的 <code>SAM 3</code>
+部件级三维视觉接地沙箱：推理前先通过
+<code>build_fk_self_link_mask</code>
+将机器人正运动学连杆碰撞球投影至图像平面屏蔽自身连杆像素（<code>apply_self_mask</code>），防止将机械臂或腕壳误分割为目标部件；分割掩膜随后经中位数绝对偏差（MAD）深度离群点剔除与主成分分析（<code>extract_3d_contact_and_pca</code>）反投影为世界坐标系接触中心与主轴包络；端侧空间感知模块
+<code>crates/facri-spatial-perc/src/lib.rs</code> 同步校验
+<code>RGB-D</code> 源时钟新鲜度、自遮挡标志
+<code>occluded_by_self</code>
+及置信度衰减边界，仅当未超时且非自遮挡时才发布有效
+<code>TargetGroundingSample</code>
+样本。开放词汇感知沙箱与只读显示通道的边界结构如下：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-perc-openvocab-sandbox" data-fig-uid="algo-perc-openvocab-sandbox-f1">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-perc-openvocab-sandbox.svg" alt="开放词汇视觉接地沙箱网关与只读显示通道" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">开放词汇视觉接地沙箱网关与只读显示通道</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-perc-openvocab-sandbox-f1-drawer-perc_req" class="diagram-drawer-panel" data-node-drawer="perc_req" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">PerceptionRuntime 请求</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">端侧 Rust 运行时 P1 · 发起端 · 低频按需触发</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「PerceptionRuntime 请求」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">把高带宽视觉推理请求收敛在可控单帧切片尺寸内。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>边缘 ROI 预裁剪</dd></div>
+      <div><dt>边界约束</dt><dd>避免向推理服务端推送全量原始视频，按任务目标封装 ROI 图像请求</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-openvocab-sandbox-f1-drawer-roi_gate" class="diagram-drawer-panel" data-node-drawer="roi_gate" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">RoiGatewayGuard 节流</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">TeamRuntime &amp; Zenoh · 带宽防线 · 15.0 s 租约 TTL</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「RoiGatewayGuard 节流」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">保障四机或九机并发场景下的回传总线稳定。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>租约并发配额守门</dd></div>
+      <div><dt>边界约束</dt><dd>全局限定最多 2 路并发视频流且分辨率 &lt;=640×480，超时自动收回租约</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-openvocab-sandbox-f1-drawer-art_ref" class="diagram-drawer-panel" data-node-drawer="art_ref" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ArtifactRef + O_NOFOLLOW</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">ModelGateway · 安全边界 · 每帧文件校验</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ArtifactRef + O_NOFOLLOW」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">封堵外部模型请求通过伪造本地路径读取敏感系统文件的攻击面。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>P-III 安全路径校验代理</dd></div>
+      <div><dt>边界约束</dt><dd>使用 O_NOFOLLOW 打开引用并检查 SHA-256 与魔数，严防符号链接越界读盘</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-openvocab-sandbox-f1-drawer-locate_3b" class="diagram-drawer-panel" data-node-drawer="locate_3b" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">开放词汇几何定位模型</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">ModelGateway Vision · 推理 · 独立信号量=1</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「开放词汇几何定位模型」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">承担非标或新工装对象的零样本开放词汇语义定位。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>显存隔离独立推理服务</dd></div>
+      <div><dt>边界约束</dt><dd>运行于独立显存池，响应语义提示词返回归一化候选框与置信分数</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-3" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-openvocab-sandbox-f1-drawer-sha_verify" class="diagram-drawer-panel" data-node-drawer="sha_verify" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">只读显示 SHA-256 检验</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">InteractionGateway · 投影 · 逐块长度与摘要验证</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「只读显示 SHA-256 检验」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">为平台界面提供可审计的感知调试快照。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>不可篡改只读投影</dd></div>
+      <div><dt>边界约束</dt><dd>逐块核对载荷长度与 SHA-256，确保渲染面板收到的推理叠加框未被截断篡改</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-1" data-same-page="true">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-perc-openvocab-sandbox-f1-drawer-disp_panel" class="diagram-drawer-panel" data-node-drawer="disp_panel" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">平台 P03 感知只读面板</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Collaboration UI · 展示 · 只读前端投影</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「平台 P03 感知只读面板」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">帮助研发人员在浏览器端实时查看视觉识别中间结果。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>单向展示终端</dd></div>
+      <div><dt>边界约束</dt><dd>仅呈现检测框与状态标签；严禁反向覆盖机器人实测抓取目标坐标</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-perc-6d-pipeline">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part2-world-twin/07-state-credibility.html#s2-7-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-perc-openvocab-sandbox", "title": "开放词汇视觉接地沙箱网关与只读显示通道", "kicker": "L4 ALGO 04A · OPEN-VOCAB SANDBOX & DISPLAY GATEWAY", "meta": "SAM 3 / 开放词汇沙箱 · FK 自遮挡屏蔽 · SHA-256 只读投影", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "端侧 ROI 请求与车队带宽节流", "tone": "ochre", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "ModelGateway (:18080) 防逃逸与开放词汇沙箱", "tone": "terracotta", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "", "title": "SHA-256 检验与只读控制台投影", "tone": "slate", "dashed": false, "note": ""}], "nodes": [{"id": "perc_req", "title": "PerceptionRuntime 请求", "role_pill": "端侧按需图像切片", "layer": "端侧 Rust 运行时 P1 · 发起端", "freq": "低频按需触发", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "inference"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "roi_gate", "title": "RoiGatewayGuard 节流", "role_pill": "<=2 流 · 640p · 15s", "layer": "TeamRuntime & Zenoh · 带宽防线", "freq": "15.0 s 租约 TTL", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "inference", "security"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "art_ref", "title": "ArtifactRef + O_NOFOLLOW", "role_pill": "media:// 沙箱防逃逸", "layer": "ModelGateway · 安全边界", "freq": "每帧文件校验", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "inference", "security"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}, {"id": "locate_3b", "title": "开放词汇几何定位模型", "role_pill": "受控沙箱单步并行解码", "layer": "ModelGateway Vision · 推理", "freq": "独立信号量=1", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "inference", "security"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-3", "same_page": true}, {"id": "sha_verify", "title": "只读显示 SHA-256 检验", "role_pill": "readDisplayResource 逐块", "layer": "InteractionGateway · 投影", "freq": "逐块长度与摘要验证", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_03", "flows": ["all", "security"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-1", "same_page": true}, {"id": "disp_panel", "title": "平台 P03 感知只读面板", "role_pill": "仅可视化观测", "layer": "Collaboration UI · 展示", "freq": "只读前端投影", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "security"], "target_href": "../part2-world-twin/07-state-credibility.html#s2-7-3", "same_page": false}], "edges": [{"source": "perc_req", "target": "roi_gate", "label": "ROI 切片", "flow": "inference", "tone": "ochre", "dashed": false, "both": false}, {"source": "roi_gate", "target": "art_ref", "label": "media://", "flow": "security", "tone": "terracotta", "dashed": false, "both": false}, {"source": "art_ref", "target": "locate_3b", "label": "校验通过", "flow": "inference", "tone": "ink", "dashed": false, "both": false}, {"source": "locate_3b", "target": "sha_verify", "label": "候选框", "flow": "security", "tone": "slate", "dashed": false, "both": false}, {"source": "sha_verify", "target": "disp_panel", "label": "只读叠加", "flow": "security", "tone": "forest", "dashed": false, "both": false}]}</script>
+</figure>
+<h3
+id="四多速率置信度指数衰减与三值决策门限">四、多速率置信度指数衰减与三值决策门限</h3>
 <p>在无新有效观测刷新的区间
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>s</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta t = t - t_s &gt; 0</annotation></semantics></math>
 内，每类实体状态的可用置信度
@@ -450,8 +604,10 @@ id="三多速率置信度指数衰减与三值决策门限">三、多速率置�
 id="toc-一动力学静稳驻留门控与收缩因子校偏律">一、动力学静稳驻留门控与收缩因子校偏律</a></li>
 <li><a href="#二光学退化逆恢复与圆周回转几何先验三分类"
 id="toc-二光学退化逆恢复与圆周回转几何先验三分类">二、光学退化逆恢复与圆周回转几何先验三分类</a></li>
-<li><a href="#三多速率置信度指数衰减与三值决策门限"
-id="toc-三多速率置信度指数衰减与三值决策门限">三、多速率置信度指数衰减与三值决策门限</a></li>
+<li><a href="#三开放词汇视觉接地沙箱与置信度时域衰减边界"
+id="toc-三开放词汇视觉接地沙箱与置信度时域衰减边界">三、开放词汇视觉接地沙箱与置信度时域衰减边界</a></li>
+<li><a href="#四多速率置信度指数衰减与三值决策门限"
+id="toc-四多速率置信度指数衰减与三值决策门限">四、多速率置信度指数衰减与三值决策门限</a></li>
 </ul></li>
 <li><a href="#s2-3-3" id="toc-s2-3-3">2.3.3
 观测中断时，下游还能相信什么</a></li>

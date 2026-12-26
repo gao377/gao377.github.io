@@ -6,8 +6,9 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="generator" content="facri-docs · portal theme" />
   <meta name="description" content="风行·天枢 v4.0.0 Preview
-协同具身智能体系统的核心理论命题、四阶物理闭环、七部分教学导览、科学证据定界，以及航空制造与
-C919 地面保障两个技术实例。" />
+协同具身智能体系统的 V 模型系统与软件架构总纲、System 2/1/0
+三层具身闭环、21-Crate L0-L4 软件架构、七部分技术导览、2026 年 12
+月最新实证覆盖与科学证据边界。" />
   <title>风行·天枢 v4.0.0 Preview</title>
   <link rel="stylesheet" href="assets/site-shell.css" />
   <link rel="stylesheet" href="assets/theme-portal.css" />
@@ -45,44 +46,62 @@ C919 地面保障两个技术实例。" />
 <div class="portal-hero-copy">
   <div class="portal-version-plaque">风行·天枢 v4.0.0 Preview · AGENTIC ROBOTIC SYSTEM</div>
   <h1 id="风行天枢-v4.0.0-preview">风行·天枢 v4.0.0 Preview</h1>
-  <p class="portal-hero-lead">风行·天枢是一套面向异构具身智能本体的协同具身智能体系统（Agentic
+  <p class="portal-hero-lead">风行·天枢（FACRI
+Platform）是一套面向航空制造车间与民航机坪等物理现场的协同具身智能体系统（Agentic
 Robotic
-System）。在纯数字信息空间中，软件处理的输入在推理期间保持静止，符号输出也可以低成本回滚；进入物理世界后，环境在模型推理期间仍按连续力学规律演化，传感器只能获取带噪声与遮挡的局部时空切片，驱动器一旦施力便伴随不可逆的动量交换与接触后果。围绕「AI
-如何进入物理世界」这一命题，本系统从感知认识论、具身能力代数、受限任务决策、多时间尺度控制与异源结果核验五个层面构建闭环：记录每条局部观测的源采样时刻、动态外参基准与置信半衰期，明确物理前提的有效窗口；依据本体单调收敛后的实时可用能力、单写者互斥租约与
-<code>200 Hz</code>
-安全包络，将高层目标转化为受控机械动作；区分「下达指令」「执行动作」与「环境达成目标」三件事，交由异源正交传感器与相空间连续驻留谓词给出终局判定。</p>
+System）。在纯数字空间中，模型面对的上下文在推理期间保持静止，符号输出可低成本回滚；一旦进入物理世界，环境在模型思考期间仍按连续牛顿—欧拉动力学演化，传感器受浮动基座运动与遮挡限制，执行器发力更是伴随不可撤销的动量交换与接触摩擦。围绕「AI
+如何安全、可核验、可持续地作用于物理世界」，系统按 <strong>V
+模型对称主线</strong>将使命需求收敛为 <code>System 2 / 1 / 0</code>
+三层具身架构、异构本体 <code>HAL / SAL</code>
+对称切口、<code>L0–L4</code> <code>21-Crate</code>
+无环软件底座、<code>4+1</code> 多进程三总线拓扑与 <code>T0–T4</code>
+五级验证体系。</p>
   
   <div class="portal-hero-actions">
-  <a class="portal-btn-primary" href="./part1-overview/01-system-positioning.html">总体架构与理论地图</a>
-  <a class="portal-btn-secondary" href="./part1-overview/08-preview-boundaries.html">Preview
-能力与证据边界</a>
-  <a class="portal-btn-secondary" href="./part7-engineering/01-quickstart.html">工程手册与源码导读</a>
+  <a class="portal-btn-primary" href="./part1-overview/01-system-positioning.html">1.1 系统定位与
+V 模型总览</a>
+  <a class="portal-btn-secondary" href="./part1-overview/03-architecture-and-interfaces.html">1.3
+系统架构：System 2/1/0 与时间隔离</a>
+  <a class="portal-btn-secondary" href="./part1-overview/05-mechanisms-and-timescales.html">1.5
+软件架构：21-Crate、三总线与 Harness 状态机</a>
+  <a class="portal-btn-secondary" href="./part1-overview/08-preview-boundaries.html">1.8
+实现成熟度与演进边界</a>
+  <a class="portal-btn-secondary" href="./part7-engineering/01-quickstart.html">7.1
+工程手册与源码导读</a>
 </div>
 </div>
 <div class="portal-spec-strip" role="list">
 <div class="portal-spec-cell" role="listitem">
-  <div class="portal-spec-label"><code>200 / 50 / 20 Hz</code></div>
-  <div class="portal-spec-value">关节保护 <code>5 ms</code> · 全身平衡 <code>20 ms</code> · 局部规划
-<code>50 ms</code></div>
-  <div class="portal-spec-note">慢速推理阻塞不穿透实时平衡环，快照同步等待压降至
-<code>0.81 ms</code></div>
+  <div class="portal-spec-label"><strong><code>System 2 / 1 / 0</code> 三层智能</strong></div>
+  <div class="portal-spec-value">秒级只规划不执行 · <code>10–50 Hz</code> 全身视频/双臂技能 ·
+<code>200 Hz</code> 平衡与 <code>recovery_fsm</code></div>
+  <div class="portal-spec-note">慢速推理阻塞零穿透实时环，单机故障收敛于本机恢复或安全保持，绝不触发全局
+<code>STOP</code></div>
 </div>
 <div class="portal-spec-cell" role="listitem">
-  <div class="portal-spec-label"><code>4</code> 正交平面 · <code>21</code> 模块</div>
-  <div class="portal-spec-value"><code>L0–L4</code> 单向无环依赖 · 机内零拷贝共享内存</div>
-  <div class="portal-spec-note">单机局部故障收敛于本机隔离域，禁止任务终态触发全局连带停机</div>
+  <div class="portal-spec-label"><strong><code>L0–L4</code> <code>21</code> 模块 · <code>4+1</code>
+进程</strong></div>
+  <div class="portal-spec-value">机内 <code>iceoryx2</code> 零拷贝 · 跨机 <code>Zenoh</code> · 南向纯
+Rust <code>dust_dds</code> · 快照等待 <code>0.81 ms</code></div>
+  <div class="portal-spec-note">静态无环零逆向依赖；<code>PlanRegistry</code>
+版本锁定与十元组回执防止跨轮串扰</div>
 </div>
 <div class="portal-spec-cell" role="listitem">
-  <div class="portal-spec-label"><code>9</code> 异构构型 · 双高程流形</div>
-  <div class="portal-spec-value">机坪地面 <code>0.0 m</code> 与客舱甲板 <code>3.47 m</code>（过道半宽
-<code>0.25 m</code>）</div>
-  <div class="portal-spec-note">静态构型、硬件健康与场景策略三层交集单调收敛，核心逻辑零分叉</div>
+  <div class="portal-spec-label"><strong>三大物理场景与异构本体</strong></div>
+  <div class="portal-spec-value">产线四机 <code>52</code> 节点 · C919
+九机双高程（<code>0.0 / 3.47 m</code>）· 实验室实机导览与
+<code>corridor-ovrtx-r1</code></div>
+  <div class="portal-spec-note">覆盖 G1 <code>31</code> 轴、M20 <code>RK3588</code> 与工装
+GSE；核心控制与规划零代码分叉</div>
 </div>
 <div class="portal-spec-cell" role="listitem">
-  <div class="portal-spec-label"><code>540</code> 安全不变量 · 零虚拟吸附</div>
-  <div class="portal-spec-value">平行双层柔顺指垫纯摩擦夹持（单垫法向力约 <code>2.45 N</code>）</div>
-  <div class="portal-spec-note">异源双因子驻留核验，保留全部同初态失败样本与
-<code>≥ 2026-11-20</code> 实录</div>
+  <div class="portal-spec-label"><strong>最新全身能力与诚实定界</strong></div>
+  <div class="portal-spec-value">单段人类视频 <code>5</code> 点提取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+ATLAS <code>31</code> 轴全身技能 · 跌倒自主起立检查点续跑</div>
+  <div class="portal-spec-note">异源双因子连续 <code>2.0 s</code> 驻留核验；如实标注
+<code>independent_qualification=UNKNOWN</code> 与 <code>M6</code>
+待验项</div>
 </div>
 </div>
 </section>
@@ -90,7 +109,7 @@ System）。在纯数字信息空间中，软件处理的输入在推理期间�
 
 <h2
 id="从符号空间到连续力学四维范式对照">从符号空间到连续力学：四维范式对照</h2>
-<p>将大语言模型或传统固定轨迹自动化直接外推到开放具身现场，容易在时延漂移、接触滑脱与并发死锁上失效。下表对比了风行·天枢与固定轨迹自动化、端到端黑盒路线在四个核心维度上的差异：</p>
+<p>将大语言模型或固定轨迹自动化直接外推到开放具身现场，容易在时延漂移、接触滑脱与并发死锁上失效。下表对比了风行·天枢与传统刚性自动化、端到端黑盒路线在四个核心维度上的差异：</p>
 <div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
 <table>
 <colgroup>
@@ -104,50 +123,52 @@ id="从符号空间到连续力学四维范式对照">从符号空间到连续�
 <th>核心矛盾维度</th>
 <th>传统刚性工业自动化（PLC / 固定示教）</th>
 <th>纯端到端生成式黑盒路线</th>
-<th>风行·天枢协同具身智能体（分层受限闭环）</th>
+<th>风行·天枢协同具身智能体（V 模型分层闭环）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>世界状态与时间观</strong></td>
 <td>假设工装定位固定且环境静态不变，缺乏在线适应能力</td>
-<td>隐式堆叠多帧图像张量，缺少源采样时钟回溯与遮挡置信衰减</td>
-<td>建立五元组世界表征
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{W}(t)</annotation></semantics></math>
-，记录源采样时刻
+<td>隐式堆叠多帧图像张量，缺少源曝光时钟回溯与遮挡衰减</td>
+<td>建立带源物理时刻
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
-、动态腰部外参回溯与指数置信度衰减门禁</td>
+、单调时钟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">mono</mtext></msub><annotation encoding="application/x-tex">t_{\text{mono}}</annotation></semantics></math>
+与动态腰部外参回溯的双时钟世界状态，遮挡超期自动降为未知态</td>
 </tr>
 <tr>
 <td><strong>身体构型与能力观</strong></td>
 <td>针对单一机械臂编写固定关节角脚本，更换机型需重写流程</td>
-<td>依赖神经网络隐式拟合运动学边界，窄门深腔与过载工况下无硬包络保证</td>
-<td>静态声明、硬件健康与场景约束构成单调交半格
+<td>依赖神经网络隐式拟合运动学边界，窄门深腔与过载工况无硬包络</td>
+<td>四层 <code>EmbodimentSpec</code> 与
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}</annotation></semantics></math>
-，配合 <code>17</code> 轴闭链锁距与零空间收肘逆解</td>
+单调交半格约束，兼容 <code>17</code> 轴闭链收肘、视频迁入
+<code>31</code> 轴全身技能与 M20 四足路由</td>
 </tr>
 <tr>
 <td><strong>认知决策与控制权</strong></td>
 <td>不支持开放自然语言理解，难以在线处理缺省意图与跨机重分配</td>
-<td>概率模型直接生成动作序列，存在坐标编造、非幂等重发与走廊相向死锁风险</td>
-<td>概率模型仅具零副作用提议权；任务图静态核验线性持物守恒
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi mathvariant="normal">Δ</mi><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum \Delta h = 0</annotation></semantics></math>
-与单写者纪元围栏</td>
+<td>概率模型直接生成动作序列，存在坐标编造、跨轮串扰与死锁风险</td>
+<td><code>System 2</code> 只规划不执行；<code>PlanRegistry</code>
+锁内校验 <code>revision/hash</code> 、持物守恒与十元组回执，保留
+<code>remaining_responsibility</code></td>
 </tr>
 <tr>
 <td><strong>成功判定与演化机制</strong></td>
-<td>依赖固定节拍计时或单一限位开关，难以处理动态扰动后的恢复</td>
-<td>以奖励函数拟合或执行器自报结束代替结果核验，缺少可证伪归因记录</td>
-<td>异源正交双因子加相空间连续 <code>2.0 s</code> 驻留谓词；离线演化锁定
-<code>540</code> 项安全不变量并支持双槽原子回滚</td>
+<td>依赖固定节拍计时或单一限位开关，难以处理动态扰动与跌倒恢复</td>
+<td>以奖励函数拟合或执行器自报结束代替结果核验</td>
+<td><code>TeamVerifier</code> 联合异源双因子连续 <code>2.0 s</code>
+驻留核验；支持跌倒自主起立检查点续跑与双槽 OTA 秒级回滚，诚实标注
+<code>UNKNOWN</code> 边界</td>
 </tr>
 </tbody>
 </table>
 </div>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="portal-paradigm-contrast" data-fig-uid="portal-paradigm-contrast-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="./assets/diagrams/portal-paradigm-contrast.svg" alt="传统单体耦合 / 吸附作弊 vs FACRI 契约分层三联范式对比" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">传统单体耦合 / 吸附作弊 vs FACRI 契约分层三联范式对比</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="./assets/diagrams/portal-paradigm-contrast.svg" alt="传统耦合方案与 FACRI 契约分层范式对比" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">传统耦合方案与 FACRI 契约分层范式对比</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="portal-paradigm-contrast-f0-drawer-anti_llm" class="diagram-drawer-panel" data-node-drawer="anti_llm" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -348,19 +369,19 @@ id="从符号空间到连续力学四维范式对照">从符号空间到连续�
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "portal-paradigm-contrast", "title": "传统单体耦合 / 吸附作弊 vs FACRI 契约分层三联范式对比", "kicker": "PORTAL VIEW 04 · THREE ARCHITECTURAL CONTRASTS", "meta": "时序隔离 · 构型复用 · 纯接触物理可信", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "CONTRAST 01 · TIMING", "title": "自主推理与硬实时控制", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "CONTRAST 02 · EMBODIMENT", "title": "多机型扩展与代码耦合", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "CONTRAST 03 · PHYSICAL TRUTH", "title": "仿真帧率与移行可信度", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "anti_llm", "title": "反模式：黑盒串行耦合", "role_pill": "0.5–5s 抖动穿透总线", "layer": "传统局限 · 实时性", "freq": "阻塞主线程", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "./part1-overview/02-roles-and-boundaries.html#s1-2-2", "same_page": false}, {"id": "sol_queue", "title": "解法：有界异步队列", "role_pill": "Queue(32) · 0.2ms GIL", "layer": "Plane 02 · 隔离墙", "freq": "20 ms 排空", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "./part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "sol_p0", "title": "解法：多进程 硬实时环", "role_pill": "P0 200 Hz · LOCAL_HOLD", "layer": "Plane 03 · 端侧进程墙", "freq": "200 Hz FIFO", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "./part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "anti_branch", "title": "反模式：一机一源码", "role_pill": "分支拷贝与硬编码", "layer": "传统局限 · 扩展性", "freq": "编译期分叉", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "./part3-embodiment/01-embodiment-representation.html#s3-1-1", "same_page": false}, {"id": "sol_pod", "title": "解法：EmbodimentSpec", "role_pill": "0x454D4553 · 9 组切片", "layer": "Shared Core · 契约", "freq": "static_assert + CRC32", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "./part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": false}, {"id": "sol_synth", "title": "解法：单调能力收敛", "role_pill": "L1 ∧ HAL ∧ L2", "layer": "Plane 03 · 能力综合", "freq": "启动期单调交集", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "./part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": false}, {"id": "anti_weld", "title": "反模式：吸附与假绿", "role_pill": "<weld> 伪造 + RTF 截断", "layer": "传统局限 · 可信度", "freq": "掩盖力学失效", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "./part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "sol_contact", "title": "解法：纯接触力学栈", "role_pill": "condim=6 · 510/510", "layer": "Plane 04 · 物理真实", "freq": "MuJoCo 4.0.1 float64", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "./part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "sol_ladder", "title": "解法：T0–T4 验证阶梯", "role_pill": "保留失败 · 人工停机", "layer": "治理边界 · 实证", "freq": "废除 RTF 0.5 停机", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "./part6-verification/05-verification-tiers.html#s6-5-2", "same_page": false}], "edges": [{"source": "anti_llm", "target": "sol_queue", "label": "解耦跃迁", "flow": "timing", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_queue", "target": "sol_p0", "label": "epoch/SHM", "flow": "timing", "tone": "forest", "dashed": false, "both": false}, {"source": "anti_branch", "target": "sol_pod", "label": "契约收口", "flow": "embodiment", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_pod", "target": "sol_synth", "label": "单调交集", "flow": "embodiment", "tone": "forest", "dashed": false, "both": false}, {"source": "anti_weld", "target": "sol_contact", "label": "去吸附", "flow": "truth", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_contact", "target": "sol_ladder", "label": "T0–T4", "flow": "truth", "tone": "forest", "dashed": false, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "portal-paradigm-contrast", "title": "传统耦合方案与 FACRI 契约分层范式对比", "kicker": "PORTAL VIEW 04 · THREE ARCHITECTURAL CONTRASTS", "meta": "时序隔离 · 构型复用 · 纯接触物理可信", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "自主推理与硬实时控制", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "多机型扩展与代码耦合", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "", "title": "仿真保真度与移行可信度", "tone": "panel", "dashed": false, "note": ""}], "nodes": [{"id": "anti_llm", "title": "反模式：黑盒串行耦合", "role_pill": "0.5–5s 抖动穿透总线", "layer": "传统局限 · 实时性", "freq": "阻塞主线程", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "./part1-overview/02-roles-and-boundaries.html#s1-2-2", "same_page": false}, {"id": "sol_queue", "title": "解法：有界异步队列", "role_pill": "Queue(32) · 0.2ms GIL", "layer": "Plane 02 · 隔离墙", "freq": "20 ms 排空", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "./part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "sol_p0", "title": "解法：多进程 硬实时环", "role_pill": "P0 200 Hz · LOCAL_HOLD", "layer": "Plane 03 · 端侧进程墙", "freq": "200 Hz FIFO", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "timing"], "target_href": "./part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "anti_branch", "title": "反模式：一机一源码", "role_pill": "分支拷贝与硬编码", "layer": "传统局限 · 扩展性", "freq": "编译期分叉", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "./part3-embodiment/01-embodiment-representation.html#s3-1-1", "same_page": false}, {"id": "sol_pod", "title": "解法：EmbodimentSpec", "role_pill": "0x454D4553 · 9 组切片", "layer": "Shared Core · 契约", "freq": "static_assert + CRC32", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "./part3-embodiment/03-physical-constraints.html#s3-3-2", "same_page": false}, {"id": "sol_synth", "title": "解法：单调能力收敛", "role_pill": "L1 ∧ HAL ∧ L2", "layer": "Plane 03 · 能力综合", "freq": "启动期单调交集", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "embodiment"], "target_href": "./part3-embodiment/04-capability-convergence.html#s3-4-2", "same_page": false}, {"id": "anti_weld", "title": "反模式：吸附与假绿", "role_pill": "<weld> 伪造 + RTF 截断", "layer": "传统局限 · 可信度", "freq": "掩盖力学失效", "status": "P", "tone": "terracotta", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "./part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "sol_contact", "title": "解法：纯接触力学栈", "role_pill": "condim=6 · 510/510", "layer": "Plane 04 · 物理真实", "freq": "MuJoCo 4.0.1 float64", "status": "I", "tone": "card", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "./part2-world-twin/04-digital-twin-modeling.html#s2-4-2", "same_page": false}, {"id": "sol_ladder", "title": "解法：T0–T4 验证阶梯", "role_pill": "保留失败 · 人工停机", "layer": "治理边界 · 实证", "freq": "废除 RTF 0.5 停机", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "truth"], "target_href": "./part6-verification/05-verification-tiers.html#s6-5-2", "same_page": false}], "edges": [{"source": "anti_llm", "target": "sol_queue", "label": "解耦跃迁", "flow": "timing", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_queue", "target": "sol_p0", "label": "epoch/SHM", "flow": "timing", "tone": "forest", "dashed": false, "both": false}, {"source": "anti_branch", "target": "sol_pod", "label": "契约收口", "flow": "embodiment", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_pod", "target": "sol_synth", "label": "单调交集", "flow": "embodiment", "tone": "forest", "dashed": false, "both": false}, {"source": "anti_weld", "target": "sol_contact", "label": "去吸附", "flow": "truth", "tone": "terracotta", "dashed": false, "both": false}, {"source": "sol_contact", "target": "sol_ladder", "label": "T0–T4", "flow": "truth", "tone": "forest", "dashed": false, "both": false}]}</script>
 </figure>
 
 </section>
 <section class="portal-block portal-block--blueprint">
 <h2
 id="从人的目标到现场证据具身任务的四阶物理闭环">从人的目标到现场证据：具身任务的四阶物理闭环</h2>
-<p>进入物理世界的任务不能停留在模型输出动作文本，也不能仅凭伺服驱动器回报「行程结束」就宣布完成。一次完整的具身作业需要依次穿过带血缘状态估计、受限任务决策、多时间尺度受控行动与异源独立物理核验四个环节。下图给出系统四平面的职责划分与跨层契约结构：</p>
+<p>一次完整的具身作业不能停留在模型生成动作文本，也不能仅凭电机驱动器回报「行程结束」就宣布成功，而必须依次穿过带血缘状态估计、受限任务编排、多时间尺度执行与异源物理核验四个阶段：</p>
 <div class="blueprint-frame">
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="portal-planes-overview" data-fig-uid="portal-planes-overview-f1">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="./assets/diagrams/portal-planes-overview.svg" alt="四平面正交分层边界与低频向高频降频隔离总览" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">四平面正交分层边界与低频向高频降频隔离总览</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="./assets/diagrams/portal-planes-overview.svg" alt="四平面正交分层与降频隔离总览" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">四平面正交分层与降频隔离总览</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="portal-planes-overview-f1-drawer-web_console" class="diagram-drawer-panel" data-node-drawer="web_console" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -539,7 +560,7 @@ id="从人的目标到现场证据具身任务的四阶物理闭环">从人的�
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "portal-planes-overview", "title": "四平面正交分层边界与低频向高频降频隔离总览", "kicker": "PORTAL VIEW 01 · FOUR ORTHOGONAL PLANES", "meta": "8 核心域 · 零抖动穿透 · 点击节点展开契约细节", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "PLANE 01 · PRESENTATION & QUOTA", "title": "交互表现与推理并发隔离平面（只读投影 / 信号量限流）", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "PLANE 02 · SYSTEM ORCHESTRATION", "title": "系统智能体与全局任务图编排平面（意图分流 / 空间互斥 / 独立核验）", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "PLANE 03 · EDGE MULTIPROCESS RT", "title": "端侧独立进程组与硬实时控制平面（无锁零拷贝共享内存）", "tone": "forest", "dashed": false, "note": ""}, {"id": "zone_04", "kicker": "PLANE 04 · HARDWARE & FACILITY", "title": "对称硬件仿真抽象与独立设施事务平面（源时钟注入 / 预写账本）", "tone": "ochre", "dashed": false, "note": ""}], "nodes": [{"id": "web_console", "title": "三维态势与协作视口", "role_pill": "只读投影 · 三态隔离", "layer": "Plane 01 · 交互与表现", "freq": "浏览器渲染帧率", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "observe"], "target_href": "./part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "voice_webui", "title": "抗噪语音交互入口", "role_pill": "说话人分离 · 流式合成", "layer": "Plane 01 · 交互与表现", "freq": "事件驱动 SSE", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "semantics"], "target_href": "./part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "model_gw", "title": "认知推理并发沙箱", "role_pill": "多泳道信号量配额", "layer": "Plane 01 · 交互与表现", "freq": "异步并发池", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "observe"], "target_href": "./part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "system_orch", "title": "系统智能体编排核", "role_pill": "意图分流 · 受限任务图", "layer": "Plane 02 · 系统编排与 RSI", "freq": "0.0002 s GIL 基线", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "observe", "semantics"], "target_href": "./part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "north_bus", "title": "跨节点协同消息网格", "role_pill": "会话隔离 · 空间互斥锁", "layer": "Plane 02 · 北向强类型总线", "freq": "异步消息与令牌锁", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "observe", "semantics"], "target_href": "./part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "robot_rt", "title": "端侧多进程实时控制簇", "role_pill": "200 Hz 平衡与无锁共享内存", "layer": "Plane 03 · 端侧硬实时", "freq": "200 / 50 / 20 / 10 Hz", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "control", "semantics"], "target_href": "./part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "hal_sal", "title": "硬件与仿真对称抽象层", "role_pill": "定长样本 · 源时钟注入", "layer": "Plane 04 · 对称硬件/仿真", "freq": "200 Hz 定长二进制", "status": "I", "tone": "card", "dashed": false, "zone": "zone_04", "flows": ["all", "control"], "target_href": "./part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": false}, {"id": "facility_hal", "title": "独立设施事务网关", "role_pill": "预写账本 · 双阶使能", "layer": "Plane 04 · 独立设施边界", "freq": "秒级离散动作", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_04", "flows": ["all", "semantics"], "target_href": "./part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}], "edges": [{"source": "web_console", "target": "north_bus", "label": "只读快照 / C01", "flow": "observe", "tone": "slate", "dashed": false, "both": false}, {"source": "voice_webui", "target": "system_orch", "label": "Queue(32) 意图", "flow": "semantics", "tone": "slate", "dashed": false, "both": false}, {"source": "system_orch", "target": "model_gw", "label": "异步配额请求", "flow": "observe", "tone": "slate", "dashed": true, "both": false}, {"source": "system_orch", "target": "north_bus", "label": "DAG 派发", "flow": "semantics", "tone": "ink", "dashed": false, "both": false}, {"source": "north_bus", "target": "robot_rt", "label": "Zenoh 契约", "flow": "semantics", "tone": "ink", "dashed": false, "both": false}, {"source": "north_bus", "target": "facility_hal", "label": ":18642 HTTP/WAL", "flow": "semantics", "tone": "ochre", "dashed": false, "both": false}, {"source": "robot_rt", "target": "hal_sal", "label": "200 Hz iceoryx2", "flow": "control", "tone": "forest", "dashed": false, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "portal-planes-overview", "title": "四平面正交分层与降频隔离总览", "kicker": "PORTAL VIEW 01 · FOUR ORTHOGONAL PLANES", "meta": "8 个核心域 · 零抖动穿透 · 点击节点查看契约", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "表现与推理并发隔离平面（只读投影 / 配额限流）", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "系统智能体与全局任务图编排平面", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "", "title": "端侧独立进程组与硬实时控制平面", "tone": "forest", "dashed": false, "note": ""}, {"id": "zone_04", "kicker": "", "title": "对称硬件仿真抽象与独立设施事务平面", "tone": "ochre", "dashed": false, "note": ""}], "nodes": [{"id": "web_console", "title": "三维态势与协作视口", "role_pill": "只读投影 · 三态隔离", "layer": "Plane 01 · 交互与表现", "freq": "浏览器渲染帧率", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "observe"], "target_href": "./part2-world-twin/05-sim2real-online-mapping.html#s2-5-3", "same_page": false}, {"id": "voice_webui", "title": "抗噪语音交互入口", "role_pill": "说话人分离 · 流式合成", "layer": "Plane 01 · 交互与表现", "freq": "事件驱动 SSE", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "semantics"], "target_href": "./part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "model_gw", "title": "认知推理并发沙箱", "role_pill": "多泳道信号量配额", "layer": "Plane 01 · 交互与表现", "freq": "异步并发池", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_01", "flows": ["all", "observe"], "target_href": "./part4-agent-decision/01-agent-authority.html#s4-1-2", "same_page": false}, {"id": "system_orch", "title": "系统智能体编排核", "role_pill": "意图分流 · 受限任务图", "layer": "Plane 02 · 系统编排与 RSI", "freq": "0.0002 s GIL 基线", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "observe", "semantics"], "target_href": "./part4-agent-decision/05-planning-methods.html#s4-5-2", "same_page": false}, {"id": "north_bus", "title": "跨节点协同消息网格", "role_pill": "会话隔离 · 空间互斥锁", "layer": "Plane 02 · 北向强类型总线", "freq": "异步消息与令牌锁", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "observe", "semantics"], "target_href": "./part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "robot_rt", "title": "端侧多进程实时控制簇", "role_pill": "200 Hz 平衡与无锁共享内存", "layer": "Plane 03 · 端侧硬实时", "freq": "200 / 50 / 20 / 10 Hz", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "control", "semantics"], "target_href": "./part5-execution/03-runtime-communication.html#s5-3-2", "same_page": false}, {"id": "hal_sal", "title": "硬件与仿真对称抽象层", "role_pill": "定长样本 · 源时钟注入", "layer": "Plane 04 · 对称硬件/仿真", "freq": "200 Hz 定长二进制", "status": "I", "tone": "card", "dashed": false, "zone": "zone_04", "flows": ["all", "control"], "target_href": "./part3-embodiment/05-embodiment-adaptation.html#s3-5-2", "same_page": false}, {"id": "facility_hal", "title": "独立设施事务网关", "role_pill": "预写账本 · 双阶使能", "layer": "Plane 04 · 独立设施边界", "freq": "秒级离散动作", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_04", "flows": ["all", "semantics"], "target_href": "./part5-execution/05-cross-entity-coordination.html#s5-5-2", "same_page": false}], "edges": [{"source": "web_console", "target": "north_bus", "label": "只读快照 / C01", "flow": "observe", "tone": "slate", "dashed": false, "both": false}, {"source": "voice_webui", "target": "system_orch", "label": "Queue(32) 意图", "flow": "semantics", "tone": "slate", "dashed": false, "both": false}, {"source": "system_orch", "target": "model_gw", "label": "异步配额请求", "flow": "observe", "tone": "slate", "dashed": true, "both": false}, {"source": "system_orch", "target": "north_bus", "label": "DAG 派发", "flow": "semantics", "tone": "ink", "dashed": false, "both": false}, {"source": "north_bus", "target": "robot_rt", "label": "Zenoh 契约", "flow": "semantics", "tone": "ink", "dashed": false, "both": false}, {"source": "north_bus", "target": "facility_hal", "label": ":18642 HTTP/WAL", "flow": "semantics", "tone": "ochre", "dashed": false, "both": false}, {"source": "robot_rt", "target": "hal_sal", "label": "200 Hz iceoryx2", "flow": "control", "tone": "forest", "dashed": false, "both": false}]}</script>
 </figure>
 </div>
 <div tabindex="0" role="region" aria-label="数据表" class="table-wrapper">
@@ -553,7 +574,7 @@ id="从人的目标到现场证据具身任务的四阶物理闭环">从人的�
 <thead>
 <tr>
 <th>闭环阶段</th>
-<th>责任主体与主权定位</th>
+<th>责任主体与架构层级</th>
 <th>输入至输出的形式化变换</th>
 <th>成立充要判据与对应专章</th>
 </tr>
@@ -561,52 +582,52 @@ id="从人的目标到现场证据具身任务的四阶物理闭环">从人的�
 <tbody>
 <tr>
 <td><strong>一、局部观测与时空对齐</strong></td>
-<td>机载空间感知器、浮动基座状态估计器与独立工装传感终端</td>
-<td>将异步点云、图像、编码器与工装位移对齐至统一基准，输出携带源时刻
+<td><code>facri-spatial-perc</code>、<code>facri-body-rt</code>
+与独立工装传感终端</td>
+<td>将异步点云、图像、编码器与工装 LVDT 对齐至统一基准，输出携带源时刻
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>
-、协方差与血缘集合的受控估计
+与置信度的世界状态
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>∣</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{\mathbf{x}}(t \mid t_s)</annotation></semantics></math></td>
-<td>区分原始观测、滤波估计与仿真真值；遮挡超期自动降为未知态，见 <a
+<td>区分原始观测、滤波估计与仿真真值；遮挡超期降为未知态，见 <a
 href="./part2-world-twin/02-multisource-alignment.html">2.2
 多源感知对齐</a> 与 <a
 href="./part2-world-twin/07-state-credibility.html">2.7
 状态血缘</a></td>
 </tr>
 <tr>
-<td><strong>二、言语分流与受限编排</strong></td>
-<td>系统认知编排智能体、五维能力路由器与静态守恒核验器</td>
-<td>依据人类意图、有效状态
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{\mathbf{x}}(t)</annotation></semantics></math>
-与在线能力半格
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒞</mi><mtext mathvariant="normal">live</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{live}}</annotation></semantics></math>
-，零副作用分流问答与追问，或编译带跨步互斥锁与持物守恒的任务图
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒢</mi><annotation encoding="application/x-tex">\mathcal{G}</annotation></semantics></math></td>
-<td>概率模型不直接输出欧氏坐标或绕过前置谓词；未获走廊锁须在缓冲区等候，见
+<td><strong>二、言语分流与版本锁定</strong></td>
+<td><code>SystemCore</code> 意图路由、能力路由器与
+<code>PlanRegistry</code></td>
+<td>零副作用分流只读查询与追问，或编译带持物守恒与走廊互斥锁的
+DAG，在锁内校验 <code>revision/hash</code> 后签发十元组任务契约</td>
+<td>概率模型不直接输出裸关节角；预览态（<code>execution_eligible=false</code>）禁止直接执行，见
 <a href="./part4-agent-decision/02-intent-to-goal.html">4.2 意图分流</a>
 与 <a href="./part4-agent-decision/04-task-modeling.html">4.4
 任务图守恒</a></td>
 </tr>
 <tr>
-<td><strong>三、门禁准入与实时发力</strong></td>
-<td>端侧五门禁判别核、单写者租约仲裁器与 <code>200 Hz</code>
-全身平衡控制器</td>
-<td>按双时钟纪元围栏拦截过期报文，在唯一写租约与操作期惯量快照保护下求解
-<code>49</code> 候选全序列无碰撞轨迹与柔顺导纳控制量
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u}(t)</annotation></semantics></math></td>
-<td>上游阻塞超 <code>250 ms</code>
-平滑转入本机安全驻留，单机故障不扩散至全队，见 <a
+<td><strong>三、多尺度执行与本能恢复</strong></td>
+<td><code>P2</code> 规划器、<code>P0</code> <code>wbc_tracker</code> /
+<code>residual_learner</code> 与 <code>recovery_fsm</code></td>
+<td>按双时钟纪元围栏拦截过期尾包，在单写者租约保护下求解 <code>49</code>
+候选逆解或 <code>31</code> 轴全身技能并执行 <code>200 Hz</code>
+柔顺控制</td>
+<td>断流超 <code>250 ms</code> 本机保持；跌倒由
+<code>recovery_fsm</code> 自主站立并按检查点前置重定位续跑，见 <a
 href="./part5-execution/02-multiscale-closed-loop.html">5.2
 多尺度闭环</a> 与 <a
 href="./part5-execution/04-authority-and-handoff.html">5.4
 无扰切换</a></td>
 </tr>
 <tr>
-<td><strong>四、异源核验与受控演化</strong></td>
-<td>独立结果核验器、四元因果证据库与离线反事实演化沙箱</td>
-<td>联合本体终态、工装物理回执与台面支撑反力检验连续驻留谓词
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
-；失败样本锚定认知视界，驱动离线修复</td>
-<td>异源双因子合取成立后才解锁下游工序；候选版本须通过全阶梯回归，见 <a
+<td><strong>四、异源核验与持久化演化</strong></td>
+<td><code>TeamVerifier</code>、<code>ReflectionEngine</code> 与
+<code>rsi_video_learning</code></td>
+<td>联合本体回执、工装位移与台面支撑反力判定三值真值并播报
+<code>broadcast_context</code>；离线提案先写
+<code>candidates.jsonl</code> 再更新内存</td>
+<td>异源双因子连续 <code>2.0 s</code> 驻留成立后方解锁下游；未绑定独立
+SIM 验收生产者前 <code>independent_qualification=UNKNOWN</code>，见 <a
 href="./part6-verification/01-goal-predicates.html">6.1 成功谓词</a> 与
 <a href="./part6-verification/07-constrained-evolution.html">6.7
 受控演化</a></td>
@@ -616,10 +637,9 @@ href="./part6-verification/01-goal-predicates.html">6.1 成功谓词</a> 与
 </div>
 </section>
 <section class="portal-block portal-block--scenes">
-<h2
-id="两个物理约束互补的航空领域技术实例">两个物理约束互补的航空领域技术实例</h2>
-<p>全站理论章节以通用具身智能体原理为主线，结合以下两个航空工程实例，分别检验系统在高维刚柔接触动力学与跨高程异构空间拓扑下的闭环表现（全部实录画面均采集于
-<code>2026-11-20</code> 及之后）：</p>
+<h2 id="三大物理验证场景与-2026-年-12-月最新能力实证">三大物理验证场景与
+2026 年 12 月最新能力实证</h2>
+<p>全站理论章节结合航空制造、民航机坪保障与实验室实机导览三大物理场景，分别检验系统在纯摩擦接触动力学、跨高程异构拓扑编排与全身视频技能/跌倒恢复下的闭环表现：</p>
 <div class="portal-hero-viewport" data-until-found-group="">
 <div class="viewport-tabs">
 <button type="button" class="viewport-tab is-active" aria-expanded="true" aria-controls="hero-viewport-1">
@@ -658,107 +678,148 @@ class="doc-media-badge">SCENE_AND_KINEMATIC_T3</span>
 </div>
 <div class="scene-switcher" data-until-found-group>
   <div class="scene-switcher-bar" role="tablist" aria-label="双场景沙盘">
-    <button type="button" class="scene-switch-btn is-active" aria-expanded="true" aria-controls="scene-panel-1">实例一：航空制造四机连续产线（高维双足操作与纯摩擦刚柔接触）</button><button type="button" class="scene-switch-btn" aria-expanded="false" aria-controls="scene-panel-2">实例二：C919
-机坪与客舱九机地面保障（非连通双高程流形与跨构型协同）</button>
+    <button type="button" class="scene-switch-btn is-active" aria-expanded="true" aria-controls="scene-panel-1">实例一：航空制造四机连续产线（SIT-01
+纯摩擦刚柔接触）</button><button type="button" class="scene-switch-btn" aria-expanded="false" aria-controls="scene-panel-2">实例二：C919
+机坪与客舱九机过站保障（SIT-02 非连通双高程流形）</button><button type="button" class="scene-switch-btn" aria-expanded="false" aria-controls="scene-panel-3">实例三：实验室双构型实机导览、corridor-ovrtx-r1
+全身取杯与视频技能迁入</button>
   </div>
   <div id="scene-panel-1" class="scene-panel-inner" data-switch-panel>
-<p>在由上料赋码、闭门加工、超分视觉质检与装箱归档组成的四区十六工位车间内，四台
-<code>31</code>
-自由度双足双臂人形机器人并发完成工装流转、门控双阶按钮使能与受限窄腔取放。该实例贯穿检验双足
-<code>1.3 Hz</code> 步态横摆陷波解耦（航向抖动
-<code>8.545 mm -&gt; 0.234 mm</code>）、<code>0.31 s</code>
-步态相位滞后前馈、进站停稳后的腰部解锁与惯量快照交接、受限窄门双掌闭链锁距与七轴零空间收肘逆解、平行双层柔顺指垫纯摩擦夹持（零虚拟吸附），以及下游工位忙碌时的原地持物驻留恢复（<code>949.83 s</code>
-连续跑通全部 <code>9</code> 项流转目标）。视口 <code>MED-SYS-01</code>
-实录于 <code>2026-11-23</code>
-连续刚柔接触物理仿真环境（<code>PHYSICAL_SIM</code> 级证据）。</p>
+<p>在由上料赋码、闭门加工、超分视觉质检与装箱归档组成的车间内，四台
+<code>31</code> 自由度双足双臂人形机器人（<code>R1–R4</code>）与
+<code>6</code> 套智能工装协同完成 <code>52</code>
+节点并发流转。该场景全程采用 <code>MuJoCo 4.0.1</code>
+<code>condim=6</code> 纯摩擦接触（零虚拟吸附），实证了
+<code>1.3 Hz</code>
+步态横摆解耦（<code>8.545 mm -&gt; 0.234 mm</code>）、<code>0.31 s</code>
+滞后前馈、进站解腰交接、<code>17</code> 轴 <code>49</code>
+候选零空间收肘逆解以及下游忙碌时的原地持物驻留恢复（<code>949.83 s</code>
+跑通 <code>9/9</code> 流转目标）。视口 <code>MED-SYS-01</code>
+实录于连续刚柔接触仿真环境（<code>E3</code> 物理仿真实证）。</p>
 </div><div id="scene-panel-2" class="scene-panel-inner" data-switch-panel hidden="until-found">
-<p>如上方三维空间实验台所示，在 <code>160 m × 120 m</code>
-机坪地面流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z = 0.0\text{ m}</annotation></semantics></math>）与客舱高台甲板流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>3.47</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z = 3.47\text{ m}</annotation></semantics></math>
+<p>如上方三维空间实验台所示，在机坪地面流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z = 0.0\text{ m}</annotation></semantics></math>
+，<code>160 m × 120 m</code>）与客舱甲板流形（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>3.47</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">z = 3.47\text{ m}</annotation></semantics></math>
 ，过道半宽
-<code>±0.25 m</code>）两个非连通空间上，系统统一编排双足人形、全向轮式双臂、轮腿巡检平台及牵引、叉举、传送带、摆渡四类特种无人车共
-<code>9</code> 台异构本体与 <code>8</code>
-台地面保障设施，串联四道安全准入门限下的 <code>40</code>
-个保障工序节点。该实例用于检验四层声明式本体建模与单调能力交半格、跨流形拓扑可达性与窄通道包络硬剪枝、共享桥位走廊时空互斥锁，以及跨异构设施协议的预写账本幂等对账。视口
-<code>MED-SYS-02</code> 实录于 <code>2026-11-20</code>
-多智能体协同运行环境（<code>4x</code> 加速，属
-<code>SCENE_AND_KINEMATIC_T3</code>
-场景与运动学编排级证据，不外推九机刚体接触抓取动力学）。</p>
+<code>±0.25 m</code>）上，系统统一编排双足人形、全向轮臂、轮腿巡检与四类机坪特种车共
+<code>9</code> 台异构本体与 <code>8</code> 套 GSE 设施，串联
+<code>4</code> 道安全门限下的 <code>40</code> 个过站工序节点，经
+<code>Mockup / Sim / Modbus</code>
+三驱动门控验证跨构型单调能力剪枝与预写账本幂等对账（<code>E2</code>
+场景与运动学编排级证据，不外推九机连续抓取动力学）。</p>
+</div><div id="scene-panel-3" class="scene-panel-inner" data-switch-panel hidden="until-found">
+<p><code>2026 年 12 月</code>
+主线进一步将架构延展至真实实验室走廊与跨形态全身技能：<strong>单段人类演示视频</strong>经
+<code>5</code> 点 <code>SE(3)</code> 提取、VLM 标注与 <code>7</code>
+项门禁入库后，由 <code>wbc_tracker</code> 直接驱动 ATLAS/G1
+<code>31</code> 轴全身在 <code>corridor-ovrtx-r1</code>
+光追数字孪生中完成走廊自主导航与弯腰全身取杯；实机侧完成 <strong>G1
+双构型现场导览</strong>、<strong>M20 <code>RK3588</code>
+四足基础运动接入</strong>以及 <strong><code>recovery_fsm</code>
+跌倒自主起立与检查点续跑</strong>闭环验证。</p>
 </div>
 </div>
-<p>两个实例的复现核对单、只读录制包回放与独立案例重跑步骤，载于 <a
+<p>各实例的只读录包回放与独立重跑步骤，载于 <a
 href="./part7-engineering/03-reproduce-experiments.html">7.3
 复现项目提供的示例与实验</a>。</p>
 </section>
 <section class="portal-block portal-block--evidence">
 <h2 id="v4.0.0-preview-对称验证阶梯与科学举证红线">v4.0.0 Preview
 对称验证阶梯与科学举证红线</h2>
-<p>工程可信度取决于同时交代「已证实范围」与「未覆盖边界」。全站技术结论均锚定在对称
-V 模型的五级验证阶梯上：</p>
+<p>工程可信度取决于同时交代「已证实范围」与「未覆盖边界」。全站技术结论均锚定在
+<code>crates/xtask/src/verify.rs</code> 定义的 <code>T0–T4</code> 五级 V
+模型验证阶梯上：</p>
 <div class="evidence-ladder">
 <div class="ladder-step">
-  <div class="ladder-level"><strong>T0–T1 静态与数学原语</strong></div>
+  <div class="ladder-level"><strong><code>T0–T1</code> 静态与原语</strong></div>
   <h3><code>21</code> 模块 <code>L0–L4</code>
-单向无环依赖、需求双向追踪矩阵、坐标代数与契约编解码单测</h3>
-  <p><code>20/20</code>
-系统需求双向锁定，零逆向依赖与零历史手写裸指针残留</p>
-  <div class="mono-chip">仅证明编译期类型安全与单算子数学正确性，不反映并发时序</div>
+单向无环审计、<code>20</code> 项 <code>SYS-REQ</code> RTM、零旧 C++ DDS
+残留、多语言数学与契约单测</h3>
+  <p><code>20/20</code> 需求双向锁定、<code>0</code>
+逆向依赖、<code>0</code> 文档契约违规，冻结运行时摘要不可篡改</p>
+  <div class="mono-chip">仅证明静态无环与单线程算子正确性，不反映并发时序与动力学</div>
 </div>
 <div class="ladder-step">
-  <div class="ladder-level"><strong>T2–T3 组件与多进程集成</strong></div>
-  <h3>子系统黑盒异常注入、真实多进程零拷贝共享内存、协同网格纪元仲裁与工装预写账本环回</h3>
-  <p><code>20/20</code> 跨进程软件集成（SwIT）通过，验证
-<code>250 ms</code> 看门狗与双因子否决协议</p>
-  <div class="mono-chip">环回与运动学桩不含轮胎打滑、足底冲击与刚柔接触摩擦效应</div>
+  <div class="ladder-level"><strong><code>T2–T3</code> 组件与多进程集成</strong></div>
+  <h3><code>impl_*</code> 黑盒负例与 TS 类型检查；<code>swit_*</code>
+真实多进程
+<code>iceoryx2</code>、<code>Zenoh</code>、<code>dust_dds</code>、WAL
+与双槽 OTA 联调</h3>
+  <p>覆盖 <code>PlanRegistry</code>
+版本锁、十元组回执防串扰、<code>250 ms</code> 看门狗、<code>5</code>
+点伺服闭环与 <code>facrictl check</code></p>
+  <div class="mono-chip">运动学与环回桩不含真实轮胎打滑、减速器齿隙与连续摩擦接触</div>
 </div>
 <div class="ladder-step">
-  <div class="ladder-level"><strong>T4-Sim 连续物理接触闭环</strong></div>
-  <h3><code>200 Hz</code>
-多体动力学与双层柔顺指垫纯摩擦求解（零虚拟吸附）、四机连续流转与反事实消融对照</h3>
-  <p>跑通四区多机连续流转、纯悬空摩擦平衡（<code>0.000 N</code>
-台面托力）及 <code>V0 -&gt; V1</code> 驻留恢复实证</p>
-  <div class="mono-chip">受限于仿真接触刚度阻尼参数域，不替代真实齿轮齿隙、温漂与油污地面实测</div>
+  <div class="ladder-level"><strong><code>T4-Sim</code> 纯接触仿真闭环</strong></div>
+  <h3><code>200 Hz</code> <code>condim=6</code>
+刚柔指垫纯摩擦仿真（<code>SIT-01</code>）、九机三驱动编排（<code>SIT-02</code>）、W2
+无头验收（<code>SIT-03</code>）与 <code>.fep</code>
+打包（<code>SIT-04</code>）</h3>
+  <p>跑通四机 <code>52</code> 节点纯摩擦流转、走廊 <code>31</code>
+轴全身取杯、跌倒恢复与无头门户零错检验</p>
+  <div class="mono-chip">离线演化独立核验生产者尚未绑定，<code>independent_qualification</code>
+保持 <code>UNKNOWN</code></div>
 </div>
 <div class="ladder-step">
-  <div class="ladder-level"><strong>T4-Real 子系统与整机现场</strong></div>
-  <h3>实体机械臂工位相机超分去阴影定位已实测验证；全尺寸双足人形现场带载闭环列为
-<code>M6</code> 阶段</h3>
-  <p>工位视觉子系统达
-<code>REAL_SUBSYSTEM</code>；双足整机现场上电显式标注
-<strong>待硬件场地联调</strong></p>
-  <div class="mono-chip">禁止将前代机型或单子系统台架记录跨代继承为新双足整机放行资格</div>
+  <div class="ladder-level"><strong><code>T4-Real</code> 子系统与真机递进</strong></div>
+  <h3>工位视觉超分定位与 G1
+实机双构型导览已完成现场联调；重载产线与极端场地联调列为
+<code>SIT-05 (M6)</code></h3>
+  <p>视觉台架与导览实机达到实机子系统与导览验证级；全尺寸重载连续作业显式标注
+<strong><code>M6</code> 待验</strong></p>
+  <div class="mono-chip">严禁跨构型继承资格，严禁以仿真全绿直接代签真机放行</div>
 </div>
 </div>
 <div class="redline-grid">
-<div class="redline-item"><strong>治理红线 · 第一</strong><strong>资格禁止跨构型或跨代继承</strong>，前代原型机或局部台架的实测通过记录，不自动赋予新双足构型或机坪特种车辆同等现场资格</div>
-<div class="redline-item"><strong>治理红线 · 第二</strong><strong>视觉精修外观与物理碰撞隔离</strong>，高精度三维渲染网格仅用于只读态势预览，不自动改变物理碰撞胶囊包络</div>
-<div class="redline-item"><strong>治理红线 · 第三</strong><strong>单机故障局部收敛与人工停机主权</strong>，单机异常仅转入本机安全驻留，不触发全局连带停机，也不以运行速率阈值自动终止物理会话</div>
-<div class="redline-item"><strong>治理红线 · 第四</strong><strong>保留原始失败样本与实际计数</strong>，一切算法演化结论须附带同初态未剪辑失败基线与锁定的
-<code>540</code> 项安全不变量，禁止修改基线凑取通过率</div>
+<div class="redline-item"><strong>治理红线 · 第一</strong><strong>资格禁止跨构型或跨代继承</strong>，前代原型机或导览通过记录不自动授予重载工装或特种车辆同等现场资格</div>
+<div class="redline-item"><strong>治理红线 · 第二</strong><strong>视觉精修外观与物理碰撞隔离</strong>，<code>corridor-ovrtx-r1</code>
+等高精光追渲染网格仅用于只读预览与感知仿真，不自动更改物理碰撞包络</div>
+<div class="redline-item"><strong>治理红线 · 第三</strong><strong>单机故障局部收敛与人工停机主权</strong>，单机异常只在本机恢复或安全保持，绝不触发全局停机或以速率门限终止会话</div>
+<div class="redline-item"><strong>治理红线 · 第四</strong><strong>保留原始失败样本与诚实
+UNKNOWN 边界</strong>，禁止篡改基线或将自报成功冒充独立验收</div>
 </div>
 </section>
 <section class="portal-block portal-block--atlas">
 <h2 id="阅读路线与全站七部分专著地图">阅读路线与全站七部分专著地图</h2>
 <p>全站共 <code>51</code> 页（本首页加七个部分 <code>50</code>
-篇专章、<code>150</code> 个固定三级锚点）。第 <code>1</code> 至第
-<code>6</code> 部分聚焦具身系统理论与教学推导，按「物理问题导出
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-形式化模型与公式推导
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-方案权衡、定量算例与边界反例」展开；第 <code>7</code>
-部分为工程实践与参考手册，集中提供前六部分理论到 <code>21</code>
-个源码模块、命令行工具、实验复现与接口字典的对应关系。</p>
+篇专章、<code>150</code> 个固定二级节锚点）。第 <code>1</code> 部分按 V
+模型主线系统厘清定位、场景、系统架构、异构虚实、软件架构、构建门户、分层验证与成熟度边界；第
+<code>2</code> 至第 <code>6</code>
+部分深入推导感知、本体、决策、执行与核验理论；第 <code>7</code>
+部分为工程实操与源码映射手册。</p>
 <div class="role-routes">
 <div class="role-route">
-  <h3>理论主线精读路线（掌握 AI
-进入物理世界的闭环原理）</h3>
+  <h3>架构总览精读路线（快速掌握 V
+模型、系统与软件架构）</h3>
   <p>依次阅读 <a
-href="./part1-overview/01-system-positioning.html">1.1 系统定位</a>
+href="./part1-overview/01-system-positioning.html">1.1 系统定位与 V
+模型总览</a>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<a href="./part1-overview/02-roles-and-boundaries.html">1.2
+使命场景与角色边界</a>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<a href="./part1-overview/03-architecture-and-interfaces.html">1.3
+系统架构设计（<code>System 2/1/0</code>）</a>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<a href="./part1-overview/04-tech-choices-and-tradeoffs.html">1.4
+异构本体与虚实对称</a>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
 <a href="./part1-overview/05-mechanisms-and-timescales.html">1.5
-双时钟与多时间尺度</a>
+软件架构设计（<code>L0–L4</code> 与 <code>SystemCore</code>）</a>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-<a href="./part2-world-twin/02-multisource-alignment.html">2.2
-动态外参与步态解耦</a>
+<a href="./part1-overview/06-heterogeneous-and-sim2real.html">1.6
+构建、门户与部署</a>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<a href="./part1-overview/07-vmodel-verification.html">1.7 V
+模型验证体系</a>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<a href="./part1-overview/08-preview-boundaries.html">1.8
+实现成熟度与演进边界</a>。</p>
+</div>
+<div class="role-route">
+  <h3>关键原理深入路线（掌握物理闭环机制）</h3>
+  <p>对照 <a
+href="./part2-world-twin/02-multisource-alignment.html">2.2
+多源感知对齐</a>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
 <a href="./part3-embodiment/03-physical-constraints.html">3.3
 闭链窄门逆解与柔顺接触</a>
@@ -773,24 +834,13 @@ href="./part1-overview/01-system-positioning.html">1.1 系统定位</a>
 相空间驻留判据与异源核验</a>。</p>
 </div>
 <div class="role-route">
-  <h3>架构评审与边界核查路线（核查设计取舍、安全不变量与外部效度）</h3>
-  <p>先看
-<a href="./part1-overview/02-roles-and-boundaries.html">1.2
-六角色主权裁决</a>、<a
-href="./part1-overview/04-tech-choices-and-tradeoffs.html">1.4
-计算与通信原语取舍</a> 与 <a
-href="./part1-overview/08-preview-boundaries.html">1.8 Preview
-二维证据边界</a>，再对照第 <code>6</code>
-部分核查四元证据包、认知光锥时间线与离线演化双槽回滚审计。</p>
-</div>
-<div class="role-route">
-  <h3>工程研发、实验复现与新本体扩展路线（运行示例、查源码、接硬件）</h3>
+  <h3>工程研发与实验复现路线（跑通验证、查源码、接硬件）</h3>
   <p>直接前往
 <a href="./part7-engineering/01-quickstart.html">7.1 快速开始</a>、<a
 href="./part7-engineering/02-code-walkthrough.html">7.2
 理论到源码总映射</a>、<a
-href="./part7-engineering/05-extend-data-capabilities.html">7.5
-数据与本体能力扩展</a> 与 <a
+href="./part7-engineering/03-reproduce-experiments.html">7.3
+复现示例与实验</a> 与 <a
 href="./part7-engineering/07-command-api-reference.html">7.7
 命令与消息字典</a>。</p>
 </div>
@@ -799,8 +849,14 @@ href="./part7-engineering/07-command-api-reference.html">7.7
 <article class="card">
   <div class="card-kicker">PART 01</div>
   <h3><a class="card-link" href="./part1-overview/01-system-positioning.html">第 1 部分：系统概览与总体架构</a></h3>
-  <p>从连续动力学非静止性、部分可观测与不可逆动量交换三项约束出发，说明六角色主权偏序、四平面正交架构、计算与通信原语取舍、双时钟新鲜度代数、虚实迁移边界及对称
-V 模型验证体系（<code>1.1</code>–<code>1.8</code>，共 8 章）。</p>
+  <p>以 V
+模型为主线全面展开：三大矛盾与闭环准则、三大物理场景与六主体单向否决链、<code>System 2/1/0</code>
+系统架构与时间/故障隔离、异构本体 <code>HAL/SAL</code>
+对称架构、<code>L0–L4</code> <code>21-Crate</code> 与 <code>4+1</code>
+多进程三总线及 <code>SystemCore</code> 状态机、交叉打包 OTA 与 Option W2
+门户、<code>T0–T4</code>
+分层验证及四态成熟度边界（<code>1.1</code>–<code>1.8</code>，共 8
+章）。</p>
   <footer><span class="mono-chip">进入第 1
 部分导读 -&amp;gt;</span></footer>
 </article>
@@ -845,10 +901,8 @@ V 模型验证体系（<code>1.1</code>–<code>1.8</code>，共 8 章）。</p>
   <div class="card-kicker">PART 06</div>
   <h3><a class="card-link" href="./part6-verification/01-goal-predicates.html">第 6
 部分：结果验证、运行证据与演化</a></h3>
-  <p>建立可证伪的物理行动举证体系，形式化定义信号时序逻辑连续驻留算子、异源正交双因子核验互信息条件、四元双向因果证据图、物理发生轴与决策认知视界双时间线、外部效度衰减边界、四分支故障排除树与
-<code>540</code>
-不变量锁定的离线演化流程（<code>6.1</code>–<code>6.7</code>，共 7
-章）。</p>
+  <p>建立可证伪的物理行动举证体系，形式化定义信号时序逻辑连续驻留算子、异源正交双因子核验互信息条件、四元双向因果证据图、物理发生轴与决策认知视界双时间线、外部效度衰减边界、四分支故障排除树与离线演化控制流程（<code>6.1</code>–<code>6.7</code>，共
+7 章）。</p>
   <footer><span class="mono-chip">进入第 6
 部分导读 -&amp;gt;</span></footer>
 </article>
@@ -857,7 +911,7 @@ V 模型验证体系（<code>1.1</code>–<code>1.8</code>，共 8 章）。</p>
   <h3><a class="card-link" href="./part7-engineering/01-quickstart.html">第 7 部分：工程指南与技术参考</a></h3>
   <p>面向研发与运维工程师的实操手册：涵盖环境预检与生命周期命令、前六部分理论到
 <code>21</code>
-个源码模块与八跳调用栈的映射表、只读回放与独立案例复现、自定义任务干跑与定向取消、五步防腐扩展流程、四大症状排障树与全栈接口字典（<code>7.1</code>–<code>7.7</code>，共
+个源码模块与调用栈的映射表、只读回放与独立案例复现、自定义任务干跑与定向取消、五步防腐扩展流程、四大症状排障树与全栈接口字典（<code>7.1</code>–<code>7.7</code>，共
 7 章）。</p>
   <footer><span class="mono-chip">进入第 7 部分导读
 -&amp;gt;</span></footer>

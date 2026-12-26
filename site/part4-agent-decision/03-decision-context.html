@@ -109,7 +109,7 @@ Amnesia）</strong>：当操作员在运行中途追加新指令时，若决策�
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℐ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{I}(t_d)</annotation></semantics></math></strong>。四路信息源经版本与时效围栏过滤汇入规划中间表示（Planner
 IR）的结构如下：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-context-version-isolation" data-fig-uid="flow-context-version-isolation-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 4.3-1：大模型先验必须经实时本体能力、在线工装状态、空间版本围栏与验证过的历史经验四维锚定后方可参与规划；任何地图版本不匹配的旧坐标记忆一律硬隔离。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-context-version-isolation-v0-drawer-ctx_cap" class="diagram-drawer-panel" data-node-drawer="ctx_cap" hidden="until-found">
@@ -298,6 +298,18 @@ Indirection）</strong>：认知层与高层任务图仅通过受地图版本
 保护的权威符号锚点标识（如 <code>Station_A2_Pick</code>
 、<code>Corridor_Buffer_N1</code>
 、<code>Charger_CH4</code>）引用空间位置；底层精确的六自由度欧氏坐标与进站前移补偿量仅在端侧运动规划层由权威场景注册表查表解引用，从接口语法上避免概率模型生成未经标定的三维浮点坐标。</p>
+<h3
+id="统一规划上下文入口与技能版本基线隔离">统一规划上下文入口与技能版本基线隔离</h3>
+<p>针对演进测试候选与线上生产任务共存时的上下文混用风险，系统设立统一的规划上下文入口
+<code>planning_context</code> 与技能版本结构
+<code>PlanningSkillVersions</code>
+，将技能版本作用域严格划分为<strong>活动生产基线（<code>BASELINE_ONLY</code>）</strong>与<strong>验证候选试跑（<code>VALIDATION_TRIAL_ONLY</code>）</strong>：仅当技能配置与基线版本匹配
+<code>BASELINE_ONLY</code>
+且静态约束全部通过时，生成的计划才允许进入执行队列；当上下文显式声明为
+<code>VALIDATION_TRIAL_ONLY</code> 时，规划器仍可完整编译并生成全部
+<code>52</code> 个节点的结构化拓扑预览供审阅与干跑核对，但强制写入
+<code>execution_eligible = false</code>
+阻断标志，禁止将其投入生产执行，亦不允许借用同名基线或已有就绪计划的运行资格。</p>
 <h2 id="s4-3-3">4.3.3 只改变一条信息，决策为何随之改变</h2>
 <p>受限决策系统对四维上下文中的每项物理输入均保持<strong>单变量可预测敏感性（Predictable
 Single-Variable
@@ -408,6 +420,8 @@ Summary）充当机器人的在线物理状态账本。语言模型在多轮对�
 <ul>
 <li><a href="#符号锚点白名单间接寻址"
 id="toc-符号锚点白名单间接寻址">符号锚点白名单间接寻址</a></li>
+<li><a href="#统一规划上下文入口与技能版本基线隔离"
+id="toc-统一规划上下文入口与技能版本基线隔离">统一规划上下文入口与技能版本基线隔离</a></li>
 </ul></li>
 <li><a href="#s4-3-3" id="toc-s4-3-3">4.3.3
 只改变一条信息，决策为何随之改变</a></li>

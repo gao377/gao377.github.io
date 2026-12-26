@@ -108,7 +108,7 @@ class="doc-media-badge">PHYSICAL_SIM</span>
 <p>风行·天枢按扰动半径由小到大设立<strong>四级最小扰动在线自适应阶梯（Four-Level
 Minimal-Perturbation Repair Ladder）</strong>：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="flow-minimal-perturbation-replan" data-fig-uid="flow-minimal-perturbation-replan-v0">
-  <div class="diagram-rf-host" data-viz-host></div>
+  <div class="diagram-rf-host" data-viz-host style="min-height:340px"></div>
   <figcaption><span class="facri-plate-caption-text">图 4.7-1：异常恢复按扰动半径由小到大逐级升级（原地重观测 → 同机换参 → 邻机接替 → 子图重编），任何重规划新图必须强制继承当前非零持物义务与退手清场节点。</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开契约规格</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="flow-minimal-perturbation-replan-v0-drawer-anom_in" class="diagram-drawer-panel" data-node-drawer="anom_in" hidden="until-found">
@@ -388,6 +388,15 @@ Epoch Fencing）</h3>
 ，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>,</mo><msub><mi>e</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">e_1, e_4</annotation></semantics></math>
 不变），<code>R1</code> 与 <code>R4</code> 的 <code>200 Hz</code>
 控制环不受干扰</td>
+</tr>
+<tr>
+<td>并发重编窗口内重复提交同一预览或以旧修订号篡改已提交计划</td>
+<td>覆盖既有提交记录或重复启动两轮并发任务</td>
+<td><code>PlanRegistry::submit_plan</code> 在锁内原子校验
+<code>expected_revision</code> 与 <code>expected_hash</code>
+：版本或摘要不匹配返回 <code>409</code>
+拒绝覆盖，重复确认直接复用原回执不重开任务；支持
+<code>after_success</code> 串联前置任务成功后续跑下一轮</td>
 </tr>
 </tbody>
 </table>

@@ -698,11 +698,15 @@ figure.facri-arch-plate > figcaption {
 
 /* ---------- 3. Architectural Plate Header, Stratum Zones & Drafting Cards ---------- */
 
+.diagram-rf-host[data-viz-host] {
+  min-height: 340px;
+}
+
 .facri-rf-stage {
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 350px;
+  min-height: 340px;
   border: 0;
   overflow: clip;
   font-family: var(--shell-font-sans);
@@ -822,33 +826,14 @@ figure.facri-arch-plate > figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.facri-rf-zone-title-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-inline-size: 0;
-}
-
-.facri-rf-zone-badge {
-  font-family: var(--shell-font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  border: 1px solid var(--shell-rule);
-  border-radius: 3px;
-  background: var(--shell-bg);
-  white-space: nowrap;
+  gap: 0.6rem;
 }
 
 .facri-rf-zone-title {
   font-family: var(--shell-font-sans);
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -856,7 +841,8 @@ figure.facri-arch-plate > figcaption {
 
 .facri-rf-zone-note {
   font-family: var(--shell-font-mono);
-  font-size: 9.8px;
+  font-size: 10px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -865,17 +851,21 @@ figure.facri-arch-plate > figcaption {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 0.52rem 0.72rem 0.5rem 0.88rem;
+  padding: 0.52rem 0.72rem 0.52rem 0.88rem;
   border: 1px solid var(--shell-rule);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.24rem;
+  justify-content: center;
+  gap: 0.32rem;
   cursor: pointer;
   user-select: none;
   overflow: clip;
   transition: opacity 160ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.facri-rf-node.is-nav-card:hover {
+  transform: translateY(-1px);
 }
 
 .facri-rf-node:focus-visible {
@@ -897,17 +887,25 @@ figure.facri-arch-plate > figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
-.facri-rf-node-kicker {
+.facri-rf-node-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  min-inline-size: 0;
+}
+
+.facri-rf-node-chapter {
   font-family: var(--shell-font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 1.5px 5px;
+  border: 1px solid var(--shell-rule);
+  border-radius: 4px;
+  flex-shrink: 0;
 }
 
 .facri-rf-node-actions {
@@ -917,27 +915,28 @@ figure.facri-arch-plate > figcaption {
   flex-shrink: 0;
 }
 
-.facri-rf-node-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
+.facri-rf-node-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
 }
 
 .facri-rf-node-jump {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   font-family: var(--shell-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   text-decoration: none !important;
   border: 1px solid var(--shell-rule);
   border-radius: 4px;
-  opacity: 0.65;
+  opacity: 0.78;
   transition: opacity 140ms ease, border-color 140ms ease;
 }
 
@@ -963,11 +962,11 @@ figure.facri-arch-plate > figcaption {
 }
 
 .facri-rf-node-spec {
-  font-family: var(--shell-font-mono);
-  font-size: 10.2px;
+  font-family: var(--shell-font-sans);
+  font-size: 10.5px;
   font-weight: 500;
-  line-height: 1.32;
-  padding-top: 0.26rem;
+  line-height: 1.34;
+  padding-top: 0.24rem;
   border-top: 1px solid var(--shell-rule);
   white-space: normal;
   word-break: break-word;
@@ -1014,12 +1013,45 @@ figure.facri-arch-plate > figcaption {
   margin: 0;
   padding: 0;
   border: 0;
+  background: transparent;
 }
 
 .diagram-drawer-card {
+  margin-top: 0;
   padding: 0.85rem 1.05rem;
+  border: 0;
   border-top: 1px solid var(--shell-rule);
   background: var(--shell-bg);
+}
+
+@media (forced-colors: active) {
+  .facri-rf-node {
+    background: Canvas !important;
+    color: CanvasText !important;
+    border: 1px solid CanvasText !important;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+    box-shadow: none !important;
+  }
+  .facri-rf-node.is-selected,
+  .facri-rf-node:focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  .facri-rf-node-spine {
+    background: CanvasText !important;
+  }
+  .facri-rf-node-chapter,
+  .facri-rf-node-jump,
+  .facri-rf-edge-label {
+    background: Canvas !important;
+    color: CanvasText !important;
+    border: 1px solid CanvasText !important;
+  }
+  .facri-rf-zone {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+  }
 }
 
 /* ---------- 4. Three.js 3D Lab, L1 Sequence & uPlot Scientific Cards ---------- */

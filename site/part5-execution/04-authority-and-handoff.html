@@ -144,8 +144,8 @@ Lease）</strong>与<strong>基于动能静稳门禁的无扰动双向交接协�
 Bumpless Handoff Protocol）</strong>：</p>
 <figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="sub-cap-provider-lease" data-fig-uid="sub-cap-provider-lease-f0">
   <div class="diagram-rf-host" data-viz-host></div>
-  <noscript><img src="../assets/diagrams/sub-cap-provider-lease.svg" alt="端侧 14 项原子能力路由、MotionCoordinator 单写者租约与执行闭环" /></noscript>
-  <figcaption><span class="facri-plate-caption-text">端侧 14 项原子能力路由、MotionCoordinator 单写者租约与执行闭环</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <noscript><img src="../assets/diagrams/sub-cap-provider-lease.svg" alt="端侧 14 项原子能力路由与单写者控制租约" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">端侧 14 项原子能力路由与单写者控制租约</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
   <div class="diagram-drawer-deck">
 <div id="sub-cap-provider-lease-f0-drawer-local_task" class="diagram-drawer-panel" data-node-drawer="local_task" hidden="until-found">
   <div class="diagram-drawer-card">
@@ -204,7 +204,7 @@ Bumpless Handoff Protocol）</strong>：</p>
     <p class="diagram-drawer-summary">提供全局路径、局部避障、精停平移与零先验视觉终段伺服能力。</p>
     <dl class="diagram-drawer-specs">
       <div><dt>理论机制</dt><dd>P-IV Rust/Python 双栈受控演进</dd></div>
-      <div><dt>边界约束</dt><dd>Rust 核运行 HybridA*/MPPI；Python 领域承载 box_route、ResponseSampling 与终端伺服</dd></div>
+      <div><dt>边界约束</dt><dd>Rust 执行路径规划、速度跟踪与终端伺服</dd></div>
       <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
     </dl>
     <div class="diagram-drawer-actions">
@@ -324,7 +324,7 @@ Bumpless Handoff Protocol）</strong>：</p>
   </div>
 </div>
 </div>
-  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-cap-provider-lease", "title": "端侧 14 项原子能力路由、MotionCoordinator 单写者租约与执行闭环", "kicker": "L3 SUBSYSTEM 07 · CAPABILITY ROUTER & SINGLE-WRITER LEASE", "meta": "CapabilityRouter 准入 · MotionCoordinator 单写者租约 · HoldingTarget", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "ADMISSION & SINGLE-WRITER LEASE", "title": "任务准入与单写者运动租约仲裁", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "CAPABILITY DOMAINS (PURE RUST)", "title": "导航、操作、空间定位、视觉感知与 auto_task 协同", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "P0 EXECUTOR", "title": "200 Hz 编码器到位终端", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "local_task", "title": "local_task_runtime (P3)", "role_pill": "能力步准入与串行路由", "layer": "端侧 Rust 运行时 P3 · 任务调度", "freq": "10 Hz 能力步编排", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "dual_stack", "lease"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": true}, {"id": "motion_coord", "title": "MotionCoordinator (P2)", "role_pill": "单写者租约 + epoch", "layer": "端侧 Rust 运行时 P2 · 租约仲裁", "freq": "50 Hz 交接锁", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "lease", "providers"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": true}, {"id": "cap_nav", "title": "navigation_runtime", "role_pill": "双栈 · Rust 核 + Py 伺服", "layer": "Provider 01 · 导航能力", "freq": "20 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "lease", "providers"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_manip", "title": "manipulation_runtime", "role_pill": "双栈 · 49-Cand + Py 导纳", "layer": "Provider 02 · 操作能力", "freq": "20/2 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "lease", "providers"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_spatial", "title": "spatial_runtime", "role_pill": "双栈 · VoxelICP + Py 域", "layer": "Provider 03 · 空间定位", "freq": "10 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_perc", "title": "perception_runtime", "role_pill": "双栈 · Tag/ROI + Py 域", "layer": "Provider 04 · 工件感知", "freq": "10 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_sync", "title": "coordination_runtime", "role_pill": "纯 Python · V5 同步", "layer": "Provider 05 · 对等同步", "freq": "默认空配 (无租约)", "status": "P", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-2", "same_page": false}, {"id": "act_exec", "title": "action_executor (P0)", "role_pill": "200 Hz 编码器到位", "layer": "端侧 Rust 运行时 P0 · 执行终端", "freq": "200 Hz 采样", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "lease"], "target_href": "../part3-embodiment/06-registration-and-discovery.html#s3-6-3", "same_page": false}], "edges": [{"source": "local_task", "target": "motion_coord", "label": "申请租约", "flow": "lease", "tone": "terracotta", "dashed": false, "both": false}, {"source": "motion_coord", "target": "cap_nav", "label": "", "flow": "providers", "tone": "ink", "dashed": false, "both": false}, {"source": "motion_coord", "target": "cap_manip", "label": "", "flow": "providers", "tone": "ink", "dashed": false, "both": false}, {"source": "local_task", "target": "cap_spatial", "label": "", "flow": "dual_stack", "tone": "slate", "dashed": true, "both": false}, {"source": "local_task", "target": "cap_perc", "label": "", "flow": "dual_stack", "tone": "slate", "dashed": true, "both": false}, {"source": "local_task", "target": "cap_sync", "label": "R1 授权", "flow": "dual_stack", "tone": "ochre", "dashed": true, "both": false}, {"source": "cap_nav", "target": "act_exec", "label": "", "flow": "lease", "tone": "forest", "dashed": false, "both": false}, {"source": "cap_manip", "target": "act_exec", "label": "轨迹槽", "flow": "lease", "tone": "forest", "dashed": false, "both": false}]}</script>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "sub-cap-provider-lease", "title": "端侧 14 项原子能力路由与单写者控制租约", "kicker": "L3 SUBSYSTEM 07 · CAPABILITY ROUTER & SINGLE-WRITER LEASE", "meta": "CapabilityRouter 准入 · MotionCoordinator 单写者仲裁", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "任务准入与单写者运动租约仲裁", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "导航、操作、定位、感知与协同能力域", "tone": "slate", "dashed": false, "note": ""}, {"id": "zone_03", "kicker": "", "title": "200 Hz 编码器到位执行端", "tone": "forest", "dashed": false, "note": ""}], "nodes": [{"id": "local_task", "title": "local_task_runtime (P3)", "role_pill": "能力步准入与串行路由", "layer": "端侧 Rust 运行时 P3 · 任务调度", "freq": "10 Hz 能力步编排", "status": "I", "tone": "card", "dashed": false, "zone": "zone_01", "flows": ["all", "dual_stack", "lease"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": true}, {"id": "motion_coord", "title": "MotionCoordinator (P2)", "role_pill": "单写者租约 + epoch", "layer": "端侧 Rust 运行时 P2 · 租约仲裁", "freq": "50 Hz 交接锁", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_01", "flows": ["all", "lease", "providers"], "target_href": "../part5-execution/04-authority-and-handoff.html#s5-4-2", "same_page": true}, {"id": "cap_nav", "title": "navigation_runtime", "role_pill": "双栈 · Rust 核 + Py 伺服", "layer": "Provider 01 · 导航能力", "freq": "20 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "lease", "providers"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_manip", "title": "manipulation_runtime", "role_pill": "双栈 · 49-Cand + Py 导纳", "layer": "Provider 02 · 操作能力", "freq": "20/2 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "lease", "providers"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_spatial", "title": "spatial_runtime", "role_pill": "双栈 · VoxelICP + Py 域", "layer": "Provider 03 · 空间定位", "freq": "10 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_perc", "title": "perception_runtime", "role_pill": "双栈 · Tag/ROI + Py 域", "layer": "Provider 04 · 工件感知", "freq": "10 Hz · HYBRID", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-1", "same_page": false}, {"id": "cap_sync", "title": "coordination_runtime", "role_pill": "纯 Python · V5 同步", "layer": "Provider 05 · 对等同步", "freq": "默认空配 (无租约)", "status": "P", "tone": "ochre", "dashed": false, "zone": "zone_02", "flows": ["all", "dual_stack"], "target_href": "../part3-embodiment/02-capability-contracts.html#s3-2-2", "same_page": false}, {"id": "act_exec", "title": "action_executor (P0)", "role_pill": "200 Hz 编码器到位", "layer": "端侧 Rust 运行时 P0 · 执行终端", "freq": "200 Hz 采样", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_03", "flows": ["all", "lease"], "target_href": "../part3-embodiment/06-registration-and-discovery.html#s3-6-3", "same_page": false}], "edges": [{"source": "local_task", "target": "motion_coord", "label": "申请租约", "flow": "lease", "tone": "terracotta", "dashed": false, "both": false}, {"source": "motion_coord", "target": "cap_nav", "label": "", "flow": "providers", "tone": "ink", "dashed": false, "both": false}, {"source": "motion_coord", "target": "cap_manip", "label": "", "flow": "providers", "tone": "ink", "dashed": false, "both": false}, {"source": "local_task", "target": "cap_spatial", "label": "", "flow": "dual_stack", "tone": "slate", "dashed": true, "both": false}, {"source": "local_task", "target": "cap_perc", "label": "", "flow": "dual_stack", "tone": "slate", "dashed": true, "both": false}, {"source": "local_task", "target": "cap_sync", "label": "R1 授权", "flow": "dual_stack", "tone": "ochre", "dashed": true, "both": false}, {"source": "cap_nav", "target": "act_exec", "label": "", "flow": "lease", "tone": "forest", "dashed": false, "both": false}, {"source": "cap_manip", "target": "act_exec", "label": "轨迹槽", "flow": "lease", "tone": "forest", "dashed": false, "both": false}]}</script>
 </figure>
 <h3
 id="一单写者租约不变量与单调租约令牌-ell">一、单写者租约不变量与单调租约令牌
@@ -358,25 +358,167 @@ id="一单写者租约不变量与单调租约令牌-ell">一、单写者租约�
 id="二行走-leftrightarrow-深腔操作双向交接的四步物理门禁协议">二、「行走
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>
 深腔操作」双向交接的四步物理门禁协议</h3>
-<p>租约切换必须通过全身姿态与转动动能的物理静稳门禁：</p>
+<p>租约切换必须通过全身姿态与转动动能的物理静稳门禁（进站末端由
+<code>ConvergentTerminalServo</code>
+同心三态滞回区与零先验割线偏置估计收敛停稳，结构如下）：</p>
+<figure class="viz-figure facri-arch-plate" data-viz-enhanced="true" data-viz-kind="flow" data-diagram-id="algo-nav-terminal-servo" data-fig-uid="algo-nav-terminal-servo-f1">
+  <div class="diagram-rf-host" data-viz-host></div>
+  <noscript><img src="../assets/diagrams/algo-nav-terminal-servo.svg" alt="末端进近三态滞回伺服与零先验割线偏置估计" /></noscript>
+  <figcaption><span class="facri-plate-caption-text">末端进近三态滞回伺服与零先验割线偏置估计</span><span class="facri-plate-hint" data-diagram-hint>悬停高亮因果通路 · 点击任意模块展开理论机制与边界约束</span></figcaption>
+  <div class="diagram-drawer-deck">
+<div id="algo-nav-terminal-servo-f1-drawer-zone_idle" class="diagram-drawer-panel" data-node-drawer="zone_idle" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">IDLE_IN_BAND (内环死区)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Terminal Servo · 状态 1 · 内带收敛稳态</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「IDLE_IN_BAND (内环死区)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">消除双足机器人在目标点附近反复踏步却始终无法停稳的抖动死循环。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>双阈值施密特滞回</dd></div>
+      <div><dt>边界约束</dt><dd>误差落入内带后停止高频微调脚步，仅当外逸超过滞回外沿时才重激活</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-terminal-servo-f1-drawer-zone_approach" class="diagram-drawer-panel" data-node-drawer="zone_approach" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">APPROACH (中距逼近)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Terminal Servo · 状态 2 · 20 Hz 回路控制</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「APPROACH (中距逼近)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">处理最后半米级的相对位姿消除并持续向偏置估计器喂入步进观测。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>前馈 + 比例阻尼逼近</dd></div>
+      <div><dt>边界约束</dt><dd>在不依赖先验站位地图的条件下直接向相对基准误差零点收敛</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-terminal-servo-f1-drawer-zone_settle" class="diagram-drawer-panel" data-node-drawer="zone_settle" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">SETTLE (终段稳态判停)</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Terminal Servo · 状态 3 · 连续驻留确认</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「SETTLE (终段稳态判停)」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确认双足静止稳定后向 MotionCoordinator 归还并释放运动写租约。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>驻留窗判停机</dd></div>
+      <div><dt>边界约束</dt><dd>导航自主确认停稳即完成；上层交接不再读取 SIM 全局真值复判 5°</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part5-execution/02-multiscale-closed-loop.html#s5-2-3">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-terminal-servo-f1-drawer-secant_bias" class="diagram-drawer-panel" data-node-drawer="secant_bias" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">b_xy 割线偏置估计器</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Terminal Servo · 估计律 · 每步差分更新</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「b_xy 割线偏置估计器」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">无需离线标定摩擦系数即可自动吸收足底或轮式侧滑稳态误差。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>离散割线法在线辨识</dd></div>
+      <div><dt>边界约束</dt><dd>利用相邻步名义指令位移与实测位移差值迭代更新稳态补偿偏置 b_xy</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-terminal-servo-f1-drawer-rate_watch" class="diagram-drawer-panel" data-node-drawer="rate_watch" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">ProgressWatch 卡滞监测</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Terminal Servo · 保护 · 每步净收敛检查</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「ProgressWatch 卡滞监测」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">在物理受阻无法继续逼近时及时中止并返回明确失败原因码。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>收敛停滞看门狗</dd></div>
+      <div><dt>边界约束</dt><dd>检测持续未缩短误差或反向漂移，防止顶住障碍物无限输出推力</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      
+      <a class="diagram-drawer-link" href="../part2-world-twin/03-usable-world-state.html#s2-3-2">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+<div id="algo-nav-terminal-servo-f1-drawer-vel_floor" class="diagram-drawer-panel" data-node-drawer="vel_floor" hidden="until-found">
+  <div class="diagram-drawer-card">
+    <div class="diagram-drawer-head">
+      <div class="diagram-drawer-title-wrap">
+        <strong class="diagram-drawer-title">CommandFloor 死区补偿</strong>
+        <span class="diagram-drawer-badge is-impl">I · 功能实现</span>
+        <span class="diagram-drawer-meta">Terminal Servo · 整形 · 指令下发前整形</span>
+      </div>
+      <button type="button" class="diagram-drawer-close" data-drawer-close aria-label="收起「CommandFloor 死区补偿」详情">收起 ×</button>
+    </div>
+    <p class="diagram-drawer-summary">确保极小残差阶段指令依然能有效驱动双足迈出精细步态。</p>
+    <dl class="diagram-drawer-specs">
+      <div><dt>理论机制</dt><dd>非零最小驱动下限</dd></div>
+      <div><dt>边界约束</dt><dd>在非 IDLE_IN_BAND 态对微小控制量施加上下限整形，克服步态启动死区</dd></div>
+      <div><dt>工程对照</dt><dd><a href="../part7-engineering/02-code-walkthrough.html">见第 7 部分工程手册源码映射 ↗</a></dd></div>
+    </dl>
+    <div class="diagram-drawer-actions">
+      <button type="button" class="diagram-drawer-subview" data-subview-target="algo-nav-relay-pipeline">切换关联子图 ▸</button>
+      <a class="diagram-drawer-link" href="../part2-world-twin/02-multisource-alignment.html#s2-2-1">前往对应章节 ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+  <script type="application/json" class="facri-viz-spec">{"kind": "flow", "id": "algo-nav-terminal-servo", "title": "末端进近三态滞回伺服与零先验割线偏置估计", "kicker": "L4 ALGO 02C · CONVERGENT TERMINAL SERVO", "meta": "IDLE_IN_BAND / APPROACH / SETTLE 三态收敛", "rankdir": "LR", "zones": [{"id": "zone_01", "kicker": "", "title": "同心三态滞回收敛几何区", "tone": "panel", "dashed": false, "note": ""}, {"id": "zone_02", "kicker": "", "title": "零先验割线偏置估计与速度整形", "tone": "slate", "dashed": false, "note": ""}], "nodes": [{"id": "zone_idle", "title": "IDLE_IN_BAND (内环死区)", "role_pill": "滞回保持 · 防微震", "layer": "Terminal Servo · 状态 1", "freq": "内带收敛稳态", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_01", "flows": ["all", "zones"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "zone_approach", "title": "APPROACH (中距逼近)", "role_pill": "零先验连续收敛", "layer": "Terminal Servo · 状态 2", "freq": "20 Hz 回路控制", "status": "I", "tone": "ochre", "dashed": false, "zone": "zone_01", "flows": ["all", "estimator", "zones"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "zone_settle", "title": "SETTLE (终段稳态判停)", "role_pill": "到位确认 · 交接锁", "layer": "Terminal Servo · 状态 3", "freq": "连续驻留确认", "status": "I", "tone": "forest", "dashed": false, "zone": "zone_02", "flows": ["all", "estimator", "zones"], "target_href": "../part5-execution/02-multiscale-closed-loop.html#s5-2-3", "same_page": false}, {"id": "secant_bias", "title": "b_xy 割线偏置估计器", "role_pill": "在线抵消底盘滑移偏置", "layer": "Terminal Servo · 估计律", "freq": "每步差分更新", "status": "I", "tone": "slate", "dashed": false, "zone": "zone_02", "flows": ["all", "estimator"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-2", "same_page": false}, {"id": "rate_watch", "title": "ProgressWatch 卡滞监测", "role_pill": "收敛速率门控", "layer": "Terminal Servo · 保护", "freq": "每步净收敛检查", "status": "I", "tone": "terracotta", "dashed": false, "zone": "zone_02", "flows": ["all", "estimator"], "target_href": "../part2-world-twin/03-usable-world-state.html#s2-3-2", "same_page": false}, {"id": "vel_floor", "title": "CommandFloor 死区补偿", "role_pill": "静摩擦突破下限", "layer": "Terminal Servo · 整形", "freq": "指令下发前整形", "status": "I", "tone": "card", "dashed": false, "zone": "zone_02", "flows": ["all", "estimator"], "target_href": "../part2-world-twin/02-multisource-alignment.html#s2-2-1", "same_page": false}], "edges": [{"source": "zone_approach", "target": "zone_idle", "label": "滞回收敛", "flow": "zones", "tone": "forest", "dashed": false, "both": false}, {"source": "zone_idle", "target": "zone_settle", "label": "驻留判稳", "flow": "zones", "tone": "forest", "dashed": false, "both": false}, {"source": "secant_bias", "target": "vel_floor", "label": "b_xy 偏置", "flow": "estimator", "tone": "slate", "dashed": false, "both": false}, {"source": "vel_floor", "target": "zone_approach", "label": "补偿下限", "flow": "estimator", "tone": "ochre", "dashed": false, "both": false}, {"source": "rate_watch", "target": "zone_settle", "label": "防卡滞", "flow": "estimator", "tone": "terracotta", "dashed": true, "both": false}]}</script>
+</figure>
 <ol type="1">
 <li><strong>进站行走切入双臂深腔操作（<code>Nav</code>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mo>→</mo><mrow><msub><mi>ℓ</mi><mi>j</mi></msub><mo>→</mo><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></mover><annotation encoding="application/x-tex">\xrightarrow{\ell_j \to \ell_{j+1}}</annotation></semantics></math>
 <code>Manip</code>）</strong>：
 <ul>
-<li><strong>底盘静稳驻留门禁</strong>：导航末端三态伺服将期望平面速度
+<li><p><strong>底盘静稳驻留门禁</strong>：导航末端三态伺服将期望平面速度
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>v</mi><mi>x</mi><mtext mathvariant="normal">cmd</mtext></msubsup><mo>,</mo><msubsup><mi>v</mi><mi>y</mi><mtext mathvariant="normal">cmd</mtext></msubsup><mo>,</mo><msubsup><mi>ω</mi><mi>z</mi><mtext mathvariant="normal">cmd</mtext></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v_x^{\text{cmd}}, v_y^{\text{cmd}}, \omega_z^{\text{cmd}})</annotation></semantics></math>
 平滑收敛至零，并连续保持直至实测基座线速度
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>B</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><msub><mi>v</mi><mtext mathvariant="normal">static</mtext></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{v}_B\|_2 \le v_{\text{static}}</annotation></semantics></math>
 、角速度
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝝎</mi><mi>B</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><msub><mi>ω</mi><mtext mathvariant="normal">static</mtext></msub></mrow><annotation encoding="application/x-tex">\|\boldsymbol{\omega}_B\|_2 \le \omega_{\text{static}}</annotation></semantics></math>
-且躯干俯仰横滚摆幅进入静稳容差带；</li>
-<li><strong>实测位形快照锚定与腰锁解除</strong>：在撤销 <code>Nav</code>
-租约并签发 <code>Manip</code> 新租约
+且躯干俯仰横滚摆幅进入静稳容差带；</p></li>
+<li><p><strong>实测位形快照锚定与腰锁解除</strong>：在撤销
+<code>Nav</code> 租约并签发 <code>Manip</code> 新租约
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\ell_{j+1}</annotation></semantics></math>
 的同一 <code>5 ms</code> 控制拍，协调器原子捕获此刻全关节实测稳态角
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">snap</mtext></msub><mo>=</mo><mi mathvariant="bold-italic">𝒒</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{snap}} = \mathbf{q}(t^*)</annotation></semantics></math>
-作为逆运动学轨迹规划器的起始零点（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">manip</mtext><mtext mathvariant="normal">des</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">snap</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{manip}}^{\text{des}}(t^*) \equiv \mathbf{q}_{\text{snap}}</annotation></semantics></math>），同时解除行走期的三轴腰部零位锁，允许腰臂协同伸入窄门。</li>
+作为逆运动学轨迹规划器的起始零点（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">manip</mtext><mtext mathvariant="normal">des</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><msub><mi mathvariant="bold-italic">𝒒</mi><mtext mathvariant="normal">snap</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{manip}}^{\text{des}}(t^*) \equiv \mathbf{q}_{\text{snap}}</annotation></semantics></math>），同时解除行走期的三轴腰部零位锁，允许腰臂协同伸入窄门。</p></li>
 </ul></li>
 <li><strong>双臂操作完成切回携物行走（<code>Manip</code>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mo>→</mo><mrow><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>→</mo><msub><mi>ℓ</mi><mrow><mi>j</mi><mo>+</mo><mn>2</mn></mrow></msub></mrow></mover><annotation encoding="application/x-tex">\xrightarrow{\ell_{j+1} \to \ell_{j+2}}</annotation></semantics></math>
